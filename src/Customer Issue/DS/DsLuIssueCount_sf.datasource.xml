@@ -57,7 +57,7 @@
 			sqlStmt1 += "SELECT pKey FROM ( ";
 
 			//loadLoCustomerOverview
-			var loadLoCustomerOverview = Facade.myProxy.getLoadStatement("LoMyCustomerOverview2", jsonQueryCustomerOverview);
+			var loadLoCustomerOverview = Facade.myProxy.getLoadStatement("LoCustomerOverview", jsonQueryCustomerOverview);
 
 			var sqlStmt2 = " ) ) ";
 			sqlStmt2 += "AND Account_Task__c.Sales_Org__c = '#SALESORG#' ";

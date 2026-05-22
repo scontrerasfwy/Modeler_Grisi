@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getButtonVisibility
@@ -49,57 +48,54 @@ function getButtonVisibility(token){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var visible = true;
-var bCallIsReadOnly = me.isReadOnly();
+  let visible = true;
+  let bCallIsReadOnly = me.isReadOnly();
 
-// Execute Break Button for initial time cards
-// hide button if:
-// 1. if there is no open time card available for the logged in user
-// 2. if the default break time entry template is not specified for the current time card
-// 3. if the call itself represents the default break of the time card (UsrDocMeta.BreakUsrTimeEntryMetaPKey = ClbMeta.UsrTimeEntryMetaPKey)
-if (token === "btnBreak"){
-  if( !Utils.isDefined(ApplicationContext.get("openTimeCardPKey")) || 
-     Utils.isEmptyString(ApplicationContext.get("openTimeCardPKey"))  ||
-     !Utils.isDefined(ApplicationContext.get("openTimeCardBreakMetaPKey")) || 
-     Utils.isEmptyString(ApplicationContext.get("openTimeCardBreakMetaPKey")) ||
-     ApplicationContext.get("openTimeCardBreakMetaPKey") === me.getLuCallMeta().getUsrTimeEntryMetaPKey()
+  // Execute Break Button for initial time cards
+  // hide button if:
+  // 1. if there is no open time card available for the logged in user
+  // 2. if the default break time entry template is not specified for the current time card
+  // 3. if the call itself represents the default break of the time card (UsrDocMeta.BreakUsrTimeEntryMetaPKey = ClbMeta.UsrTimeEntryMetaPKey)
+  if (token === "btnBreak") {
+    if (!Utils.isDefined(ApplicationContext.get("openTimeCardPKey")) ||
+      Utils.isEmptyString(ApplicationContext.get("openTimeCardPKey")) ||
+      !Utils.isDefined(ApplicationContext.get("openTimeCardBreakMetaPKey")) ||
+      Utils.isEmptyString(ApplicationContext.get("openTimeCardBreakMetaPKey")) ||
+      ApplicationContext.get("openTimeCardBreakMetaPKey") === me.getLuCallMeta().getUsrTimeEntryMetaPKey()
     ) {
-    return false;
-  } else {
-    return true;
+      visible = false;
+    }
   }
-}
 
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && 
-   !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && 
-   ApplicationContext.get('currentTourStatus') !== "Running"){
-  bCallIsReadOnly=true;
-}
+  switch (token) {
+    case "btnComplete":
+      visible = !bCallIsReadOnly && !Utils.isEmptyString(me.getBpaMainPKey());
+      break;
 
-switch (token) {
-  case "btnComplete":
-    visible = !bCallIsReadOnly && Utils.isDefined(me.getBpaMainPKey()) && !Utils.isEmptyString(me.getBpaMainPKey());
-    break;
+    case "btnStart":
+      visible = me.getLuCallMeta().getIsStartVisitRqrToCheckIn() == "1" && me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED;
+      break;
 
-  case "btnBreak":
-  case "btnQuestionsAddQuestion":
-  case "btnSurveyAddProduct":
-  case "btnSurveyScanProduct":
-  case "btnRegisterUnknownAsset":
-  case "btnScanBarcode":
-  case "btnTakePicture":
-  case "btnSelectPicture":
-  case "btnCreateNewDelivery":
-  case "btnEditNote":
-  case "btnSketch":
-  case "btnDeletePicture":
-    visible = !bCallIsReadOnly;
-    break;
+    case "btnEditNote":
+      //notes should be editable if visit is editable or if status is planned and visit was only locked because of status (explicit start visits)
+      visible = !bCallIsReadOnly || (me.ignoreReadOnly());
+      break;
 
-  case "btnTakeNewOrder":
-    visible = !(me.getClbStatus() === "Completed" || me.getClbStatus() === "Abandoned");
-    break;
-}
+    case "btnQuestionsAddQuestion":
+    case "btnSurveyAddProduct":
+    case "btnSurveyScanProduct":
+    case "btnRegisterUnknownAsset":
+    case "btnScanBarcode":
+    case "btnTakePicture":
+    case "btnSelectPicture":
+    case "btnCreateNewDelivery":
+    case "btnSketch":
+    case "btnDeletePicture":
+    case "btnTakeNewOrder":
+    case "btnFollowUpVisits":
+      visible = !bCallIsReadOnly;
+      break;
+  }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

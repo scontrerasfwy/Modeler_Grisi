@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -49,17 +48,19 @@ function loadAsync(jsonQuery){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var dicJsonQuery = Utils.convertDsParamsOldToNew(jsonQuery);
+var dicJsonQuery = Utils.convertDsParamsOldToNew(jsonQuery);
 var clbStatus = dicJsonQuery.clbStatus.getId();
 var deleteAllowed = dicJsonQuery.deleteAllowed.getId();
-var currentUsrMainPKey = ApplicationContext.get('user').getPKey();
+var isStartVisitRqrToCheckIn = dicJsonQuery.isStartVisitRqrToCheckIn.getId();
 var responsiblePKey = dicJsonQuery.responsiblePKey;
 var mode = dicJsonQuery.mode;
 
 var lookupParams = [undefined];
 var defereds = [];
 
-var bCallIsReadOnly = clbStatus === "Completed" || clbStatus === "Canceled";
+var bCallIsReadOnly = clbStatus === BLConstants.VISIT.STATUS_COMPLETED || clbStatus === BLConstants.VISIT.STATUS_ABANDONED;
+var bCallIsInProgress = clbStatus === BLConstants.VISIT.STATUS_INPROGRESS;
+var bCallIsPlanned = clbStatus === BLConstants.VISIT.STATUS_PLANNED;
 
 if (!Utils.isEmptyString(dicJsonQuery.bpaMainPKey)) {
   //check management / substitution info for EA-Rights
@@ -103,24 +104,21 @@ if (!Utils.isEmptyString(dicJsonQuery.bpaMainPKey)) {
   }));
 }
 
-if(Utils.isSfBackend())
-{
-  defereds.push(BoFactory.createObjectAsync("BoSfReplicationCallbacks", {}).then(
-    function (sfReplicationCallbacks){
-      return sfReplicationCallbacks.isCallOnDemandDataAvailable(dicJsonQuery.pKey, dicJsonQuery.bpaMainPKey);
-  }));
-}
+defereds.push(BoFactory.createObjectAsync("BoSfReplicationCallbacks", {}).then(
+  function (sfReplicationCallbacks){
+    return sfReplicationCallbacks.isCallOnDemandDataAvailable(dicJsonQuery.pKey, dicJsonQuery.bpaMainPKey);
+}));
 
 //dataAvailable will be a boolean in CGCloud (there we use it) and undefined for onPremises (there we don't use it)
 var promise = when.all(defereds)
-  .then(function(dataAvailable) // <!-- SF/CASDIF End -->
+  .then(function(dataAvailable) 
         {
-  if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && 
+/*   if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && 
     !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && 
     ApplicationContext.get('currentTourStatus') !== "Running"){
 
     bCallIsReadOnly = true;
-  }
+  } */
   
   if(dataAvailable.length > 1){
     dataAvailable = dataAvailable[1];
@@ -128,7 +126,7 @@ var promise = when.all(defereds)
 
   var isFollowUpCard = mode === "FollowUp";
   var contextMenuItemList = [];
-  var menuEntry0 = {
+  var menuEntryExecute = {
     "id" : "0000001",
     "actionImg" : "ExecuteDarkGrey24",
     "actionId" : "Execute",
@@ -136,7 +134,7 @@ var promise = when.all(defereds)
     "actionVisible" : !isFollowUpCard,
     "actionEnabled" : "1"
   };
-  var menuEntry1 = {
+  var menuEntryComplete = {
     "id" : "0000002",
     "actionImg" : "CompleteDarkGrey24",
     "actionId" : "Complete",
@@ -144,7 +142,7 @@ var promise = when.all(defereds)
     "actionVisible" : !isFollowUpCard,
     "actionEnabled" : !bCallIsReadOnly && Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0"
   };
-  var menuEntry2 = {
+  var menuEntryCancel = {
     "id" : "0000003",
     "actionImg" : "CancelDarkGrey24",
     "actionId" : "Cancel",
@@ -152,7 +150,7 @@ var promise = when.all(defereds)
     "actionVisible" : !isFollowUpCard,
     "actionEnabled" : "1"
   };
-  var menuEntry3 = {
+  var menuEntryReSchedule = {
     "id" : "0000004",
     "actionImg" : "RescheduleDarkGrey24",
     "actionId" : "Reschedule",
@@ -160,7 +158,7 @@ var promise = when.all(defereds)
     "actionVisible" : "1",
     "actionEnabled" : "1"
   };
-  var menuEntry4 = {
+  var menuEntryDelete = {
     "id" : "0000005",
     "actionImg" : "TrashcanDarkGrey24",
     "actionId" : "Delete",
@@ -168,7 +166,7 @@ var promise = when.all(defereds)
     "actionVisible" : "1",
     "actionEnabled" : "1"
   };
-  var menuEntry5 = {
+  var menuEntryInfo = {
     "id" : "0000006",
     "actionImg" : "InfoDarkGrey24",
     "actionId" : "Info",
@@ -176,7 +174,7 @@ var promise = when.all(defereds)
     "actionVisible" : "1",
     "actionEnabled" : "1"
   };
-  var menuEntry6 = {
+  var menuEntryNavigateToCustomer = {
     "id" : "0000007",
     "actionImg" : "TripDarkGrey24",
     "actionId" : "NavigateToCustomer",
@@ -184,31 +182,67 @@ var promise = when.all(defereds)
     "actionVisible" : !isFollowUpCard,
     "actionEnabled" : Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0"
   };
+  var menuEntryOpen = {
+    "id" : "0000008",
+    "actionImg" : "EyeWhite24",
+    "actionId" : "OpenVisit",
+    "processEvent" : "Open",
+    "actionVisible" : !isFollowUpCard,
+    "actionEnabled" : "1"
+  };
+  var menuEntryStart = {
+    "id" : "0000009",
+    "actionImg" : "ExecuteDarkGrey24",
+    "actionId" : "StartVisit",
+    "processEvent" : "Start",
+    "actionVisible" : !isFollowUpCard,
+    "actionEnabled" : "1"
+  };
 
-  if(Utils.isSfBackend())
-  {
-    menuEntry1.actionEnabled = menuEntry1.actionEnabled == "1" && dataAvailable == "1"  ? "1" : "0";
-    menuEntry2.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
-    menuEntry6.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
-  }
 
-  contextMenuItemList.push(menuEntry0);
-  contextMenuItemList.push(menuEntry1);
-  contextMenuItemList.push(menuEntry2);
-  contextMenuItemList.push(menuEntry3);
-  contextMenuItemList.push(menuEntry4);
-  contextMenuItemList.push(menuEntry5);
-  contextMenuItemList.push(menuEntry6);
+  menuEntryComplete.actionEnabled = menuEntryComplete.actionEnabled == "1" && dataAvailable == "1"  ? "1" : "0";
+  menuEntryCancel.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
+  menuEntryNavigateToCustomer.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
+
+
+  contextMenuItemList.push(menuEntryOpen);
+  contextMenuItemList.push(menuEntryStart);
+  contextMenuItemList.push(menuEntryExecute);
+  contextMenuItemList.push(menuEntryComplete);
+  contextMenuItemList.push(menuEntryCancel);
+  contextMenuItemList.push(menuEntryReSchedule);
+  contextMenuItemList.push(menuEntryDelete);
+  contextMenuItemList.push(menuEntryInfo);
+  contextMenuItemList.push(menuEntryNavigateToCustomer);
 
   if (deleteAllowed === "0") {
-    menuEntry4.actionEnabled = "0";
+    menuEntryDelete.actionEnabled = "0";
+  }
+
+  // Set Action Enable based on Visit Template Setting
+  if (isStartVisitRqrToCheckIn === "1"){
+    if (bCallIsPlanned){
+      menuEntryComplete.actionEnabled = "0";
+    }
+    if (bCallIsInProgress) {
+      menuEntryStart.actionEnabled = "0";
+    }
+  }
+
+  // Set Visibility of Start Visit, Open Visit and Execute according to Visit Template Setting
+  if (isStartVisitRqrToCheckIn === "1"){
+    menuEntryExecute.actionVisible = "0";
+  } else {
+    menuEntryStart.actionVisible = "0";
+    menuEntryOpen.actionVisible = "0";
   }
 
   if (bCallIsReadOnly) {
-    menuEntry1.actionEnabled = "0";
-    menuEntry2.actionEnabled = "0";
-    menuEntry3.actionEnabled = "0";
-    menuEntry4.actionEnabled = "0";
+    menuEntryComplete.actionEnabled = "0";
+    menuEntryCancel.actionEnabled = "0";
+    menuEntryReSchedule.actionEnabled = "0";
+    menuEntryDelete.actionEnabled = "0";
+    menuEntryStart.actionEnabled = "0";
   }
 
   me.addItems(contextMenuItemList);

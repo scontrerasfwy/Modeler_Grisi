@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function releaseButtonActive
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
+ * @description Checks various conditions, including document type, phase, calculation status, and payment status, to determine if the release button should be enabled.
  * @returns editable
  */
 function releaseButtonActive(){
@@ -51,14 +51,17 @@ function releaseButtonActive(){
 
 var editable = me.isEditable();
 
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
-{
-  var phase = me.getPhase();
-  if ((phase == "Released") || (phase == "Closed") || (phase == "Canceled"))
-  {
-    editable = false;
-  }
+// This should be removed in future once delivery docs are made editable. Currently to enable release, the editability is set to true
+if (me.getBoOrderMeta().getSdoSubType() === 'Delivery' && me.getLuVisit().status === BLConstants.VISIT.STATUS_INPROGRESS) {
+  editable = true;
 }
+
+var phase = me.getPhase();
+if ((phase == "Released") || (phase == "Closed") || (phase == "Canceled"))
+{
+  editable = false;
+}
+
 
 var calcReq = me.getCalculationStatus() == "2" || me.getCalculationStatus() == "3" || me.getCalculationStatus() == "4";
 

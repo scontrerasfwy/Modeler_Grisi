@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function displayQuantitySuggestion
@@ -41,6 +40,7 @@
  * @param {Object} unitOfMeasureItem
  * @param {Object} loSuggestedQuantity
  * @param {Object} orderMeta
+ * @description Function is setting quantity suggestion info to unit of measure item
  */
 function displayQuantitySuggestion(unitOfMeasureItem, loSuggestedQuantity, orderMeta){
     var me = this;
@@ -50,32 +50,35 @@ function displayQuantitySuggestion(unitOfMeasureItem, loSuggestedQuantity, order
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var suggestedQuantity = 0;
-if(Utils.isDefined(loSuggestedQuantity)) {
-  if(loSuggestedQuantity.getAllItems().length>0) {
-    var suggestedItem = loSuggestedQuantity.getItemsByParamArray([ {"prdMainPKey" : unitOfMeasureItem.prdMainPKey, "op" : "EQ"}, {"sdoItemMetaPKey" : unitOfMeasureItem.sdoItemMetaPKey, "op" : "EQ"}, {"quantityLogisticUnit" : unitOfMeasureItem.quantityLogisticUnit, "op" : "EQ"} ] );
-    if(suggestedItem.length >0) {
+var suggestedQuantity = unitOfMeasureItem.getSuggestedQuantity();
+
+//read suggested quantity if available
+if(Utils.isDefined(loSuggestedQuantity) && loSuggestedQuantity.getAllItems().length > 0) {
+
+    var suggestedItem = loSuggestedQuantity.getItemsByParamArray([ 
+      {"prdMainPKey" : unitOfMeasureItem.prdMainPKey, "op" : "EQ"}, 
+      {"sdoItemMetaPKey" : unitOfMeasureItem.sdoItemMetaPKey, "op" : "EQ"}, 
+      {"quantityLogisticUnit" : unitOfMeasureItem.quantityLogisticUnit, "op" : "EQ"} 
+    ]);
+
+    if(suggestedItem.length > 0) {
       suggestedQuantity = suggestedItem[0].getSuggestedQuantity();
     }
-  }
 }
-else {
-  suggestedQuantity = unitOfMeasureItem.getSuggestedQuantity();
-}
-if(Utils.isDefined(orderMeta.getLoOrderItemMetas().getCurrent())) {
-  if (orderMeta.getLoOrderItemMetas().getCurrent().getQuantitySuggestionPolicy() === "OrderedQuantity" ) {
-    unitOfMeasureItem.oQtyString = "Suggested Qty " + suggestedQuantity;	
+
+//Check if current or main order item template has quantitySuggestionPolicy set to "OrderedQuantity"
+  if (
+    (Utils.isDefined(orderMeta.getLoOrderItemMetas().getCurrent()) &&
+      orderMeta.getLoOrderItemMetas().getCurrent().getQuantitySuggestionPolicy() === "OrderedQuantity") ||
+    (Utils.isDefined(orderMeta.getLoOrderItemMetas().getMainItemTemplate()) &&
+      orderMeta.getLoOrderItemMetas().getMainItemTemplate().getQuantitySuggestionPolicy() === "OrderedQuantity")
+  ) {
+    let qtySuggestionPrefix = Localization.resolve("Quantity_Suggestion_Prefix");
+    unitOfMeasureItem.oQtyString = qtySuggestionPrefix + " " + suggestedQuantity;
     unitOfMeasureItem.specialPromotionIcon = "SpecialQuantity";
     unitOfMeasureItem.specialQuantity = suggestedQuantity;
     unitOfMeasureItem.suggestedQuantity = suggestedQuantity;
   }
-}
-else if(orderMeta.getLoOrderItemMetas().getMainItemTemplate().getQuantitySuggestionPolicy() === "OrderedQuantity") {
-  unitOfMeasureItem.oQtyString = "Suggested Qty " + suggestedQuantity;	
-  unitOfMeasureItem.specialPromotionIcon = "SpecialQuantity";
-  unitOfMeasureItem.specialQuantity = suggestedQuantity;
-  unitOfMeasureItem.suggestedQuantity = suggestedQuantity;
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -352,12 +352,7 @@ React.createClass({
 	},
 	resolveImagePaths : function (props) {
 		 var self = this;
-	     var pictureLoaded;
-         if (Utils.isCasBackend()) {
-		   pictureLoaded = this.getMediaPathAsync(props.userImage, self);
-         } else {
-           pictureLoaded = ProfilePicture.getPictureUrlAsync();
-         }
+	     var pictureLoaded = ProfilePicture.getPictureUrlAsync();
          pictureLoaded.then(function (pictureUrl) {
 		   self.setState({
 		   imagesResolved : true,

@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setIvcRefPKeys
  * @this BoTruckLoad
  * @kind businessobject
  * @namespace CORE
+ * @deprecated 'Truck Load' module no longer used 
  */
 function setIvcRefPKeys(){
     var me = this;
@@ -68,9 +68,9 @@ if (this.getBoOrderMeta().getIvcTAReceiver() == "Initiator") {
 //Determine tour pkey and vehicle pkeys
 var tmgTourPKey = this.getTmgMainPKey();
 
-if(Utils.isDefined(ApplicationContext.get('currentTour'))){
-  var defaultEtpVehiclePKey =  ApplicationContext.get('currentTour').getDefaultEtpVehicleTruckPKey();
-  var etpVehiclePKey =ApplicationContext.get('currentTour').getEtpVehicleTruckPKey();
+if(Utils.isDefined(ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR))){
+  var defaultEtpVehiclePKey =  ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getDefaultEtpVehicleTruckPKey();
+  var etpVehiclePKey =ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getEtpVehicleTruckPKey();
 
 
   // Set IvcRefPKeys

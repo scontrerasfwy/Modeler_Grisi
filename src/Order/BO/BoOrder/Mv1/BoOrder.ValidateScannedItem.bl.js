@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateScannedItem
@@ -46,6 +45,7 @@
  * @param {DomString} ListingWithModules
  * @param {DomBool} HitClosedListing
  * @param {DomBool} CollectClosedListing
+ * @description This function validates the scanned product and returns an error message if product is found invalid
  * @returns promise
  */
 function validateScannedItem(PrdMainPKey, FilterByBpaAssortment, CurrentItemTemplate, Listing, ListingWithModules, HitClosedListing, CollectClosedListing){
@@ -58,7 +58,6 @@ function validateScannedItem(PrdMainPKey, FilterByBpaAssortment, CurrentItemTemp
     
 var promise;
 var items = [];
-var result = "";
 
 if ((Utils.isEmptyString(me.getSelectedPromotionPKey())) && !((me.getBoOrderMeta().getConsiderSelectablePromotion() == "1") && (me.getBoOrderMeta().getSpecialOrderHandling() == "ExclusiveSpecialOrder"))) {
   if (CurrentItemTemplate.getUseClosedListing() == "1") {
@@ -106,13 +105,13 @@ else {
   buttonValues[Localization.resolve("OK")] = "ok";
   if (me.getBoOrderMeta().getConsiderSelectablePromotion() == "1") {
     promise = MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Validation"), Localization.resolve("Product_ScanProductProcess.ProductScannedNotInPromotionMsg"), buttonValues)
-      .then(function (input) {
+      .then(function () {
       return "notValid";
     });
   }
   else {
     promise = MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("OrderInvalidProductDuringBarcodeScan"), buttonValues)
-      .then(function (input) {
+      .then(function () {
       return "notValid";
     });
   }

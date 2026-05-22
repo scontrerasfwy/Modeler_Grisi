@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -54,42 +53,36 @@ var promise;
 
 var items = me.getItems();
 
-if(Utils.isSfBackend()) {
-  promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
-    function (helper) {
-      var datasource = AppManager.getDataSource("LoSysSignature");
-
-      var mapping = {
-        tableName: datasource.objectName,
-        idColumn: datasource.idAttribute,
-        idProperty: datasource.idProperty,
-        columnMapping: Utils.clone(datasource.attributeToColumnMapping)
-      };
-
-      var promises = [];
-      for (var i = 0; i < items.length; i++)
+promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
+  function (helper) {
+    var datasource = AppManager.getDataSource("LoSysSignature");
+    var mapping = {
+      tableName: datasource.objectName,
+      idColumn: datasource.idAttribute,
+      idProperty: datasource.idProperty,
+      columnMapping: Utils.clone(datasource.attributeToColumnMapping)
+    };
+    var promises = [];
+    for (var i = 0; i < items.length; i++)
+    {
+      if (Utils.isEmptyString(items[i].getBlobPKey()))
       {
-        if (Utils.isEmptyString(items[i].getBlobPKey()))
-        {
-          items[i].setBlobPKey(PKey.next());
-        }
-        if (Utils.isEmptyString(items[i].getFileName()))
-        {
-          items[i].setFileName(items[i].getBlobPKey() + '.png');
-        }
-        if (Utils.isEmptyString(items[i].getSignaturePKey()))
-        {
-          items[i].setSignaturePKey(PKey.next());
-        }
-        promises.push(helper.saveTrackedObjectWithMapping(items[i], mapping, {}));
+        items[i].setBlobPKey(PKey.next());
       }
-      promises.push(Facade.saveListAttachmentAsync(me, "SysSignature", "SysSignatureBlob", "mediaPath", "blobPKey", "type"));
-      return when.all(promises);
+      if (Utils.isEmptyString(items[i].getFileName()))
+      {
+        items[i].setFileName(items[i].getBlobPKey() + '.png');
+      }
+      if (Utils.isEmptyString(items[i].getSignaturePKey()))
+      {
+        items[i].setSignaturePKey(PKey.next());
+      }
+      promises.push(helper.saveTrackedObjectWithMapping(items[i], mapping, {}));
     }
-  );
-} else {
-  promise = Facade.saveListAttachmentAsync(me, "SysSignature", "SysSignatureBlob", "mediaPath", "pKey", "type");
-}
+    promises.push(Facade.saveListAttachmentAsync(me, "SysSignature", "SysSignatureBlob", "mediaPath", "blobPKey", "type"));
+    return when.all(promises);
+  }
+);
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

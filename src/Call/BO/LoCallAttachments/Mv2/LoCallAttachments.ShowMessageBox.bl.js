@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function showMessageBox
@@ -41,32 +40,35 @@
  * @namespace CORE
  * @returns promise
  */
-function showMessageBox(){
+function showMessageBox() {
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
+
     var showBox = false;
     var errorJson = Facade.getErrorDetails();
     var promise;
-	if (Utils.isDefined(errorJson) && errorJson.success == true) {
-		   // for picture taking use case if errorJson.success is true it means user clicks on the cancel button or didn't select any image from the gallery.
-           promise = when.resolve(showBox);
+    if (Utils.isDefined(errorJson) && errorJson.success == true) {
+        // for picture taking use case if errorJson.success is true it means user clicks on the cancel button or didn't select any image from the gallery.
+        promise = when.resolve(showBox);
     } else {
-          showBox = true;
-          var buttonValues = {};
-          buttonValues[Localization.resolve("OK")] = "ok";
-          promise = MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Validation"), Localization.resolve("BoCall_CasClbSomethingWentWrong"), buttonValues) 
-            .then(function (input) {	
- 				   return showBox;
-             }, function () {
-                   return false;
-             }).catch(function(){
-                   return false;
-             });
+        showBox = true;
+        var buttonValues = {};
+        buttonValues[Localization.resolve("OK")] = "ok";
+        promise = MessageBox.displayMessage(
+            Localization.resolve("MessageBox_Title_Validation"),
+            Localization.resolve("BoCall_CasClbSomethingWentWrong"),
+            buttonValues
+        )
+            .then(function (input) {
+                return showBox;
+            })
+            .catch(function () {
+                return false;
+            });
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

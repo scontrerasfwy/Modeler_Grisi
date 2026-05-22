@@ -70,47 +70,15 @@
                     <Row layoutType="itemValue" bindingId="DocTaType" />
                     <Row>
                       <Col layoutType="itemImportantValue" bindingId="GrossTotalValue" />
-                      <Col layoutType="itemValue" width="0.5em" bindingId="EmptyLabel" />
-                      <Col layoutType="itemImportantValue" bindingId="Currency" />
-                    </Row>
-                  </Col>
-                  <Col width="2.5em" height="1.7em" layoutType="Image" bindingId="Message" />
-                </Default>
-                <Apple>
-                  <Col width="2.5em" height="1.4em" layoutType="Image" bindingId="Phase" />
-                  <Col flex="1">
-                    <Row layoutType="itemValue" bindingId="OrderType" />
-                    <Row layoutType="itemIdentifier" bindingId="Id" />
-                  </Col>
-                  <Col width="12em" layoutType="itemRight">
-                    <Row layoutType="itemValue" bindingId="DocTaType" />
-                    <Row>
-                      <Col layoutType="itemImportantValue" bindingId="GrossTotalValue" />
                       <Col layoutType="itemImportantValue" width="0.5em" bindingId="EmptyLabel" />
                       <Col layoutType="itemImportantValue" bindingId="Currency" />
                     </Row>
                   </Col>
                   <Col width="2.5em" height="2.5em" layoutType="Image" bindingId="Message" />
-                </Apple>
+                </Default>
               </Tablet>
               <Phone>
                 <Default>
-                  <Col flex="1">
-                    <Row layoutType="itemSecondary itemEllipsis itemMarginRight" bindingId="OrderType" />
-                    <Row layoutType="itemIdentifierSmall itemEllipsis itemMarginRight" bindingId="Id" />
-                    <Row layoutType="itemSecondary itemEllipsis itemMarginRight" bindingId="PhaseText" />
-                  </Col>
-                  <Col width="5.6em" layoutType="itemRight">
-                    <Row layoutType="itemSecondary itemEllipsis itemMarginRight" bindingId="DocTaType" />
-                    <Row>
-                      <Col layoutType="itemRight itemImportantValueSmall" bindingId="GrossTotalValue" />
-                      <Col layoutType="itemImportantValueSmall" width="0.5em" bindingId="EmptyLabel" />
-                      <Col layoutType="itemRight itemImportantValueSmall" bindingId="Currency" />
-                    </Row>
-                  </Col>
-                  <Col width="2.1em" height="1.4em" layoutType="Image" bindingId="Message" />
-                </Default>
-                <Apple>
                   <Col flex="1">
                     <Row layoutType="itemSecondary itemEllipsis itemMarginRight" bindingId="OrderType" />
                     <Row layoutType="itemIdentifierSmall itemEllipsis itemMarginRight" bindingId="Id" />
@@ -125,7 +93,7 @@
                     </Row>
                   </Col>
                   <Col width="2.1em" height="1.4em" layoutType="Image" bindingId="Message" />
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <ContextMenu>

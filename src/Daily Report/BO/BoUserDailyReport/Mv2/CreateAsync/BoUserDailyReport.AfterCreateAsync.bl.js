@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterCreateAsync
@@ -80,7 +79,15 @@ me.setDateFrom(Utils.convertFullDate2Ansi(dateFrom2));
 //########################
 //### Load UsrDocMeta
 //########################
-var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("pKey", me.getUsrDocMetaPKey())).then(
+var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, {
+  params: [
+    {
+      field: "pKey",
+      value: me.getUsrDocMetaPKey(),
+      operator: "EQ"
+    }
+  ]
+}).then(
   function (boUserDocMeta) {
     me.setBoUserDocMeta(boUserDocMeta);
     me.setWfeWorkflowPKey(boUserDocMeta.getWfeWorkflowPKey());
@@ -109,12 +116,28 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
     jParams.push({ "field" : "referencePKey", "value" : me.getPKey()});
     jQuery.params = jParams;
 
-    return BoFactory.loadObjectByParamsAsync(LU_USER, me.getQueryBy("pKey", me.getResponsiblePKey()));
+    return BoFactory.loadObjectByParamsAsync(LU_USER, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getResponsiblePKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (luUser){
     me.setResponsible(luUser.getName());
 
-    return BoFactory.loadObjectByParamsAsync(LU_USER, me.getQueryBy("pKey", me.getOwnerUsrMainPKey()));
+    return BoFactory.loadObjectByParamsAsync(LU_USER, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getOwnerUsrMainPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (luUser){
     me.setUser(luUser.getName());
@@ -124,7 +147,7 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
   function (boUserDRAnnotation) {
 
     //Do not Save UserAnnotation if no comment was entered
-    boUserDRAnnotation.setObjectStatus(this.self.STATE_NEW_DIRTY);
+    boUserDRAnnotation.setObjectStatus(STATE.NEW | STATE.DIRTY);
     me.setBoUserDRAnnotation(boUserDRAnnotation);
 
     //########################
@@ -132,13 +155,8 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
     //########################
     var callParams = [];
     var callQuery = {};
-    var dateFrom;
-    if(Utils.isSfBackend()) {
-      dateFrom = Utils.convertForDBParam(me.getDateFrom(), "DomDate");
-    }
-    else {
-      dateFrom = me.getDateFrom();
-    }
+    var dateFrom = Utils.convertForDBParam(me.getDateFrom(), "DomDate");
+
     callParams.push({ "field" : "dateFrom", "value" : dateFrom});
     callParams.push({ "field" : "usrDocMetaPKey", "value" :  me.getUsrDocMetaPKey()});
     callParams.push({ "field" : "ownerPKey", "value" :  me.getOwnerUsrMainPKey()});
@@ -224,21 +242,37 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
 
     me.setLoUserDRRecentState(loUserDRRecentState);
 
-    return BoFactory.loadListAsync(LO_USRTIMEENTRYBYVISITTYPE,  me.getQueryBy("UsrDailyReportPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_USRTIMEENTRYBYVISITTYPE, {
+      params: [
+        {
+          field: "UsrDailyReportPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loUsrTimeEntryByVisitType) {
 
     me.setLoUsrTimeEntryByVisitType(loUsrTimeEntryByVisitType);                
-    return BoFactory.loadListAsync(LO_USRTIMEENTRY,  me.getQueryBy("UsrDailyReportPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_USRTIMEENTRY, {
+      params: [
+        {
+          field: "UsrDailyReportPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loUsrTimeEntry){
 
     me.setLoUsrTimeEntry(loUsrTimeEntry);
     var now = Utils.createDateNow();
     var time = ApplicationContext.get("dateTimeHelper").getFormattedTimeString(now.getHours() * 60 + now.getMinutes());
-    if(!(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') == "Running") && !Utils.isEmptyString(me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey())){
+/*     if(!(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') == "Running") && !Utils.isEmptyString(me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey())){
       me.createTimeEntry(me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey(), " ", " ", " ", Utils.convertFullDate2Ansi(now), "1800-01-01", time, "00:00", " ", " ", "0");
-    }
+    } */
 
     return BoFactory.createObjectAsync(LO_USRDRACTIVITY, {});  
   }).then(
@@ -253,7 +287,7 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
       newActivityItems[i].setClbTypeStatus(imageId);
     }
 
-    loUsrDRActivity.setObjectStatus(this.self.STATE_NEW_DIRTY);
+    loUsrDRActivity.setObjectStatus(STATE.NEW | STATE.DIRTY);
 
     me.setLoUsrDRActivity(loUsrDRActivity);
     me.addItemChangedEventListener('loUsrDRActivity', me.onDRActivityItemChanged);
@@ -262,7 +296,7 @@ var promise = BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("p
     me.calculateTotalActivityDuration();
 
     //Set State
-    me.setObjectStatus(this.self.STATE_NEW_DIRTY);
+    me.setObjectStatus(STATE.NEW | STATE.DIRTY);
 
     //set edit and acces rights
     me.setEARights();

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getVisitRateForCard
@@ -45,6 +44,7 @@
  * @param {String} cardMode
  * @param {Date} currentDate
  * @returns promise
+ * @description this function calculates the visit completion rate for a card based on calls filtered by date and status.
  */
 function getVisitRateForCard(setDateFunction, filterCalls, currentResponsiblePKey, cardMode, currentDate){
     var me = this;
@@ -74,6 +74,7 @@ var promise = me.getCallsByDate(setDateFunction, filterCalls, Utils.convertFullD
     var completedVisitsRow;
     var plannedVisitsRow;
     var canceledVisitsRow;
+    var inProgressVisitRow;
 
     items.forEach(function(item){
       if(item.getClbStatus() === "Completed" && !Utils.isDefined(completedVisitsRow)){
@@ -84,6 +85,9 @@ var promise = me.getCallsByDate(setDateFunction, filterCalls, Utils.convertFullD
       }
       if(item.getClbStatus() === "Abandoned" && !Utils.isDefined(canceledVisitsRow)){
         canceledVisitsRow = item;
+      }
+      if(item.getClbStatus() === "InProgress" && !Utils.isDefined(inProgressVisitRow)){
+        inProgressVisitRow = item;
       }
     });
 
@@ -102,7 +106,12 @@ var promise = me.getCallsByDate(setDateFunction, filterCalls, Utils.convertFullD
       canceledVisits = canceledVisitsRow.clbStatusCount;
     }
 
-    var numberOfRelevantCalls = completedVisits + plannedVisits + canceledVisits;
+    var inProgressVisits = 0;
+    if(Utils.isDefined(inProgressVisitRow)){
+      inProgressVisits = inProgressVisitRow.clbStatusCount;
+    }
+
+    var numberOfRelevantCalls = completedVisits + plannedVisits + canceledVisits + inProgressVisits;
     if(numberOfRelevantCalls === 0 || completedVisits === 0) {
       return 0;
     }

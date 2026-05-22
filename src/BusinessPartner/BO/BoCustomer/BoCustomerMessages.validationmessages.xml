@@ -14,10 +14,4 @@
   <ValidationMessage name="CasBpaSplittingRuleHasToBeBlank" defaultMessage="The splitting rule should be blank." comment="The splitting rule must be blank." />
   <ValidationMessage name="CasBpaMainOpeningTimeFromOrTimeThruNotEmpty" defaultMessage="Please specify Time From and Time Thru for opening hours." comment="Time from and Time thru of opening hours cannot be blank." />
   <ValidationMessage name="CasBpaPOSHasReferencedAsset" defaultMessage="Deleting this POS is not allowed because there are assets relying on it." comment="A POS cannot be deleted if it has referenced assets." />
-  <ValidationMessage name="CasCustomerCamposRequeridos" defaultMessage="Campos requeridos faltantes (*)." comment="Campos requeridos faltantes (*)." />
-  <ValidationMessage name="CasCustomerTel2" defaultMessage="Valida el  numero de telefono 2" comment="Valida el  numero de telefono 2" />
-  <ValidationMessage name="CasCustomerTel1" defaultMessage="Valida el  numero de telefono" comment="Valida el  numero de telefono" />
-  <ValidationMessage name="CasCustomerCelular" defaultMessage="Valida el campo celular" comment="Valida el campo celular" />
-  <ValidationMessage name="CasCustomerRfc" defaultMessage="Valida el campor RFC" comment="Valida el campor RFC" />
-
 </ValidationMessages>

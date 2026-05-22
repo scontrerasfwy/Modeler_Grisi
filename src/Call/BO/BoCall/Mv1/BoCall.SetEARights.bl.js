@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARights
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
  * @param {Object} jsonQuery
+ * @description this function sets the edit access rights based on template and other settings
  */
 function setEARights(jsonQuery){
     var me = this;
@@ -50,27 +50,22 @@ function setEARights(jsonQuery){
     
 var aclBo = me.getACL();
 
-if (jsonQuery) {
-  var jsonQueryNew = jsonQuery;
-}
-
 //disable the responsible field
 var aclLuUser = me.getLuUser().getACL();
 aclLuUser.removeRight(AclObjectType.PROPERTY, "name", AclPermission.EDIT);
+var isDSDMode = jsonQuery && jsonQuery.isCallFromDSD;
 
-var isCallReadOnly = me.isReadOnly();
+var isCallReadOnly = me.isReadOnly(isDSDMode);
 
 // Do not show the call end date and time if the call is not complete
-if (me.getClbStatus() != "Completed") {
+if (me.getClbStatus() != BLConstants.VISIT.STATUS_COMPLETED) {
   aclBo.removeRight(AclObjectType.PROPERTY, "stopTimeEffectiveUI", AclPermission.VISIBLE);
-}
-
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') !== "Running") {
-  isCallReadOnly = true;
 }
 
 if (isCallReadOnly) {
   aclBo.removeRight(AclObjectType.OBJECT, "BoCall", AclPermission.EDIT);
+} else {
+  aclBo.addRight(AclObjectType.OBJECT, "BoCall", AclPermission.EDIT);
 }
 
 //if no substitude is active - Hide information
@@ -109,7 +104,9 @@ if (me.getLuCallMeta().getCaptureProceedingTime() == "0") {
 }
 
 // Hide TourId for Non Customer Related Calls and when the tour is not in context
-if (Utils.isSfBackend() && me.getLuCallMeta().getMobilityUserGuidance() == "NonCustomer" || Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))) {
+if (me.getLuCallMeta().getMobilityUserGuidance() == "NonCustomer" 
+//|| Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))
+) {
   aclBo.removeRight(AclObjectType.PROPERTY, "tmgMainId", AclPermission.VISIBLE);
 }
 

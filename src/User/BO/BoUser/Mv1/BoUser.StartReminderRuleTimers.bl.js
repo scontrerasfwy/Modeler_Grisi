@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function startReminderRuleTimers
@@ -40,6 +39,11 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Starts timers for user reminder rules by:
+ *   1. Loading rules for current user
+ *   2. Creating callback timers for each rule (if not already exists)
+ *   3. Setting timer thresholds (with optional user exit override)
+ *   4. Grouping timers by activity type
  */
 function startReminderRuleTimers(){
     var me = this;
@@ -49,27 +53,29 @@ function startReminderRuleTimers(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise = BoFactory.loadObjectByParamsAsync("LoUsrReminderRule", [{"userPKey" : me.getPKey()}]).then(
+var promise = BoFactory.loadObjectByParamsAsync(LO_USRREMINDERRULE, [{"userPKey" : me.getPKey()}]).then(
   function(result){  
     if(Utils.isDefined(result)) {
       //create timer for all matching rules
-      var rules = result.getItemObjects();
+      var rules = result.getItems();
       var timerThreshold;
 
       for(var i = 0; i< rules.length; i++) {
 
         //check if timer is already available (persisted timer restored via TM.launch)
         if(!TM.hasTimer(rules[i].getId())) {
+
           //get timer threshold
           timerThreshold = rules[i].getTimerThreshold();
-          if (Utils.isDefined(rules[i].getTimerUserExitId()) && !Utils.isEmptyString(rules[i].getTimerUserExitId())) {
+          if (!Utils.isEmptyString(rules[i].getTimerUserExitId())) {
             timerThreshold = me.getReminderRuleTimerThreshold(rules[i].getTimerUserExitId(), rules[i].getTimerThreshold());
           }
+
           if(timerThreshold === 0) {
             timerThreshold = 1;
           }
 
-          TM.createCallbackTimer(rules[i].getId(), true, timerThreshold, "BoUsrReminderRuleExecution", "executeTimeCallback");
+          TM.createCallbackTimer(rules[i].getId(), true, timerThreshold, BO_USRREMINDERRULEEXECUTION, "executeTimeCallback");
           TM.stopTimer(rules[i].getId());
           //group timer with ConditionActivityType (TimeEntryMeta.Id)
           TM.setGroupId(rules[i].getId(), rules[i].getTimerActivityType());

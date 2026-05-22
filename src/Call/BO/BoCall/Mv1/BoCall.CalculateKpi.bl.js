@@ -20,6 +20,7 @@
 //                                                                                           //
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
+
 /**
  * Use the following jsDoc tags to describe the BL function. Setting these tags will
  * change the runtime behavior in the mobile app. The values specified in the tags determine
@@ -31,7 +32,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function calculateKpi
@@ -40,6 +40,8 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description This function is calculation Distribution Rate and OOS Rate for visits
+ *  It also set a Distribution Issue and a OOS Issue flag on customer level
  */
 function calculateKpi(){
     var me = this;
@@ -52,7 +54,15 @@ function calculateKpi(){
 var promise = when.resolve();
 
 var setAccountExtensionKPIs = function(){
-  promise = BoFactory.loadObjectByParamsAsync("BoCustomer", me.getQueryBy('pKey', me.getBpaMainPKey()))
+  promise = BoFactory.loadObjectByParamsAsync("BoCustomer", {
+    params: [
+      {
+        field: "pKey",
+        value: me.getBpaMainPKey(),
+        operator: "EQ"
+      }
+    ]
+  })
     .then(function(boCustomer){
     boCustomer.setAccountDi(me.getDistributionIssue());
     boCustomer.setAccountOi(me.getOutOfStockIssue());
@@ -104,9 +114,10 @@ if(Utils.isDefined(me.getBoJobManager().getLoJobDefinitions())){
     {"toggleId" : "PrdDistributed", "op" : "EQ"},
     {"presetting" : "None", "op" : "NE"}
   ]);
-  var isCallCompleted = ((me.getClbStatus() == "Completed") && (me.getClbStatus() != me.getOriginalClbStatus())) ? 1 : 0;
+  var isCallCompletion = me.isCallCompletion();
 
-  if(me.getClbStatus() == "Planned"){
+  //### PLANNED ###/
+  if(me.getClbStatus() == BLConstants.VISIT.STATUS_PLANNED || me.getClbStatus() == BLConstants.VISIT.STATUS_INPROGRESS) {
     //Take data from LoCurrentSurvey
     if(Utils.isDefined(me.getBoJobManager().getLoCurrentSurveyProducts())){
       totalSurveyProducts = me.getBoJobManager().getLoCurrentSurveyProducts().getAllItems().length;
@@ -119,9 +130,12 @@ if(Utils.isDefined(me.getBoJobManager().getLoJobDefinitions())){
       }
     }
   }
-  else if((isCallCompleted) && (jobDefsWithSavePresetting.length > 0)){
-    //Take data from LoPos
+  //### COMPLETION AND SAVE PRESETTING JOBS ###/
+  else if((isCallCompletion) && (jobDefsWithSavePresetting.length > 0)){
+
+    //Take data from LoPos --> Surveys are only supported on Store level hence posId must be blank
     var loCurrentPOS = me.getBoJobManager().getLoPOS().getItemsByParam({"posId" : " "});
+
     if(Utils.isDefined(loCurrentPOS)){
       var liCurrentPOS = loCurrentPOS[0];
       totalSurveyProducts = liCurrentPOS.getSurveyCount();
@@ -135,7 +149,8 @@ if(Utils.isDefined(me.getBoJobManager().getLoJobDefinitions())){
       }
     }
   }
-  else if(isCallCompleted){
+   //### COMPLETION ###/
+  else if(isCallCompletion){
     setAccountExtensionKPIs();
   }
 }

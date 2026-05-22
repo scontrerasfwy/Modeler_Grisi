@@ -14,5 +14,7 @@
     <SimpleProperty name="longitude" type="DomDegree" dataSourceProperty="longitude" />
     <SimpleProperty name="address" type="DomText" dataSourceProperty="address" />
     <SimpleProperty name="zipCodeAndCity" type="DomText" dataSourceProperty="zipCodeAndCity" />
+    <SimpleProperty name="name" type="DomText" dataSourceProperty="name" />
+    <SimpleProperty name="toolTipText" type="DomText" />
   </SimpleProperties>
 </ListItem>

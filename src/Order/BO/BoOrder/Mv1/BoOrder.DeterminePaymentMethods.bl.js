@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function determinePaymentMethods
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @async
  * @namespace CORE
+ * @description This function determines the payment method based on document type and document transaction type.
  * @returns promise
  */
 function determinePaymentMethods(){
@@ -52,12 +52,13 @@ function determinePaymentMethods(){
 var promise = when.resolve();
 
 //Check document transaction type that allows payment taking
-var isCashCreditOrderPaymentAllowed = (me.getDocumentType() === "OrderEntry") &&
-    (me.getDocTaType() === "CashOrder" || me.getDocTaType() === "CreditOrder");
+var isCashCreditOrderPaymentAllowed = (me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY) &&
+    (me.getDocTaType() === "CashOrder" || me.getDocTaType() === "CreditOrder" || me.getDocTaType() === "VanSalesCashInvoice");
+var isCashCreditDeliveryOrderPaymentAllowed = (me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY) &&
+    (me.getDocTaType() === "CashInvoice" || me.getDocTaType() === "CreditInvoice");
 var isCashCreditInvoicePaymentAllowed = (me.getDocumentType() === "Invoice") && 
     (me.getDocTaType() === "InvoiceCashInvoice" || me.getDocTaType() === "InvoiceCreditInvoice");
-var paymentAllowed = isCashCreditOrderPaymentAllowed || isCashCreditInvoicePaymentAllowed;
-var syncStatus = me.getSyncStatus();
+var paymentAllowed = isCashCreditOrderPaymentAllowed || isCashCreditDeliveryOrderPaymentAllowed || isCashCreditInvoicePaymentAllowed;
 
 var currentDate = Utils.createAnsiDateToday();
 var isPayerRoleValid = me.getLuOrderer().getPayerValidFrom() <= currentDate && me.getLuOrderer().getPayerValidThru() >= currentDate;

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -41,6 +40,9 @@
  * @namespace CORE
  * @param {Object} jsonQuery
  * @returns promise
+ * @description Loading Visit and dependent Object like CustomerManagementInfo, Job Manager and Daily Report
+ *  Also handles time capturing for stanard RE visits. 
+ *  DSD/Explicit start visit time capturing is handled while Visit start and not in load function.
  */
 function loadAsync(jsonQuery){
     var me = this;
@@ -51,18 +53,18 @@ function loadAsync(jsonQuery){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var usrMainPKey = ApplicationContext.get('user').getPKey();
-var defereds = [];
+
+
 if (!jsonQuery) {
   jsonQuery = {};
-
 }
+
 var newParams;
 if (Utils.isDefined(jsonQuery)) {
   newParams = jsonQuery;
-  if (Utils.isOldParamsFormat(newParams)) {
-    newParams = Utils.convertDsParamsOldToNew(newParams);
-  }
 }
+
+var isDSDMode = newParams && newParams.isCallFromDSD;
 
 var promise = Facade.getObjectAsync(BO_CALL, jsonQuery)
 .then( function (selfJson) {
@@ -72,21 +74,33 @@ var promise = Facade.getObjectAsync(BO_CALL, jsonQuery)
     me.setStopTimeEffectiveUI(Utils.convertTime2Ansi(Utils.convertAnsiTime2Time(me.getStopTimeEffective())));
     me.setStopTimeEffectiveTimezoneOffset(Utils.createDateNow().getTimezoneOffset());
     var jsonParams = me.prepareLookupsLoadParams(selfJson);
-    return Facade.loadLookupsAsync(jsonParams);
+    return me.loadLookupsAsync(jsonParams);
   }
 }).then( function (lookups) {
   if (Utils.isDefined(lookups)){
     me.assignLookups(lookups);
   }
-  if (me.getLuCallMeta().getCaptureProceedingTime() == "1" && me.getClbStatus() === "Planned") {
+
+  //### Time Capturing
+  if (me.getLuCallMeta().getCaptureProceedingTime() == "1" &&
+    (me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED || me.getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS)
+  ) {
+    //Adding the offset for the following flow => When tour visit is started, user navigates back and then again opens the visit
+    //in this flow the offset is not set and start time is added with offset incorrectly in checkStartEndTime.
+    //Offset must always be set for editable visits to compare against the offset while visit completion (Timezone which while visit is loaded)
     var currentDateTime = Utils.createDateNow();
-    //Double conversion is needed  here as no Utils Function is available to replace
-    //returns only Time
-    me.setStartTimeEffective(Utils.convertFullDate2Ansi(currentDateTime));
     me.setStartTimeEffectiveTimezoneOffset(currentDateTime.getTimezoneOffset());
-    me.setStartTimeEffectiveUI(Utils.convertTime2Ansi(currentDateTime));
+
+    //set start time only for "Planned" Visits which do not need an explicit start (Stanard RE visits)
+    if (!isDSDMode &&
+      me.getLuCallMeta().getIsStartVisitRqrToCheckIn() == "0"
+    ) {
+      me.setStartTimeEffective(Utils.convertFullDate2Ansi(currentDateTime));
+      me.setStartTimeEffectiveUI(Utils.convertTime2Ansi(currentDateTime));
+    }
   }
 
+  //### Loading Customer Management Info
   if (!Utils.isEmptyString(me.getBpaMainPKey())) {
     //check management / substitution info for EA-Rights
     var cmiParams = [];
@@ -119,6 +133,7 @@ var promise = Facade.getObjectAsync(BO_CALL, jsonQuery)
     me.updateSubstitutionInfo();
   }
 
+  //### Initialize Job Manager
   me.setBoJobManager(BoFactory.instantiate("BoJobManager", {
     "clbMainPKey": me.getPKey(),
     "clbMetaPKey": me.getClbMetaPKey(),
@@ -140,28 +155,33 @@ var promise = Facade.getObjectAsync(BO_CALL, jsonQuery)
   me.setEARights(jsonQuery);
   me.setObjectStatus(STATE.PERSISTED);
 
-  if (me.isReadOnly()) {
+  if (me.isReadOnly(isDSDMode)) {
     me.setObjectStatusFrozen(true);
   }
 
+  //### Daily Report
   //Start-- Create new time entry
   //check for call UsrTimeEntry template 
-  if((!Utils.isDefined(ApplicationContext.get('currentTourPKey')) || Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))) || 
-     (Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && 
-      ApplicationContext.get('currentTourStatus') === "Running")){
+  if (Utils.isDefined(me.getUsrTimeEntryMetaPKey()) && !Utils.isEmptyString(me.getUsrTimeEntryMetaPKey())) {
 
-    if (Utils.isDefined(me.getUsrTimeEntryMetaPKey()) && !Utils.isEmptyString(me.getUsrTimeEntryMetaPKey())) {
-
-      if (Utils.isDefined(ApplicationContext.get('openTimeCardPKey')) && !Utils.isEmptyString(ApplicationContext.get('openTimeCardPKey'))) {
-        return BoFactory.loadObjectByParamsAsync("BoUserDailyReport", me.getQueryBy("pKey", ApplicationContext.get('openTimeCardPKey')));
-      } else {
-        if (Utils.isDefined(ApplicationContext.get('user').getUsrDocMetaPKey()) && !Utils.isEmptyString(ApplicationContext.get('user').getUsrDocMetaPKey())) {
-          // create Time card..
-          return BoFactory.createObjectAsync("BoUserDailyReport", { "usrDocMetaPKey": ApplicationContext.get('user').getUsrDocMetaPKey(), "dateFrom": Utils.createAnsiToday() } );
-        }
+    if (Utils.isDefined(ApplicationContext.get('openTimeCardPKey')) && !Utils.isEmptyString(ApplicationContext.get('openTimeCardPKey'))) {
+      return BoFactory.loadObjectByParamsAsync("BoUserDailyReport", {
+        params: [
+          {
+            field: "pKey",
+            value: ApplicationContext.get('openTimeCardPKey'),
+            operator: "EQ"
+          }
+        ]
+      });
+    } else {
+      if (Utils.isDefined(ApplicationContext.get('user').getUsrDocMetaPKey()) && !Utils.isEmptyString(ApplicationContext.get('user').getUsrDocMetaPKey())) {
+        // create Time card..
+        return BoFactory.createObjectAsync("BoUserDailyReport", { "usrDocMetaPKey": ApplicationContext.get('user').getUsrDocMetaPKey(), "dateFrom": Utils.createAnsiToday() } );
       }
     }
   }
+ 
 
 })
 .then(function (boUserDailyReport) {

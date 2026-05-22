@@ -8,6 +8,7 @@
         <Declaration name="CancelReasonCode" type="String" />
         <Declaration name="HasTimeEntry" type="String" />
         <Declaration name="IsCallValidForDeletion" type="String" />
+        <Declaration name="IsVstCmplOsidRangeAvailable" type="String" />
       </Declarations>
       <Parameters>
         <Input name="MainPKey" type="DomPKey" />
@@ -15,6 +16,7 @@
         <Input name="ResponsiblePKey" type="DomPKey" />
         <Input name="OverviewList" type="LoAgendaOverview" />
         <Input name="CardVisits_IsCallComplete" type="DomBool" />
+        <Input name="IsVstCmplOsidRange" type="DomBool" />
       </Parameters>
     </ProcessContext>
     <EntryActions />
@@ -45,6 +47,7 @@
       <!-- Complete Call -->
       <Action name="CompleteAllowedDecision" actionType="DECISION" parameter="ProcessContext::CallBo.clbStatus">
         <Case value="Planned" action="GetNonDeliverySalesDocOnComplete_Decision" />
+        <Case value="InProgress" action="GetNonDeliverySalesDocOnComplete_Decision" />
         <CaseElse action="endWithoutRefresh" />
       </Action>
       <Action name="GetNonDeliverySalesDocOnComplete_Decision" actionType="DECISION" parameter="ApplicationContext::currentTourStatus">
@@ -79,6 +82,23 @@
       </Action>
       <Action actionType="LOGIC" name="ValidateBeforeComplete_SaveStatus" call="ProcessContext::CallBo.getClbStatus">
         <Return name="ProcessContext::SaveClbStatus" />
+        <TransitionTo action="CheckIfIsVstCmplOsidRangeAvailable" />
+      </Action>
+       <Action actionType="LOGIC" name="CheckIfIsVstCmplOsidRangeAvailable" call="Utils.isDefined">
+        <Parameters>
+          <Input name="isVstCmplOsidRange" value="ProcessContext::IsVstCmplOsidRange" />
+        </Parameters>
+        <Return name="ProcessContext::IsVstCmplOsidRangeAvailable" />
+        <TransitionTo action="SetIsVstCmplOsidRange_Decision" />
+      </Action>
+      <Action name="SetIsVstCmplOsidRange_Decision" actionType="DECISION" parameter="ProcessContext::IsVstCmplOsidRangeAvailable">
+        <Case value="true" action="SetIsVstCmplOsidRange" />
+        <CaseElse action="SetCallCompleted" />
+      </Action>
+      <Action name="SetIsVstCmplOsidRange" actionType="LOGIC" call="ProcessContext::CallBo.setIsVstCmplOsidRange">
+        <Parameters>
+          <Input name="isVstCmplOsidRange" value="ProcessContext::IsVstCmplOsidRange" />
+        </Parameters>
         <TransitionTo action="SetCallCompleted" />
       </Action>
       <Action name="SetCallCompleted" actionType="LOGIC" call="ProcessContext::CallBo.setClbStatus">
@@ -96,6 +116,14 @@
         <TransitionTo action="ValidateBeforeComplete_Decision" />
       </Action>
       <Action name="ValidateBeforeComplete_Decision" actionType="DECISION" parameter="ProcessContext::ValidationResult">
+        <Case value="valid" action="ValidateLocationBeforeComplete" />
+        <CaseElse action="ValidateBeforeComplete_ResetStatus" />
+      </Action>
+      <Action actionType="LOGIC" name="ValidateLocationBeforeComplete" call="ProcessContext::CallBo.validGeoLocationVisit">
+        <Return name="ProcessContext::ValidationLocationResult" />
+        <TransitionTo action="ValidateLocationBeforeComplete_Decision" />
+      </Action>
+      <Action name="ValidateLocationBeforeComplete_Decision" actionType="DECISION" parameter="ProcessContext::ValidationLocationResult">
         <Case value="valid" action="ValidateBeforeExit" />
         <CaseElse action="ValidateBeforeComplete_ResetStatus" />
       </Action>
@@ -118,6 +146,7 @@
       <!-- Cancel Call -->
       <Action name="CancelAllowedDecision" actionType="DECISION" parameter="ProcessContext::CallBo.clbStatus">
         <Case value="Planned" action="GetNonDeliverySalesDoc_Decision" />
+        <Case value="InProgress" action="GetNonDeliverySalesDoc_Decision" />
         <CaseElse action="endWithoutRefresh" />
       </Action>
       <Action name="GetNonDeliverySalesDoc_Decision" actionType="DECISION" parameter="ApplicationContext::currentTourStatus">
@@ -157,7 +186,7 @@
         <Return name="ProcessContext::CancelReasonList" />
         <TransitionTo action="ShowCancelReasons" />
       </Action>
-      <Action actionType="View" name="ShowCancelReasons">
+      <Action actionType="VIEW" name="ShowCancelReasons">
         <UIDescription>Call::CancelWizardUI</UIDescription>
         <Events>
           <Event name="itemSelected" action="SetCancelReasonCode" />
@@ -165,9 +194,9 @@
       </Action>
       <Action name="SetCancelReasonCode" actionType="LOGIC" call="Utils.identity">
         <Return name="ProcessContext::CancelReasonCode" />
-        <TransitionTo action="CancelCallConfirm" />
+        <TransitionTo action="CancelAllCall_Decision" />
         <Parameters>
-          <Input name="value" value="Event.reasonCode" />
+          <Input name="value" value="Event.code" />
         </Parameters>
       </Action>
       <Action name="CancelCallConfirm" actionType="CONFIRM" confirmType="YesNo">

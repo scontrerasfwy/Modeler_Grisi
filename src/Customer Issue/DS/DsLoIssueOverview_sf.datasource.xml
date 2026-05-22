@@ -171,7 +171,7 @@
 			sqlStmt1 += "CASE WHEN Sub.SubBpaRelUsrMainPKey IS NULL THEN ' ' ELSE Sub.SubBpaRelUsrMainPKey END as substituteUsrPKey, ";
 
 			sqlStmt1 += "'TaskClassification_' || Account_Task__c.Classification__c As  classificationImage, ";
-			sqlStmt1 += "'TaskPriority_' || Account_Task__c.Priority__c As  priorityImage ";
+			sqlStmt1 += "CASE " +"WHEN Account_Task__c.Priority__c = 'C' THEN 'TaskPriority_Low' " + "ELSE 'TaskPriority_' || Account_Task__c.Priority__c " +"END AS priorityImage ";
 			sqlStmt1 += "FROM ";
 			sqlStmt1 += "Account_Task__c ";
 			sqlStmt1 += "JOIN User as UsrResp ON ";

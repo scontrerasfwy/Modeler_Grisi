@@ -46,6 +46,7 @@
     <SimpleProperty name="pictureCount" type="DomString" />
     <SimpleProperty name="conditionAnswers" type="DomString" dataSourceProperty="conditionAnswers" />
     <SimpleProperty name="conditionOperator" type="DomString" dataSourceProperty="conditionOperator" />
+    <SimpleProperty name="nestedQuestionIcon" type="DomString" />
     <SimpleProperty name="condition" type="DomPKey" dataSourceProperty="condition" />
     <SimpleProperty name="considerScore" type="DomString" dataSourceProperty="considerScore" />
     <SimpleProperty name="score" type="DomDecimal" dataSourceProperty="score" />

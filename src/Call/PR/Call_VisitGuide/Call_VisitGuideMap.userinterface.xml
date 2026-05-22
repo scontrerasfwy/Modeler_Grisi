@@ -7,7 +7,7 @@
     </PageHeader>
     <Section sectionName="masterSection" sectionPattern="SingleAreaSection">
       <Area areaName="mainArea" areaPattern="SingleElementArea">
-        <GoogleMap name="VisitsGuide" width="100%" dataSource="ProcessContext::CardVisits_VisitList.Items[]" pKeyField="bpaMainPKey" latitudeField="latitude" longitudeField="longitude" idField="mapPinId" toolTipField="toolTipText">
+        <GoogleMap name="VisitsGuide" width="100%" dataSource="ProcessContext::CardVisits_VisitList.Items[]" latitudeField="latitude" longitudeField="longitude" idField="mapPinId" toolTipField="toolTipText">
           <Bindings>
             <Resource target="MarkerImage" type="Image" id="MarkerStore" defaultImage="MarkerStore" />
             <Resource target="CurrentPositionImage" type="Image" id="MarkerUser" defaultImage="MarkerUser" />

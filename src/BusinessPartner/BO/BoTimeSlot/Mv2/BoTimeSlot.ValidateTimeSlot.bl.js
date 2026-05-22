@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateTimeSlot
@@ -39,6 +38,10 @@
  * @kind businessobject
  * @namespace CORE
  * @param {messageCollector} messageCollector
+ * @description This function validated newly created or changed time Slots
+ *  - Day of week is mandatory and must be filled 
+ *  - End Time must be after start time
+ *  - No overlap of time slot records is allowed
  */
 function validateTimeSlot(messageCollector){
     var me = this;
@@ -48,116 +51,105 @@ function validateTimeSlot(messageCollector){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-/** This function validated newly created or changed time Slots 
-      - Day of week is mandatory and must be filled 
-      - End Time must be after start time
-      - No overlap of time slot records is allowed
-**/
+  //validate only if list of time slots exists
+  //even if there is no existing time slot the Lo itself exists
+  if (Utils.isDefined(me.getListTimeSlots())) {
 
+    var stateNewDirty = STATE.NEW | STATE.DIRTY;
+    var stateDirty = STATE.DIRTY | STATE.PERSISTED;
+    var objectStatus = me.getObjectStatus();
 
-//validate only if list of time slots exists
-//even if there is no existing time slot the Lo itself exists
-if(Utils.isDefined(me.getListTimeSlots())){
+    if (objectStatus === STATE.NEW || objectStatus === stateNewDirty || objectStatus === stateDirty) {
+      /** ###############################################
+      # Day of week is mandatory and must be filled # 
+      ###############################################**/
+      if (!Utils.isDefined(me.getDayOfWeek()) || Utils.isEmptyString(me.getDayOfWeek())) {
+        messageCollector.add({
+          "level": "error",
+          "objectClass": "BoTimeSlot",
+          "messageID": "CasBoTimeSlotDayOfWeekMandatory",
+          "messageParams": {}
+        });
+      }
 
-  var stateNewDirty = STATE.NEW | STATE.DIRTY;
-  var stateDirty = STATE.DIRTY | STATE.PERSISTED;
-  var objectStatus = me.getObjectStatus();
+      /** #####################################
+      # End Time must be after start time # 
+      #####################################**/
 
-  if(objectStatus === STATE.NEW || objectStatus === stateNewDirty || objectStatus === stateDirty){
-    /** ###############################################
-    # Day of week is mandatory and must be filled # 
-    ###############################################**/
-    if (!Utils.isDefined(me.getDayOfWeek()) || Utils.isEmptyString(me.getDayOfWeek())){
-      messageCollector.add({
-        "level": "error", 
-        "objectClass": "BoTimeSlot", 
-        "messageID": "CasBoTimeSlotDayOfWeekMandatory",
-        "messageParams": {}
-      });
-    }
+      var startTimeTicks = me.getComparableTicksFromTime(me.getStartTime());
+      var endTimeTicks = me.getComparableTicksFromTime(me.getEndTime());
 
+      if (startTimeTicks >= endTimeTicks) {
+        messageCollector.add({
+          "level": "error",
+          "objectClass": "BoTimeSlot",
+          "messageID": "CasBoTimeSlotStartTimeBiggerEndTime",
+          "messageParams": {}
+        });
+      }
 
-    /** #####################################
-    # End Time must be after start time # 
-    #####################################**/
+      /** ##############################################
+      # No overlap of time slot records is allowed # 
+      ##############################################**/
 
-    var startTimeTicks =  me.getComparableTicksFromTime(me.getStartTime());
-    var endTimeTicks =  me.getComparableTicksFromTime(me.getEndTime());
+      if (Utils.isDefined(me.getListTimeSlots())) {
 
-    if (startTimeTicks >= endTimeTicks){
-      messageCollector.add({
-        "level": "error", 
-        "objectClass": "BoTimeSlot", 
-        "messageID": "CasBoTimeSlotStartTimeBiggerEndTime",
-        "messageParams": {}
-      });
-    }
+        // get time slots with the same day ... there might exist several with same day
+        //ignore deleted ones
+        //ignore ones with same pKey
+        var timeSlotsToCheck = me.getListTimeSlots().getItems().filter(function (item) {
+          if (item.dayOfWeek === me.getDayOfWeek() && item.pKey != me.getPKey()) {
+            return item;
+          }
+        });
 
+        var bTimeZoneValid = true;
 
-    /** ##############################################
-    # No overlap of time slot records is allowed # 
-    ##############################################**/
+        var startTimeTicksToCheck;
+        var endTimeTicksToCheck;
+        var bCurrentTSInOtherTS;
+        var bOtherTSInCurrentTS;
 
-    if(Utils.isDefined(me.getListTimeSlots())){
+        bTimeZoneValid = timeSlotsToCheck.every(function (timeSlot) {
 
-      // get time slots with the same day ... there might exist several with same day
-      //ignore deleted ones
-      //ignore ones with same pKey
-      var timeSlotsToCheck = me.getListTimeSlots().getItems().filter(function (item){
-        if(item.dayOfWeek === me.getDayOfWeek() && item.pKey !=  me.getPKey()){
-          return item;
-        }
-      });
+          startTimeTicksToCheck = me.getComparableTicksFromTime(timeSlot.getStartTime());
+          endTimeTicksToCheck = me.getComparableTicksFromTime(timeSlot.getEndTime());
+          bCurrentTSInOtherTS = false;
+          bOtherTSInCurrentTS = false;
 
-      var bTimeZoneValid = true;
+          if (
+            //check if start/end time of current time slot is in other timeslot
+            ((startTimeTicks >= startTimeTicksToCheck) && (startTimeTicks < endTimeTicksToCheck)) ||
+            ((endTimeTicks > startTimeTicksToCheck) && (endTimeTicks <= endTimeTicksToCheck))
+          ) {
+            bCurrentTSInOtherTS = true;
+          } else if (
+            //check if start/end of other timeslot is in current timeslot
+            ((startTimeTicksToCheck >= startTimeTicks) && (startTimeTicksToCheck < endTimeTicks)) ||
+            ((endTimeTicksToCheck > startTimeTicks) && (endTimeTicksToCheck <= endTimeTicks))
+          ) {
+            bOtherTSInCurrentTS = true;
+          }
 
-      var startTimeTicksToCheck;
-      var endTimeTicksToCheck;
-      var bCurrentTSInOtherTS;
-      var bOtherTSInCurrentTS;
+          if (bCurrentTSInOtherTS || bOtherTSInCurrentTS) {
+            //every iterator stop when first time callback returns false
+            return false;
+          } else {
+            return true;
+          }
+        });
+      }
 
-      bTimeZoneValid = timeSlotsToCheck.every(function(timeSlot){ 
-
-        startTimeTicksToCheck = me.getComparableTicksFromTime(timeSlot.getStartTime());
-        endTimeTicksToCheck = me.getComparableTicksFromTime(timeSlot.getEndTime());
-        bCurrentTSInOtherTS = false;
-        bOtherTSInCurrentTS = false;
-
-        if(
-          //check if start/end time of current time slot is in other timeslot
-          ((startTimeTicks >= startTimeTicksToCheck) && (startTimeTicks < endTimeTicksToCheck)) ||
-          ((endTimeTicks > startTimeTicksToCheck) && (endTimeTicks <= endTimeTicksToCheck))
-        ){
-          bCurrentTSInOtherTS = true;
-        }else if(
-          //check if start/end of other timeslot is in current timeslot
-          ((startTimeTicksToCheck >= startTimeTicks) && (startTimeTicksToCheck < endTimeTicks))||
-          ((endTimeTicksToCheck > startTimeTicks) && (endTimeTicksToCheck <= endTimeTicks))
-        ){
-          bOtherTSInCurrentTS = true;
-        }
-
-        if(bCurrentTSInOtherTS || bOtherTSInCurrentTS){
-          //every iterator stop when first time callback returns false
-          return false;
-        }else{
-          return true;
-        }
-      });
-    }
-
-
-
-    if (!bTimeZoneValid){
-      messageCollector.add({
-        "level": "error", 
-        "objectClass": "BoTimeSlot", 
-        "messageID": "CasBoTimeSlotOverlap",
-        "messageParams": {}
-      });
+      if (!bTimeZoneValid) {
+        messageCollector.add({
+          "level": "error",
+          "objectClass": "BoTimeSlot",
+          "messageID": "CasBoTimeSlotOverlap",
+          "messageParams": {}
+        });
+      }
     }
   }
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

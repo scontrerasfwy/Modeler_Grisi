@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function determineSysReleaseProcessPKey
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function determineSysReleaseProcessPKey(){
     var me = this;
@@ -49,22 +49,22 @@ function determineSysReleaseProcessPKey(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise;
+var promise = when.resolve(SysReleaseProcessPKey);
 var docMeta = me.getBoOrderMeta();
 var SysReleaseProcessPKey = docMeta.getSysReleaseProcessPKey();
 
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') === "Running") {
+/* if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') === "Running") {
   var tourPKey = ApplicationContext.get('currentTourPKey');
   var docMetaPKey = docMeta.getPKey();
   var docSdoSubType = docMeta.getSdoSubType();
   var usage = "";
 
   //Usage ProductCheckOut/ProductCheckIn/TruckAudit
-  if (docSdoSubType === "ProductCheckOut"){
+  if (docSdoSubType === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT){
     usage = "SdoMeta.ProductCheckOut";
-  }else if (docSdoSubType === "ProductCheckIn"){
+  }else if (docSdoSubType === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_IN){
     usage = "SdoMeta.ProductCheckIn";
-  }else if (docSdoSubType === "TruckAudit"){
+  }else if (docSdoSubType === BLConstants.Order.DOCUMENT_TYPE_TRUCK_AUDIT){
     usage = "SdoMeta.TruckAudit";
   }else if (docSdoSubType === "TruckIvcTransferOutward"){
     usage = "SdoMeta.TckIvcTransferOutward";
@@ -89,9 +89,7 @@ if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && ApplicationCont
       return SysReleaseProcessPKey;
     }
   );
-} else {
-  promise = when.resolve(SysReleaseProcessPKey);
-}
+} */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

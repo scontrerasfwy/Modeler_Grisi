@@ -99,21 +99,6 @@
                   <Col width="0.5em" layoutType="itemRight itemImportantValue" bindingId="Spacer" />
                   <Col width="2.5em" layoutType="itemRight itemImportantValue" bindingId="Currency" />
                 </Default>
-                <Android>
-                  <Col width="2.7em" height="1.8em" layoutType="Image" bindingId="Phase" />
-                  <Col layoutType="itemRight itemValueSmall" width="1em" bindingId="Spacer" />
-                  <Col width="10em">
-                    <Row layoutType="itemValue" bindingId="MetaText" />
-                    <Row layoutType="itemIdentifierSmall" bindingId="CashNumber" />
-                  </Col>
-                  <Col width="10em">
-                    <Row layoutType="itemSecondary" bindingId="ReleaseTime" />
-                    <Row layoutType="itemSecondary" bindingId="RelTime" />
-                  </Col>
-                  <Col width="6em" layoutType="itemRight itemImportantValue" bindingId="TotalValue" />
-                  <Col width="0.5em" layoutType="itemRight itemImportantValue" bindingId="Spacer" />
-                  <Col width="2.5em" layoutType="itemRight itemImportantValue" bindingId="Currency" />
-                </Android>
               </Tablet>
               <Phone>
                 <Default>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function closeTimeEntry
@@ -42,6 +41,7 @@
  * @param {String} timeEntryPKey
  * @param {Boolean} saveImmediately
  * @returns promise
+ * @description this function updates the time atributes of all list items of User time entry based on various attributes.
  */
 function closeTimeEntry(timeEntryPKey, saveImmediately){
     var me = this;
@@ -58,8 +58,16 @@ if(!Utils.isDefined(saveImmediately)) {
   saveImmediately = true;
 }
 
-if (!Utils.isDefined(me.getLoUsrTimeEntry()) || (Utils.isDefined(me.getLoUsrTimeEntry()) && me.getLoUsrTimeEntry().getItemObjects().length === 0)) {
-  promise = BoFactory.loadListAsync(LO_USRTIMEENTRY, me.getQueryBy("UsrDailyReportPKey", me.getPKey())).then(
+if (!Utils.isDefined(me.getLoUsrTimeEntry()) || (Utils.isDefined(me.getLoUsrTimeEntry()) && me.getLoUsrTimeEntry().getItems().length === 0)) {
+  
+  promise = BoFactory.loadListAsync(LO_USRTIMEENTRY, { "params": 
+    [
+      { "field": 'UsrDailyReportPKey', 
+        "value": me.getPKey(), 
+        "operator": "EQ" 
+      }
+    ] 
+  }).then(
     function (result) {
       me.setLoUsrTimeEntry(result);
     }

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function processForcedRecalc
@@ -40,6 +39,10 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Function is triggering a recalculation if:
+ *  - PPP is enabled AND
+ *  - Recalculation Required is set in order template AND
+ *  - Calculation is outdated
  */
 function processForcedRecalc(){
     var me = this;
@@ -81,21 +84,21 @@ if (nextStates.length > 0){
               if(input === "ok"){
                 return me.cpCalculate().then(
                   function(){
-                    return "ok";
+                    return when.resolve("ok");
                   });
               }
               else{
                 //cancel release process
                 me.setSetPhaseInBeforeSave("0");
                 me.setValidateForRelease("0");
-                return "Cancel";
+                return when.resolve("Cancel");
               }
             });
         }
         else{
           promise = me.cpCalculate().then(
             function(){
-              return "ok";
+              return when.resolve("ok");
             });
         }
       }

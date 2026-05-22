@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function reasonCodeItemValidation
@@ -52,10 +51,10 @@ function reasonCodeItemValidation(mainItem, itemMeta, checkParent){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var validate = false;
-var deferreds = [];
+let validate = false;
+let deferreds = [];
+const items = me.getLoItems().getItemsByParam({"refPKey" : mainItem.getRefPKey()});
 me.getLoItems().suspendListRefresh();
-
 if(Utils.isDefined(itemMeta)){
   if(me.getBoOrderMeta().getConsiderItemModReason() == "1" &&
      itemMeta.getModReasonRequired() == "Mand" &&
@@ -79,23 +78,23 @@ else{
 
 var promise = when.all(deferreds).then(
   function() {
-    var tempPromise;
     //check main Item Icon
-    if(checkParent == "1"){
-      var itemsWithIconExist = me.getLoItems().containsItem({"modReasonEntered": 'PrioHigh24', "refPKey": mainItem.getRefPKey() },
-                                                            [{ "fieldName": "modReasonEntered" }, { "fieldName": "refPKey" }]);
-
+    if(checkParent === "1"){
+      var itemsWithIconExist = me.getLoItems().containsItem({"modReasonEntered": 'PrioHigh24', "refPKey": mainItem.getRefPKey()},
+                                                              [{ "fieldName": "modReasonEntered" }, { "fieldName": "refPKey" }]);
       if(itemsWithIconExist){
-        tempPromise = mainItem.setModReasonEntered('PrioHigh24');
+        for (let item of items) {
+          item.setModReasonIconMainList('PrioHigh24');
+        }
       }
       else{
-        tempPromise = mainItem.setModReasonEntered('EmptyImage');
+        for (let item of items) {
+          item.setModReasonIconMainList('EmptyImage');
+        }
       }
     }
     me.getLoItems().resumeListRefresh(true);
-    return when(tempPromise).then(function() {
-      return validate;
-    });
+    return validate;
   });
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

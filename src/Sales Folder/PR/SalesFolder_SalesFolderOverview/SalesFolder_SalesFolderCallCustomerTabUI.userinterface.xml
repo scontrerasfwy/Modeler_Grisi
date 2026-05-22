@@ -34,27 +34,6 @@
           </SearchAttributes>
           <Items name="Items" itemPattern="SalesFolderListPattern">
             <ItemListLayout>
-              <Default>
-                <Col width="3em" height="3em" layoutType="Image" bindingId="MediaPath" />
-                <Col width="16em">
-                  <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                  <Row layoutType="itemSecondary" bindingId="MetaText" />
-                </Col>
-                <Col width="3.5em">
-                  <Row layoutType="itemLabel" bindingId="DateFromLabel" />
-                  <Row layoutType="itemLabel" bindingId="DateThruLabel" />
-                </Col>
-                <Col width="5em">
-                  <Row layoutType="itemValue" bindingId="DateFrom" />
-                  <Row layoutType="itemValue" bindingId="DateThru" />
-                </Col>
-                <Col width="4em">
-                  <Row layoutType="itemLabel" bindingId="LastUpdateLabel" />
-                </Col>
-                <Col width="5em">
-                  <Row layoutType="itemValue" bindingId="BusinessModified" />
-                </Col>
-              </Default>
               <Tablet>
                 <Default>
                   <Col width="3em" height="3em" layoutType="Image" bindingId="MediaPath" />
@@ -77,64 +56,9 @@
                     <Row layoutType="itemValue" bindingId="BusinessModified" />
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="3em" height="3em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="16em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row layoutType="itemSecondary" bindingId="MetaText" />
-                  </Col>
-                  <Col width="3.5em">
-                    <Row layoutType="itemLabel" bindingId="DateFromLabel" />
-                    <Row layoutType="itemLabel" bindingId="DateThruLabel" />
-                  </Col>
-                  <Col width="5em">
-                    <Row layoutType="itemValue" bindingId="DateFrom" />
-                    <Row layoutType="itemValue" bindingId="DateThru" />
-                  </Col>
-                  <Col width="4em">
-                    <Row layoutType="itemLabel" bindingId="LastUpdateLabel" />
-                  </Col>
-                  <Col width="5em">
-                    <Row layoutType="itemValue" bindingId="BusinessModified" />
-                  </Col>
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="3em" height="3em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="8em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row layoutType="itemSecondary" bindingId="MetaText" />
-                  </Col>
-                  <Col width="5em">
-                    <Row layoutType="itemLabel" bindingId="DateFromLabel" />
-                    <Row layoutType="itemLabel" bindingId="DateThruLabel" />
-                    <Row layoutType="itemLabel" bindingId="LastUpdateLabel" />
-                  </Col>
-                  <Col width="7.5em">
-                    <Row layoutType="itemValue" bindingId="DateFrom" />
-                    <Row layoutType="itemValue" bindingId="DateThru" />
-                    <Row layoutType="itemValue" bindingId="BusinessModified" />
-                  </Col>
-                </Default>
-                <Android>
-                  <Col width="3em" height="3em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="8em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row layoutType="itemSecondary" bindingId="MetaText" />
-                  </Col>
-                  <Col width="5em">
-                    <Row layoutType="itemLabel" bindingId="DateFromLabel" />
-                    <Row layoutType="itemLabel" bindingId="DateThruLabel" />
-                    <Row layoutType="itemLabel" bindingId="LastUpdateLabel" />
-                  </Col>
-                  <Col width="7.5em">
-                    <Row layoutType="itemValue" bindingId="DateFrom" />
-                    <Row layoutType="itemValue" bindingId="DateThru" />
-                    <Row layoutType="itemValue" bindingId="BusinessModified" />
-                  </Col>
-                </Android>
-                <Apple>
                   <Col width="2em" height="2em" layoutType="Image" bindingId="MediaPath" />
                   <Col width="6.7em">
                     <Row layoutType="itemIdentifier" bindingId="SloganText" />
@@ -150,7 +74,7 @@
                     <Row layoutType="itemValue" bindingId="DateThru" />
                     <Row layoutType="itemValue" bindingId="BusinessModified" />
                   </Col>
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <Bindings>

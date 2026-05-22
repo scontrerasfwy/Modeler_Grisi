@@ -67,7 +67,7 @@
           <Items>
             <Tab tabName="PlannedVisits">
               <Bindings>
-                <Resource target="text" type="Label" id="PlannedVisitsId" defaultLabel="Planned Visits" bindingMode="ONE_TIME" />
+                <Resource target="text" type="Label" id="VisitsId" defaultLabel="Visits" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
           </Items>
@@ -80,16 +80,6 @@
         <GroupedList name="CallList" hasBorder="true" dataSource="ProcessContext::visitList.Items[]">
           <Items name="Items" itemPattern="AgendaOverviewItems">
             <ItemListLayout>
-              <Default>
-                <Col width="2.2em" height="1.6em" layoutType="Image" bindingId="typeWithStatusImage" />
-                <Col width="3.3em" layoutType="itemValue" bindingId="plannedStartTime" />
-                <Col flex="1">
-                  <Row layoutType="itemIdentifier" bindingId="retailStoreName" />
-                  <Row layoutType="itemSecondary" bindingId="combinedAddress" />
-                </Col>
-                <Col width="0.3em" layoutType="itemSecondary" bindingId="Spacer" />
-                <Col width="0.5em" height="0.5em" layoutType="Image" bindingId="mapPinImage" align="right" />
-              </Default>
               <Tablet>
                 <Default>
                   <Col width="2.5em" height="1.4em" layoutType="Image" bindingId="typeWithStatusImage" />
@@ -104,16 +94,6 @@
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="2em" height="1.6em" layoutType="Image" bindingId="typeWithStatusImage" />
-                  <Col width="3.3em" layoutType="itemValue" bindingId="plannedStartTime" />
-                  <Col flex="1">
-                    <Row layoutType="itemIdentifier" bindingId="retailStoreName" />
-                    <Row layoutType="itemSecondary" bindingId="combinedAddress" />
-                  </Col>
-                  <Col width="0.3em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="0.5em" height="0.5em" layoutType="Image" bindingId="mapPinImage" align="right" />
-                </Default>
-                <Apple>
                   <Col width="2em" height="1.4em" layoutType="Image" bindingId="typeWithStatusImage" />
                   <Col width="3.3em" layoutType="itemValueVerySmall" bindingId="plannedStartTime" />
                   <Col flex="1">
@@ -122,7 +102,7 @@
                   </Col>
                   <Col width="0.3em" layoutType="itemSecondary" bindingId="Spacer" />
                   <Col width="0.5em" height="0.5em" layoutType="Image" bindingId="mapPinImage" align="right" />
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <ContextMenu>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCallsForCard
@@ -47,6 +46,7 @@
  * @param {DomBool} Visits_DataLoaded
  * @param {DomBool} CardVisits_refreshRelatedData
  * @returns promise
+ * @description this function filters and retrieves call entries to be displayed on a card based on specified criteria.
  */
 function getCallsForCard(setDateFunction, filterCalls, currentDate, currentResponsiblePKey, numberOfListItems, Visits_DataLoaded, CardVisits_refreshRelatedData){
     var me = this;
@@ -71,15 +71,7 @@ if(!Utils.isDefined(numberOfListItems)){
   numberVisibleCalls = numberOfListItems;
 }
 
-var filterDate;
-if (Utils.isSfBackend()) {
-  filterDate = currentDate;
-} else {
-  filterDate = Utils.createAnsiDateTimeNow(currentDate);
-}
-
-me.setFilter("dateFrom", filterDate, "EQ");
-var items = me.getItemObjects();
+me.setFilter("dateFrom", currentDate, "EQ");
 promise = me.getCallsByDate(setDateFunction, filterCalls,  currentDate, currentDate, currentResponsiblePKey, numberVisibleCalls).then(
   function (calls) {
     me.resetFilter("dateFrom");

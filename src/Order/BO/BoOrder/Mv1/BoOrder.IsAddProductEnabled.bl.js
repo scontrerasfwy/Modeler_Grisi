@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function isAddProductEnabled
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @namespace CORE
  * @returns isEnabled
+ * @description This function is used to check if the add product button should be enabled.
  */
 function isAddProductEnabled(){
     var me = this;
@@ -47,9 +47,19 @@ function isAddProductEnabled(){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// if the button is set to invisible it will be shown anyway if it is disabled. Therefore enable it if the order is not editable becasue it will not be visible then.
-var isEnabled = (!me.isEditable() || Utils.isEmptyString(me.getSelectedPromotionPKey())) && (!me.isEditable() || me.getBoOrderMeta().getSpecialOrderHandling() != "ExclusiveSpecialOrder");
+
+
+    // if the order is not editable, the button is invisible for all types of orders 
+    var isVisible = me.isEditable();
+
+    // for "Delivery" documents, in addition to isEditable also the addAllowed flag is checked
+    if(Framework.getProcessContext().mainBO.getDocumentType() == BLConstants.Order.DOCUMENT_TYPE_DELIVERY ) {
+        isVisible = me.isAddProductButtonForDeliveryDocVisible();
+    }
+
+    // If the button is invisible and also set to disabled the Framework makes the button visible again.
+    // Workaround: Enable the button if it is invisible and should stay invisible.
+    var isEnabled = (!isVisible || Utils.isEmptyString(me.getSelectedPromotionPKey())) && (!isVisible || me.getBoOrderMeta().getSpecialOrderHandling() != "ExclusiveSpecialOrder");
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForAuthorizationList
+ * @deprecated
  * @this LoProductForAdd
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -52,58 +52,28 @@ function getDSForAuthorizationList(mergeProperty, customerPKey, listing, listing
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// Datasource name (required by merge engine)
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+
 var LO_MEAUTHORIZATIONLIST = "LoMeAuthorizationList";
 var LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES = "LoMeAuthorizationListWithoutModules";
 
 var dsParams = "";
 var dsParams_array = [];
-
 var listobject = "";
 
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
+if (listing == "Hit")
 {
-  if (listing == "Hit")
-  {
-    listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-    dsParams_array.push({ "field": "customerPKey", "value": customerPKey });
-  } 
-  else
-  {
-    listobject = LO_MEAUTHORIZATIONLIST;
-    dsParams_array.push({ "field": "customerPKey", "value": customerPKey });
-  }
-}
+  listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
+  dsParams_array.push({ "field": "customerPKey", "value": customerPKey });
+} 
 else
 {
-  // Dermine parameter values for Listing and ListingWithModules
-  if (typeof listing != "undefined") {
-    if (listing == "Collection") {
-      listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-      dsParams_array.push({ "field": "addCond_Listing", "value": "AND (PrdProposalAuthListPrdRel.Listing = 'Collection' OR PrdProposalAuthListPrdRel.Listing = 'Hit') "});
-    } else if (listing == "Hit") {
-      listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-      dsParams_array.push({ "field": "addCond_Listing", "value": "AND PrdProposalAuthListPrdRel.Listing = 'Hit' "});
-    }
-  }
-
-  if (typeof listingWithModules != "undefined") {
-    if (listingWithModules == "Collection") {
-      listobject = LO_MEAUTHORIZATIONLIST;
-      dsParams_array.push({ "field": "addCond_ListingWithModules", "value": " AND (PrdProposalAuthListPrdRel.ListingWithModules = 'Collection' OR PrdProposalAuthListPrdRel.ListingWithModules = 'Hit' )"});
-    } else if (listingWithModules == "Hit") {
-      listobject = LO_MEAUTHORIZATIONLIST;
-      dsParams_array.push({ "field": "addCond_ListingWithModules", "value": " AND PrdProposalAuthListPrdRel.ListingWithModules = 'Hit' "});
-    } 
-  }  
-
+  listobject = LO_MEAUTHORIZATIONLIST;
   dsParams_array.push({ "field": "customerPKey", "value": customerPKey });
-
-  // Add additional conditions for restricting products, e.g. invalid product check (called from LoOrderItems.processInvalidItems());  
-  if (!Utils.isEmptyString(addCond_ProductPKeys)) {
-    dsParams_array.push({ "field": "addCond_productPKeys", "value": " AND PrdMainPKey IN (" + addCond_ProductPKeys + ") " });
-  }
 }
 
 dsParams = { "params": dsParams_array };

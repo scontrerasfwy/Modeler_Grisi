@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -52,7 +51,7 @@ function afterLoadAsync(result, context){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 
-var params = Utils.convertDsParamsOldToNew(context.jsonQuery);
+var params = context.jsonQuery;
 var boJobManager = params.boJobManager;
 
 if (params.posId !== " ") {
@@ -96,6 +95,88 @@ if (params.posId !== " ") {
 		"sort" : "ASC"
 	});
 }
+
+// Remove duplicate surveys after POS correction
+var initialSurveys = me.getAllItems();
+var finalSurveys = [];
+var surveysDict = {};
+
+// Keys collected only for logging purposes
+var surveyKeys = [
+	"bpaMainPKey",
+	"clbMainPKey",
+	"clbPOSCheckPKey",
+	"defaultValue",
+	"done",
+	"history",
+	"jobDefListPKey",
+	"jobDefinitionListText",
+	"jobDefinitionMetaPKey",
+	"jobDefinitionPKey",
+	"jobListPKey",
+	"jobMetaPKey",
+	"lastValue",
+	"listed",
+	"mandatory",
+	"manual",
+	"pKey",
+	"pOS",
+	"planned",
+	"posId",
+	"prdMainPKey",
+	"prdPOSContentPKey",
+	"surveyText",
+	"targetValue",
+	"value",
+	"visitDate",
+	"visitTime"
+];
+
+me.removeAllItems();
+
+function printSurveyFields(surveyData) {
+	var printObj = {};
+	for (var i = 0; i < surveyKeys.length; i++) {
+		var keyName = surveyKeys[i];
+		printObj[keyName] = surveyData[keyName];
+	}
+	AppLog.info(JSON.stringify(printObj));
+}
+
+for (var i = 0; i < initialSurveys.length; i++) {
+	var currentSurvey = initialSurveys[i];
+	var surveyUniqueKey =
+		currentSurvey.getJobDefinitionPKey() +
+		"+" +
+		currentSurvey.getJobListPKey() +
+		"+" +
+		currentSurvey.getPrdMainPKey() +
+		"+" +
+		(currentSurvey.posId ? currentSurvey.posId : "");
+
+	if (surveysDict[surveyUniqueKey]) {
+		var id1 = currentSurvey.getPKey();
+		var id2 = surveysDict[surveyUniqueKey].getPKey();
+
+		AppLog.warn(
+			"Duplicate survey found. Skipping display in the UI. id1 - " +
+				id1 +
+				" id2 - " +
+				id2
+		);
+
+		AppLog.info("First Survey --> ");
+		printSurveyFields(currentSurvey.getData());
+
+		AppLog.info("Second Survey --> ");
+		printSurveyFields(surveysDict[surveyUniqueKey].getData());
+	} else {
+		surveysDict[surveyUniqueKey] = currentSurvey;
+		finalSurveys.push(currentSurvey);
+	}
+}
+
+me.addItems(finalSurveys);
 
 if (params.pushToPOSListAfterLoad && params.pushToPOSListAfterLoad === true)
 {

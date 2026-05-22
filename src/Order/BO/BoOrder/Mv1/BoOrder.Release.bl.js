@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function release
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description Handles the release process by updating state, setting release time, and generating invoice numbers if required.
  * @returns promise
  */
 function release(){
@@ -88,7 +88,11 @@ if (me.getBoOrderMeta().getDocInvoiceNumberGenBehavior() === "Release" && Utils.
       if (!Utils.isEmptyString(luSdoMetaDocTATypeSysNumber.getSysNumberPKey())) {
         return SysNumber.getSysNumberAsync(luSdoMetaDocTATypeSysNumber.getSysNumberPKey());
       } else {
-        return SysNumber.getSysNumberAsync(me.getBoOrderMeta().getSysNumberPKey());
+        var numberGenerationId = me.getBoOrderMeta().getSysNumberPKey();
+        if(Utils.isDefined(me.getBoOrderMeta().getInvoiceNumberDefinitionId()) &&  !Utils.isEmptyString(me.getBoOrderMeta().getInvoiceNumberDefinitionId())) {
+          numberGenerationId = me.getBoOrderMeta().getInvoiceNumberDefinitionId();
+        }
+        return SysNumber.getSysNumberAsync(numberGenerationId);
       }
     }
   }).then(function (invoicenumber) {

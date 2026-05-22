@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getEAReadOnly
@@ -41,6 +40,9 @@
  * @param {LoOrderItemMetas} itemMetas
  * @param {LiOrderItem} changedItem
  * @param {BoOrderMeta} orderMeta
+ * @description Function is removing edit right of the item(s) if:
+ *  a) considerDeliveryState of the item meta is "0" and delivery state of the item is "NotAvailable"
+ *  b) mergeEngine_invalidated flag is "1"
  */
 function getEAReadOnly(itemMetas, changedItem, orderMeta){
     var me = this;
@@ -53,7 +55,6 @@ function getEAReadOnly(itemMetas, changedItem, orderMeta){
 var orderItems = me.getAllItems();
     var orderItem;
     var acl;
-    var rights = AclPermission.ALL;
     var itemMeta;
 
     var singleMode = false;
@@ -83,7 +84,7 @@ var orderItems = me.getAllItems();
          }
      }
       
-    // Set items that are invalidated by merge engine to editable = false
+    // Set items that are invalidated to editable = false
     if (orderItem.getMergeEngine_invalidated() == "1") {
          acl.removeRight(AclObjectType.OBJECT, "LiOrderItem", AclPermission.EDIT);     
      }
@@ -92,7 +93,7 @@ var orderItems = me.getAllItems();
           break;
     }
   
-  }; //End For each item in orderItems
+  } //End For each item in orderItems
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

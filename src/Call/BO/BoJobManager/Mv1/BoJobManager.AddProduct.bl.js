@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function addProduct
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description This function is used to add product to given POS based on template settings
  * @param {DomString} productPKey
  * @param {DomString} productId
  * @param {DomString} posId
@@ -78,6 +78,7 @@ jDLQuery.params = [
   {"field" : "clbMainPKey","operator" : "EQ","value" : me.getClbMainPKey()},
   {"field" : "clbMetaPKey","operator" : "EQ","value" : me.getClbMetaPKey()},
   {"field" : "bpaMainPKey","operator" : "EQ","value" : me.getBpaMainPKey()},
+  {"field" : "prdMainPKey","operator" : "EQ","value" : productPKey},  // Add product filtering
   {"field" : "validFrom","operator" : "EQ","value" : me.getReferenceDate()},
   {"field" : "validThru","operator" : "EQ","value" : me.getReferenceDate()},
   {"field" : "responsiblePKey","operator" : "EQ","value" : me.getResponsiblePKey()},
@@ -92,7 +93,7 @@ if (!Utils.isDefined(liProduct)) {
   jsonParams.push({"field" : "pKey","operator" : "EQ","value" : productPKey});
   jsonQuery.params = jsonParams;
 
-  promise = Facade.getObjectAsync("LuProduct", jsonQuery).then(
+  promise = BoFactory.loadObjectByParamsAsync("LuProduct", jsonQuery).then(
     function (lookup) {
       liProduct = {
         "pKey" : PKey.next(),
@@ -110,14 +111,18 @@ if (!Utils.isDefined(liProduct)) {
         "surveysInitialized" : "0",
         "manualProduct" : "1",
       };
-      loProducts.addListItems([liProduct]);
-
-      if (me.getHistoricalProductConfig() !== "No") {
-        me.updateHistoricalProductsAsync("add", productPKey, posId);
-      }
-
-      return BoFactory.loadObjectByParamsAsync("LuJobDefinitionList", jDLQuery);
+      return BoFactory.loadObjectByParamsAsync("LuPrdUsageIcon", jsonQuery);
     }).then(
+      function (prdImageLookup) {
+        liProduct.mediaPath = prdImageLookup.mediaPath;
+        liProduct.fileType = prdImageLookup.fileType;
+        loProducts.addListItems([liProduct]);
+        if (me.getHistoricalProductConfig() !== "No") {
+          me.updateHistoricalProductsAsync("add", productPKey, posId);
+        }
+        return BoFactory.loadObjectByParamsAsync("LuJobDefinitionList", jDLQuery);
+      }
+    ).then(
     function (jobDefinitionListLookup) {
       if (Utils.isDefined(jobDefinitionListLookup) && Utils.isDefined(jobDefinitionListLookup.getJDLPKeys())) {
         liProduct.jDLPKeys = jobDefinitionListLookup.getJDLPKeys();

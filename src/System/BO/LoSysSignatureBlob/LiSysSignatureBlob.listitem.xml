@@ -6,6 +6,7 @@
     <SimpleProperty name="bpaCustomerPKey" type="DomPKey" dataSourceProperty="bpaCustomerPKey" />
     <SimpleProperty name="name" type="DomString" dataSourceProperty="name" />
     <SimpleProperty name="referencePKey" type="DomPKey" dataSourceProperty="referencePKey" />
+    <SimpleProperty name="tourReferenceKey" type="DomPKey" dataSourceProperty="tourReferenceKey" />
     <SimpleProperty name="referenceObjectPhase" type="DomString" dataSourceProperty="referenceObjectPhase" />
     <SimpleProperty name="sysReleaseProcessStepPKey" type="DomPKey" dataSourceProperty="sysReleaseProcessStepPKey" />
     <SimpleProperty name="usrUserPKey" type="DomPKey" dataSourceProperty="usrUserPKey" />

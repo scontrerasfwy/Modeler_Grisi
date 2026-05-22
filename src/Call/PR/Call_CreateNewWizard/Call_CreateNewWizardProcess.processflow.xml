@@ -77,7 +77,7 @@
         <CaseElse action="ShowView" />
         <CaseEmpty action="ShowView" />
       </Action>
-      <Action actionType="View" name="ShowView">
+      <Action actionType="VIEW" name="ShowView">
         <UIDescription>Call::CreateNewWizardUI</UIDescription>
         <Events>
           <Event name="FinishWizard" action="setDirty" />

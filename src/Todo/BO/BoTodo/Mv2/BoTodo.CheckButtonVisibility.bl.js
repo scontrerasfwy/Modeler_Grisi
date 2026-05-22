@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function checkButtonVisibility
@@ -60,51 +59,19 @@ var isResponsible = responsiblePKey === ApplicationContext.get('user').getPKey()
 var ownerAndResponsibleNotEmptyAndUserIsResponsible = !Utils.isEmptyString(ownerPKey) && !Utils.isEmptyString(responsiblePKey) && isResponsible;
 var issuePhase = me.getIssuePhase();
 
-//SF/CASDIF: no workflow in salesforce thats why we emulate it.
-if(Utils.isSfBackend())
-{
-  switch (mode) {
-
-    case "release":
-      visible = ownerAndResponsibleNotEmptyAndUserIsResponsible && issuePhase === "initial" && !ownerIsResponsible;
-      break;
-
-    case "complete":
-      visible = ownerAndResponsibleNotEmptyAndUserIsResponsible && issuePhase != "Closed" && issuePhase != "Cancelled"  && ownerIsResponsible;
-      break;
-
-      /*no capture in salesforce because no attachments
-      case "capture":
-        if (isResponsible && issuePhase !== "Closed" && issuePhase !== "Cancelled") {
-          visible = true;
-        }
-        break;   */
-  }
-}
-else
-{
-  switch (mode) {
-
-    case "release":
-      nextStates = me.getBoWorkflow().getNextStatesByStateType(me.getActualStatePKey(), "Released");
-      if(Utils.isDefined(nextStates[0]) && isResponsible){
-        visible = true;
-      }
-      break;
-
-    case "complete":
-      nextStates = me.getBoWorkflow().getNextStatesByStateType(me.getActualStatePKey(), "Closed");
-      if(Utils.isDefined(nextStates[0]) && isResponsible){
-        visible = true;
-      }
-      break;
-
+switch (mode) {
+  case "release":
+    visible = ownerAndResponsibleNotEmptyAndUserIsResponsible && issuePhase === "initial" && !ownerIsResponsible;
+    break;
+  case "complete":
+    visible = ownerAndResponsibleNotEmptyAndUserIsResponsible && issuePhase != "Closed" && issuePhase != "Cancelled"  && ownerIsResponsible;
+    break;
+    /*no capture in salesforce because no attachments
     case "capture":
-      if (isResponsible && me.getIssuePhase() !== "Closed" && me.getIssuePhase() !== "Cancelled") {
+      if (isResponsible && issuePhase !== "Closed" && issuePhase !== "Cancelled") {
         visible = true;
       }
-      break;  
-  }
+      break;   */
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

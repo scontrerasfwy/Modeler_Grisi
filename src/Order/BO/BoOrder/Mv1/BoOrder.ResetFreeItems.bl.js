@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function resetFreeItems
+ * @description This function will reset free items linked to given order item
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -66,8 +66,9 @@ var origQty;
 for (var index = 0; index < length; index++) {
   var item = items[index];
 
-  // Remove free items linked to givedn order item (parent item)
+  // Remove free items linked to given order item (parent item)
   // OR of parent type "Order" (linked to the complete Order)
+  // Free Items linked to the complete order must also be removed because the changed item might contribute to an overall order based or grouping based free item grant
   if (item.getSdoParentItemPKey() === parentPKey || item.getParentType() === "Order") {
     origQty = item.getQuantity();
 

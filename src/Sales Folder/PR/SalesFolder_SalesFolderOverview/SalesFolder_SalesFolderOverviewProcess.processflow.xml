@@ -4,7 +4,6 @@
       <Declarations>
         <Declaration name="SalesFolderList" type="LoSalesFolder" />
         <Declaration name="SalesFolderCallCustomerList" type="LoSalesFolderCallCustomer" />
-        <Declaration name="IsSfBackend" type="String" />
       </Declarations>
       <Parameters>
         <Input name="CurrentCustomerPKey" type="String" />
@@ -15,16 +14,13 @@
         <Input name="CallDateThru" type="String" />
       </Parameters>
     </ProcessContext>
-    <EntryActions>
-      <Action name="SetSfBackend_Logic" actionType="LOGIC" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>     
+    <EntryActions>    
     </EntryActions>
   </Entry>
   <Body>
     <Actions>
       <Action name="LoadSalesFolderAndShowUI_Decision" actionType="DECISION" parameter="ProcessContext::NavigationMode">
-        <Case value="CustomerSalesFolder" action="LoadSalesFolderCallCustomerList_Decision" />
+        <Case value="CustomerSalesFolder" action="LoadSalesFolderCallCustomerList_SalesForce" />
         <CaseElse action="LoadSalesFolderList" />
       </Action>    
       <Action name="LoadSalesFolderList" actionType="LOAD" type="LoSalesFolder">
@@ -33,11 +29,7 @@
           <Input name="asoName" value="AsoSalesFolderOverview" type="Literal" />
         </Parameters>
         <TransitionTo action="ShowSalesFolderOverviewList" />
-      </Action>
-      <Action name="LoadSalesFolderCallCustomerList_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="LoadSalesFolderCallCustomerList_SalesForce" />
-        <CaseElse action="LoadSalesFolderCallCustomerList" />
-      </Action>     
+      </Action>  
       <Action name="LoadSalesFolderCallCustomerList_SalesForce" actionType="LOAD" type="LoSalesFolderCallCustomer">
         <Return name="ProcessContext::SalesFolderCallCustomerList" />
         <Parameters>
@@ -48,7 +40,6 @@
         </Parameters>
         <TransitionTo action="ShowSalesFolderCallCustomerTabList" />
       </Action>
-      <!-- SF/CASDIF End -->
       <Action name="LoadSalesFolderCallCustomerList" actionType="LOAD" type="LoSalesFolderCallCustomer">
         <Return name="ProcessContext::SalesFolderCallCustomerList" />
         <Parameters>

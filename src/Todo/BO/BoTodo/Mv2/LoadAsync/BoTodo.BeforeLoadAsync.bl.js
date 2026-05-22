@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -71,7 +70,7 @@ var promise = Facade.getObjectAsync(BO_TODO, jsonQuery).then(
     }
     if (Utils.isDefined(selfJson)) {
       var jsonParams = me.prepareLookupsLoadParams(selfJson);
-      return Facade.loadLookupsAsync(jsonParams);
+      return me.loadLookupsAsync(jsonParams);
     }
     else {
       return when.resolve(null);
@@ -81,7 +80,15 @@ var promise = Facade.getObjectAsync(BO_TODO, jsonQuery).then(
     if (Utils.isDefined(lookups)) {
       me.assignLookups(lookups);
     }
-    return BoFactory.loadObjectByParamsAsync(BO_TODONOTE, me.getQueryBy("svcTodoPKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_TODONOTE, {
+      params: [
+        {
+          field: "svcTodoPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boTodoNote) {
     if (Utils.isDefined(boTodoNote)) {
@@ -90,21 +97,35 @@ var promise = Facade.getObjectAsync(BO_TODO, jsonQuery).then(
     else {
       me.setBoTodoNote(null);
     }
-    return BoFactory.loadObjectByParamsAsync(BO_SVCREQUESTMETA, me.getQueryBy("pKey", me.getSvcRequestMetaPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_SVCREQUESTMETA, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getSvcRequestMetaPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boSvcRequestMeta) {
     if (Utils.isDefined(boSvcRequestMeta)) {
-      if (Utils.isSfBackend()) {
-        boSvcRequestMeta.setIsPrivate("0");
-        boSvcRequestMeta.setIssueType("ToDo");
-        boSvcRequestMeta.setObjectStatus(STATE.PERSISTED);
-      }
+      boSvcRequestMeta.setIsPrivate("0");
+      boSvcRequestMeta.setIssueType("ToDo");
+      boSvcRequestMeta.setObjectStatus(STATE.PERSISTED);
       me.setBoSvcRequestMeta(boSvcRequestMeta);
     }
     else {
       me.setBoSvcRequestMeta(null);
     }
-    return BoFactory.loadObjectByParamsAsync(BO_WORKFLOW, me.getQueryBy("pKey", me.getWfeWorkflowPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_WORKFLOW, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getWfeWorkflowPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boWorkflow) {
     if (Utils.isDefined(boWorkflow)) {
@@ -113,7 +134,15 @@ var promise = Facade.getObjectAsync(BO_TODO, jsonQuery).then(
     else {
       me.setBoWorkflow(null);
     }
-    return BoFactory.loadListAsync(LO_TODORECENTSTATE, me.getQueryBy("svcTodoPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_TODORECENTSTATE, {
+      params: [
+        {
+          field: "svcTodoPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loTodoRecentStateJson) {
     if (Utils.isDefined(loTodoRecentStateJson)) {

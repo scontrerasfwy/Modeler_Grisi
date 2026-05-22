@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getMEParams
+ * @deprecated
  * @this LoProductForAdd
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -62,8 +62,11 @@ function getMEParams(filterByBpaAssortment, customerPKey, filterBySdoAssortment,
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// OBSOLETE!! - No longer called by core - Data is retrieved via datasource from temp table containing the merge result
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
 
 var mergePropertyFilter = "FILTER";
 var mergePropertyExclude = "EXCLUDE";
@@ -71,13 +74,6 @@ var mergePropertyNone = "NONE";
 
 var mergeEngineParams = [];
 
-//Customer Assortment is not implemented for CGCloud
-if(!(Utils.isSfBackend())){
-  //Filter by Customer Selling Assortment
-  if (filterByBpaAssortment == 1){
-    mergeEngineParams.push(this.getDSForCustomerAssortment(mergePropertyFilter, customerPKey, addCond_ProductPKeys));
-  }
-}
 
 //Filter by Sales Document Assortment
 if (filterBySdoAssortment == 1){

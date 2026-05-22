@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setIvcSearchKeysForPaymentMetas
@@ -44,6 +43,7 @@
  * @param {DomPKey} ivcRef3PKey
  * @param {DomPKey} ivcRef4PKey
  * @param {DomPKey} ivcRef5PKey
+ * @description Sets the User PKey, Vehicle PKey, and Tour PKey based on the configurations in the order template, inventory control template, and inventory transaction template.
  */
 function setIvcSearchKeysForPaymentMetas(payerPKey, ivcRef1PKey, ivcRef2PKey, ivcRef3PKey, ivcRef4PKey, ivcRef5PKey){
     var me = this;
@@ -53,7 +53,7 @@ function setIvcSearchKeysForPaymentMetas(payerPKey, ivcRef1PKey, ivcRef2PKey, iv
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var loInventoryByPaymentMeta = this.getLoInventoryMetaByPaymentMeta().getItemObjects();
+var loInventoryByPaymentMeta = this.getLoInventoryMetaByPaymentMeta().getItems();
 var liInventoryMetaByPaymentMeta;
 
 var actualUsrPKey = " ";
@@ -61,9 +61,11 @@ var defaultUsrPKey = " ";
 var tmgTourPKey = " ";
 var defaultEtpVehiclePKey = " ";
 var actualEtpVehiclePKey = " ";
+var orderTemplateId = me.getPKey();
 
 for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
   liInventoryMetaByPaymentMeta = loInventoryByPaymentMeta[i];
+  var inventoryControlTemplateId = liInventoryMetaByPaymentMeta.getIvcMetaPKey();
 
   // Check reference PKey usage and use for this transaction template and collect relevant PKeys to set below
   if (!Utils.isEmptyString(this.getIvcRefPKey1Usage()) && (liInventoryMetaByPaymentMeta.getUseIvcRefPKey1() == "1")) {
@@ -75,7 +77,7 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
       tmgTourPKey = ivcRef1PKey;
     } else if (this.getIvcRefPKey1Usage() == "DefaultVehicle") {
       defaultEtpVehiclePKey = ivcRef1PKey;
-    } else if (this.getIvcRefPKey1Usage() == "ActualVehicle") {
+    } else if (this.getIvcRefPKey1Usage() == "ActualVehicle" || this.getIvcRefPKey1Usage() == "Vehicle") {
       actualEtpVehiclePKey = ivcRef1PKey;
     }
   }
@@ -89,7 +91,7 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
       tmgTourPKey = ivcRef2PKey;
     } else if (this.getIvcRefPKey2Usage() == "DefaultVehicle") {
       defaultEtpVehiclePKey = ivcRef2PKey;
-    } else if (this.getIvcRefPKey2Usage() == "ActualVehicle") {
+    } else if (this.getIvcRefPKey2Usage() == "ActualVehicle" || this.getIvcRefPKey2Usage() == "Vehicle") {
       actualEtpVehiclePKey = ivcRef2PKey;
     }
   }
@@ -103,7 +105,7 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
       tmgTourPKey = ivcRef3PKey;
     } else if (this.getIvcRefPKey3Usage() == "DefaultVehicle") {
       defaultEtpVehiclePKey = ivcRef3PKey;
-    } else if (this.getIvcRefPKey3Usage() == "ActualVehicle") {
+    } else if (this.getIvcRefPKey3Usage() == "ActualVehicle" || this.getIvcRefPKey3Usage() == "Vehicle") {
       actualEtpVehiclePKey = ivcRef3PKey;
     }
   }
@@ -117,7 +119,7 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
       tmgTourPKey = ivcRef4PKey;
     } else if (this.getIvcRefPKey4Usage() == "DefaultVehicle") {
       defaultEtpVehiclePKey = ivcRef4PKey;
-    } else if (this.getIvcRefPKey4Usage() == "ActualVehicle") {
+    } else if (this.getIvcRefPKey4Usage() == "ActualVehicle" || this.getIvcRefPKey4Usage() == "Vehicle") {
       actualEtpVehiclePKey = ivcRef4PKey;
     }
   }
@@ -131,18 +133,18 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
       tmgTourPKey = ivcRef5PKey;
     } else if (this.getIvcRefPKey5Usage() == "DefaultVehicle") {
       defaultEtpVehiclePKey = ivcRef5PKey;
-    } else if (this.getIvcRefPKey5Usage() == "ActualVehicle") {
+    } else if (this.getIvcRefPKey5Usage() == "ActualVehicle" || this.getIvcRefPKey5Usage() == "Vehicle") {
       actualEtpVehiclePKey = ivcRef5PKey;
     }
   }
 
   // Set UsrMainPKey
   if (liInventoryMetaByPaymentMeta.getUsrPolicy() == "One") {
-    if ((Utils.isEmptyString(defaultUsrPKey) && Utils.isEmptyString(actualUsrPKey)) || (!Utils.isEmptyString(defaultUsrPKey) && !Utils.isEmptyString(actualUsrPKey))) {
-      //Both references for UsrMainPKey are set and marked for usage. Throw error.
-      //TODO throw error "Template not configured correctly"
-    } 
-    else {
+    if (Utils.isEmptyString(defaultUsrPKey) && Utils.isEmptyString(actualUsrPKey)) {
+      AppLog.error("The UsrPolicy is set to 'One' in the Inventory Control Template (ID: " + inventoryControlTemplateId + "). However, in the Order Template (ID: " + orderTemplateId + "), none of the user-related inventory reference keys (DefaultUsr, ActualUsr) are selected. Please ensure that at least one user reference key is selected in the Order Template.");
+    } else if (!Utils.isEmptyString(defaultUsrPKey) &&!Utils.isEmptyString(actualUsrPKey)) {
+      AppLog.error("The UsrPolicy is set to 'One' in the Inventory Control Template (ID: " + inventoryControlTemplateId + "). However, in the Order Template (ID: " + orderTemplateId + "), multiple user-related inventory reference keys (DefaultUsr, ActualUsr) are selected. Please ensure only one user reference key is selected in the Order Template.");
+    } else {
       if (!Utils.isEmptyString(defaultUsrPKey)) {
         liInventoryMetaByPaymentMeta.setUsrMainPKey(defaultUsrPKey);
       } else if (!Utils.isEmptyString(actualUsrPKey)) {
@@ -151,28 +153,24 @@ for (var i = 0; i < loInventoryByPaymentMeta.length; i++) {
     }
   }
 
-  if (!Utils.isSfBackend()) {
-    // Set EtpVehiclePKey
-    if (liInventoryMetaByPaymentMeta.getVehiclePolicy() == "One") {
-      if ((Utils.isEmptyString(defaultEtpVehiclePKey) && Utils.isEmptyString(actualEtpVehiclePKey)) || (!Utils.isEmptyString(defaultEtpVehiclePKey) && !Utils.isEmptyString(actualEtpVehiclePKey))) {
-        //Both references for EtpVehiclePKey are set and marked for usage. Throw error.
-        //TODO throw error "Template not configured correctly"
-      } else {
-        if (!Utils.isEmptyString(defaultEtpVehiclePKey)) {
-          liInventoryMetaByPaymentMeta.setEtpVehiclePKey(defaultEtpVehiclePKey);
-        } else if (!Utils.isEmptyString(actualEtpVehiclePKey)) {
-          liInventoryMetaByPaymentMeta.setEtpVehiclePKey(actualEtpVehiclePKey);
-        }
+  // Set EtpVehiclePKey
+  if (liInventoryMetaByPaymentMeta.getVehiclePolicy() == "One") {
+    if (Utils.isEmptyString(defaultEtpVehiclePKey) && Utils.isEmptyString(actualEtpVehiclePKey)) {
+      AppLog.error("The VehiclePolicy is set to 'One' in the Inventory Control Template (ID: " + inventoryControlTemplateId + "). However, in the Order Template (ID: " + orderTemplateId + "), none of the vehicle-related inventory reference keys (DefaultVehicle, ActualVehicle, or Vehicle) are selected. Please ensure that at least one vehicle reference key is selected in the Order Template.");
+    } else if (!Utils.isEmptyString(defaultEtpVehiclePKey) && !Utils.isEmptyString(actualEtpVehiclePKey)) {
+      AppLog.error("The VehiclePolicy is set to 'One' in the Inventory Control Template (ID: " + inventoryControlTemplateId + "). However, in the Order Template (ID: " + orderTemplateId + "), multiple vehicle-related inventory reference keys (DefaultVehicle, ActualVehicle, or Vehicle) are selected. Please ensure only one vehicle reference key is selected in the Order Template.");
+    } else {
+      if (!Utils.isEmptyString(defaultEtpVehiclePKey)) {
+        liInventoryMetaByPaymentMeta.setEtpVehiclePKey(defaultEtpVehiclePKey);
+      } else if (!Utils.isEmptyString(actualEtpVehiclePKey)) {
+        liInventoryMetaByPaymentMeta.setEtpVehiclePKey(actualEtpVehiclePKey);
       }
     }
-    // Set BpaMainPKey
-    if (liInventoryMetaByPaymentMeta.getBpaPolicy() == "One") {
-      liInventoryMetaByPaymentMeta.setBpaMainPKey(payerPKey);
-    }
-    // Set TmgTourPKey
-    if (liInventoryMetaByPaymentMeta.getTmgPolicy() == "One") {
-      liInventoryMetaByPaymentMeta.setTmgTourPKey(tmgTourPKey);
-    }
+  }
+
+  // Set TmgTourPKey
+  if (liInventoryMetaByPaymentMeta.getTmgPolicy() == "One") {
+    liInventoryMetaByPaymentMeta.setTmgTourPKey(tmgTourPKey);
   }
 }
 

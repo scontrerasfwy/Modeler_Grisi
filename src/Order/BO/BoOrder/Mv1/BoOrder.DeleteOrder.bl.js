@@ -31,12 +31,12 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function deleteOrder
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
+ * @description This function deletes order and its related data
  * @namespace CORE
  */
 function deleteOrder(){
@@ -47,34 +47,34 @@ function deleteOrder(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-me.getLoItems().delete();
+me.getLoItems().remove();
 
 if (Utils.isDefined(me.getLoNotes())){
-  this.getLoNotes().delete();
+  me.getLoNotes().remove();
 }
 
 if (Utils.isDefined(me.getLoOrderAttachment())){
-  me.getLoOrderAttachment().delete();
+  me.getLoOrderAttachment().remove();
 }
 
 if (Utils.isDefined(me.getLoPayments())){
-  me.getLoPayments().delete();
+  me.getLoPayments().remove();
 }
 
 if (Utils.isDefined(me.getLoInventoryTransactions())){
-  me.getLoInventoryTransactions().delete();
+  me.getLoInventoryTransactions().remove();
 }
 
 if (Utils.isDefined(me.getLoSysSignatureBlob())){
-  me.getLoSysSignatureBlob().delete();
+  me.getLoSysSignatureBlob().remove();
 }
 
 if (Utils.isDefined(me.getLoSysSignatureAttribute())){
-  me.getLoSysSignatureAttribute().delete();
+  me.getLoSysSignatureAttribute().remove();
 }
 
 me.setOrderStatus("delete");
-me.delete();
+me.remove();
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

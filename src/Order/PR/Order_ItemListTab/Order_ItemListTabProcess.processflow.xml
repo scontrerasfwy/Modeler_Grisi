@@ -19,7 +19,6 @@
         <Declaration name="ScanProcessCompleted" type="String" />
         <Declaration name="LoSuggestedQuantity" type="LoSuggestedQuantity" />
         <Declaration name="ConfirmEditItemQuantity" type="String" />
-        <Declaration name="IsSfBackend" type="DomBool" />
         <Declaration name="BoHelperHurdleExpressionFunctions" type="BoHelperHurdleExpressionFunctions" />
         <Declaration name="GroupingAttribute" type="DomString" />
         <Declaration name="SortingAttribute" type="DomString" />
@@ -39,9 +38,6 @@
     <EntryActions>
       <Action actionType="LOGIC" name="GetCurrentDate" call="Utils.createAnsiToday">
         <Return name="ProcessContext::currentDate" />
-      </Action>
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
       </Action>
       <Action name="ResetHierarchyBindings" actionType="LOGIC" call="ProcessContext::MainBO.boItemTabManager.onItemTabEntered">
         <Return name="ProcessContext::NavigateToLastLevelActive" />
@@ -779,7 +775,6 @@
           <Input name="piecesPerSmallestUnit" value="ProcessContext::AddProduct_PiecesPerSmallestUnit" />
           <Input name="orderMeta" value="ProcessContext::MainBO.boOrderMeta" />
           <Input name="loSuggestedQuantity" value="ProcessContext::MainBO.loSuggestedQuantity" />
-          <Input name="ownerPKey" value="ProcessContext::MainBO.luOwner.pKey" />
         </Parameters>
       </Action>
       <Action name="FilterProductsAfterAdd" actionType="LOGIC" call="ProcessContext::MainBO.LoItems.setItemFilter">

@@ -31,11 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function prepareOrder
- * @this BoOrder
+ * @description This function sets the properties of order by setting the values based on BoOrderMeta
+ * @this BoOrder 
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
@@ -104,7 +104,15 @@ me.setWfeWorkflowPKey(me.getBoOrderMeta().getWfeWorkflowPKey());
 
 var promise = BoFactory.loadObjectByParamsAsync(
   "LuInitialAndNextState",
-  me.getQueryBy("wfeWorkflowPKey", me.getWfeWorkflowPKey())
+  {
+    params: [
+      {
+        field: "wfeWorkflowPKey",
+        value: me.getWfeWorkflowPKey(),
+        operator: "EQ"
+      }
+    ]
+  }
 )
 .then(function (luInitialAndNextState) {
   //Set ActualStatePKey to PKey of initial state
@@ -132,16 +140,25 @@ var promise = BoFactory.loadObjectByParamsAsync(
 .then(function () {
   // Set TmgMainPKey before loading LuTour
   if (
-    me.getBoOrderMeta().getSdoSubType() === "Delivery" ||
-    me.getBoOrderMeta().getSdoSubType() === "OrderEntry"
+    me.getBoOrderMeta().getSdoSubType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY ||
+    me.getBoOrderMeta().getSdoSubType() === BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY
   ) {
-    if (
+/*     if (
       Utils.isDefined(
         ApplicationContext.get("currentTourPKey")
       )
     ) {
       me.setTmgMainPKey(
         ApplicationContext.get("currentTourPKey")
+      );
+    } */
+    if (
+      Utils.isDefined(
+        ApplicationContext.get(BLConstants.APPCTX.DSD.RUNNING_TOUR)
+      )
+    ) {
+      me.setTmgMainPKey(
+        ApplicationContext.get(BLConstants.APPCTX.DSD.RUNNING_TOUR)
       );
     }
   }
@@ -156,61 +173,28 @@ var promise = BoFactory.loadObjectByParamsAsync(
     '", "reference": "luTour"}]'
   );
 
-  return Facade.loadLookupsAsync(jsonParams);
+  return me.loadLookupsAsync(jsonParams);
 })
 .then(function (lookups) {
   me.setLuOwner(lookups.luOwner);
   me.setLuResponsible(lookups.luResponsible);
   me.setLuTour(lookups.luTour);
-
-  if (Utils.isSfBackend()) {
-    if ( me.getBoOrderMeta().getConsiderBpaDocTaType() == "1" ) {
-      if (me.getBoOrderMeta().getSdoSubType() === "OrderEntry") {
-        me.setDocTaType(me.getLuOrderer().getOrderDocTaType());
-      }
-      else if (me.getBoOrderMeta().getSdoSubType() === "Invoice") {
-        me.setDocTaType(me.getLuOrderer().getInvoiceDocTaType());
-      }
-      else if (me.getBoOrderMeta().getSdoSubType() === "Delivery") {
-        me.setDocTaType(me.getLuOrderer().getPayerDocTaType());
-      }
-    } 
-    else {
-      me.setDocTaType(me.getBoOrderMeta().getDocTaType());
+  if ( me.getBoOrderMeta().getConsiderBpaDocTaType() == "1" ) {
+    if (me.getBoOrderMeta().getSdoSubType() === BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY) {
+      me.setDocTaType(me.getLuOrderer().getOrderDocTaType());
     }
-  } else {
-    if (me.getBoOrderMeta().getSdoSubType() === "Delivery") {
-      if (
-        Utils.isDefined(
-          ApplicationContext.get("currentTourPKey")
-        )
-      ) {
-        me.setTmgMainPKey(
-          ApplicationContext.get("currentTourPKey")
-        );
-      }
-      if (me.getBoOrderMeta().getConsiderBpaDocTaType() == "1") {
-        if (!Utils.isEmptyString(me.getPayerCustomerPKey())) {
-          return BoFactory.loadObjectByParamsAsync(
-            "BoPayerRole",
-            me.getQueryBy("customerPKey", me.getPayerCustomerPKey())
-          );
-        } else {
-          me.setDocTaType("NonValuatedDeliveryNote");
-        }
-      } else {
-        me.setDocTaType(me.getBoOrderMeta().getDocTaType());
-      }
-    } else {
-      me.setDocTaType("ValuatedDeliveryNote");
+    else if (me.getBoOrderMeta().getSdoSubType() === "Invoice") {
+      me.setDocTaType(me.getLuOrderer().getInvoiceDocTaType());
     }
+    else if (me.getBoOrderMeta().getSdoSubType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY) {
+      me.setDocTaType(me.getLuOrderer().getPayerDocTaType());
+    }
+  } 
+  else {
+    me.setDocTaType(me.getBoOrderMeta().getDocTaType());
   }
 })
 .then(function (boPayerRole) {
-  if (Utils.isDefined(boPayerRole) && !Utils.isSfBackend()) {
-    me.setDocTaType(boPayerRole.getDocTaType());
-  }
-
   if (me.getBoOrderMeta().getDocInvoiceNumberGenBehavior() === "Creation") {
     var sysNumberParams = [];
     var sysNumberQuery = {};
@@ -237,9 +221,11 @@ var promise = BoFactory.loadObjectByParamsAsync(
         luSdoMetaDocTATypeSysNumber.getSysNumberPKey()
       );
     } else {
-      return SysNumber.getSysNumberAsync(
-        me.getBoOrderMeta().getSysNumberPKey()
-      );
+      var numberGenerationId = me.getBoOrderMeta().getSysNumberPKey();
+      if(Utils.isDefined(me.getBoOrderMeta().getInvoiceNumberDefinitionId()) &&  !Utils.isEmptyString(me.getBoOrderMeta().getInvoiceNumberDefinitionId())) {
+        numberGenerationId = me.getBoOrderMeta().getInvoiceNumberDefinitionId();
+      }
+      return SysNumber.getSysNumberAsync(numberGenerationId);
     }
   }
 })

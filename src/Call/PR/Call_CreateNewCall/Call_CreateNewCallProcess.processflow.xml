@@ -75,7 +75,6 @@
         <Case value="0" action="RequestCallData" />
         <CaseElse action="UpdateMagnetization" />
       </Action>
-      <!-- SF/CASDIF Start -->
       <Action name="RequestCallData" actionType="LOGIC" call="ProcessContext::BoSfReplicationCallbacks.requestCallOnDemandDataAsync">
         <Parameters>
           <Input name="callPKey" value="ProcessContext::CallBO.pKey" />

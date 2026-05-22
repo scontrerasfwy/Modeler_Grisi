@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -66,11 +65,27 @@ var promise = Facade.getObjectAsync(BO_CUSTOMER, jsonQuery).then(
     if (Utils.isDefined(lookups)) {
       me.assignLookups(lookups);
     }
-    return BoFactory.loadObjectByParamsAsync(BO_BPAMETA, me.getQueryBy("pKey", me.getBpaMetaPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_BPAMETA, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getBpaMetaPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boBpaMeta) {
     me.setBoBpaMeta(boBpaMeta);
-    return BoFactory.loadListAsync(LO_BPAADDRESS, me.getQueryBy("referencePKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_BPAADDRESS, {
+      params: [
+        {
+          field: "referencePKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loBpaAddressJson) {
     me.setLoCustomerAddress(loBpaAddressJson);

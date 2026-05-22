@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getInitialState
@@ -55,14 +54,9 @@ var initialStateJson = {};
 // There exists objects like Contract which mapped Phase: "Planning"      -->  WorkflowState: "initial"
 // In SF this is changed to                        Phase: "Planning"      -->  WorkflowState: "Planning"
 // That means in this case the workflow has no starting state initial. The starting state is "Planning".
-if (Utils.isSfBackend()){
-  me.getLoWfeState().setFilter("initialState", "1"); 
-}else{
-  me.getLoWfeState().setFilter("stateType", "initial");  
-}
+me.getLoWfeState().setFilter("initialState", "1"); 
 
-
-var wfeStates = me.getLoWfeState().getItemObjects();
+var wfeStates = me.getLoWfeState().getItems();
 
 if (wfeStates.length> 0) {
   initialStateJson.toStatePKey = wfeStates[0].getPKey();
@@ -70,12 +64,6 @@ if (wfeStates.length> 0) {
 } else {
   initialStateJson.toStatePKey = " ";
   initialStateJson.stateType = " ";
-}
-
-if (!Utils.isSfBackend()){
-  // Return state type starting with a capital letter to match DomSdoPhase 
-  // (Differs for the state "initial" from DomWfeStateType)
-  initialStateJson.stateType = "Initial";
 }
 
 me.getLoWfeState().resetAllFilters();

@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function deleteItem
+ * @description This function deletes an attachment item identified by the provided primary key.
  * @this LoAtmAttachment
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -52,7 +52,7 @@ var liAtmAttachmentList = me.getItemsByParamArray([{"attachmentPKey" : pKey, "op
                                                    {"objectStatus" : STATE.DIRTY | STATE.DELETED, "op" : "NCB"}]);
 var liAtmAttachment = liAtmAttachmentList[0];
 if(Utils.isDefined(liAtmAttachment)){
-  liAtmAttachment.delete();
+  liAtmAttachment.remove();
   me.setFilter("objectStatus", STATE.DIRTY | STATE.DELETED, "NCB");
 }
 

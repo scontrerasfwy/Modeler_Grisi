@@ -31,13 +31,15 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function checkStartEndTime
  * @this BoCall
  * @kind businessobject
  * @namespace CORE
+ * @description This function is checking and correcting timezone differences between start and stop time of the visit
+ *  If sales reps are working in different time zones it can happen that they open a visit in timezone A but complete the visit in timezone B.
+ *  (e.g. opening the visit to check what to do and drive to the customer in another timezone with still having visit open in the app)
  */
 function checkStartEndTime(){
     var me = this;
@@ -47,46 +49,46 @@ function checkStartEndTime(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-/**
- This function is checking and correcting timezone differences between start and stop time of the visit
- If sales reps are working in different time zones it can happen that they open a visit in timezone A but complete the visit in timezone B.
- (e.g. opening the visit to check what to do and drive to the customer in another timezone with still having visit open in the app)
-*/
 
-// if stopTime is set  
-if (me.getStopTimeEffective() !== Utils.getMinDate() && me.getOriginalClbStatus() !== "Completed") {
+  //only correct times of start and end time offsets are available
+  if (Utils.isDefined(me.getStartTimeEffectiveTimezoneOffset()) && Utils.isDefined(me.getStopTimeEffectiveTimezoneOffset())) {
+    // if stopTime is set  
+    if (me.getStopTimeEffective() !== Utils.getMinDate() && me.getOriginalClbStatus() !== BLConstants.VISIT.STATUS_COMPLETED) {
 
-  // and start/stopp offset is different
-  if(me.getStartTimeEffectiveTimezoneOffset() != me.getStopTimeEffectiveTimezoneOffset()){
+      // and start/stopp offset is different
+      if (me.getStartTimeEffectiveTimezoneOffset() != me.getStopTimeEffectiveTimezoneOffset()) {
 
-    var diffStartEnd = me.getStartTimeEffectiveTimezoneOffset() - me.getStopTimeEffectiveTimezoneOffset();
-    currentOffset = Utils.createDateNow().getTimezoneOffset();
+        var diffStartEnd = me.getStartTimeEffectiveTimezoneOffset() - me.getStopTimeEffectiveTimezoneOffset();
+        var currentOffset = Utils.createDateNow().getTimezoneOffset();
 
-    if(currentOffset == me.getStartTimeEffectiveTimezoneOffset()){
-      // correct stop time
-      var originalTimeStamp = me.getStopTimeEffective();
-      var timeStampToCorrect = Utils.convertAnsiDate2Date(me.getStopTimeEffective());
-      var newTime = timeStampToCorrect.getTime() + (diffStartEnd * 60 * 1000);
-      timeStampToCorrect.setTime(newTime);
-      me.setStopTimeEffective(Utils.convertDateTime2Ansi(timeStampToCorrect));
-      AppLog.info("Visit timestamp correction due to timezone change - corrected StopTimeEffective. StopTimeEffective original Offset: " +  (me.getStopTimeEffectiveTimezoneOffset() || "unknown") + "; now: " + (currentOffset || "unknown"));
-      AppLog.info("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; original StopTimeEffective " + (originalTimeStamp || "unknown") + "; corrected StopTimeEffective " + (me.getStopTimeEffective() || "unknown"));
-    }else if (currentOffset == me.getStopTimeEffectiveTimezoneOffset()){
-      // correct start time
-      var originalTimeStamp = me.getStartTimeEffective();
-      var timeStampToCorrect = Utils.convertAnsiDate2Date(me.getStartTimeEffective());
-      var newTime = timeStampToCorrect.getTime() + (diffStartEnd * 60 * 1000);
-      timeStampToCorrect.setTime(newTime);
-      me.setStartTimeEffective(Utils.convertDateTime2Ansi(timeStampToCorrect));
-      AppLog.info("Visit timestamp correction due to timezone change - corrected StartTimeEffective. StartTimeEffective original Offset: " +  (me.getStartTimeEffectiveTimezoneOffset() || "unknown") + "; now: " + (currentOffset || "unknown"));
-      AppLog.info("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; original StartTimeEffective " + (originalTimeStamp || "unknown") + "; corrected StartTimeEffective " + (me.getStartTimeEffective() || "unknown"));
+        if (currentOffset == me.getStartTimeEffectiveTimezoneOffset()) {
+          // correct stop time
+          var originalTimeStamp = me.getStopTimeEffective();
+          var timeStampToCorrect = Utils.convertAnsiDate2Date(me.getStopTimeEffective());
+          var newTime = timeStampToCorrect.getTime() + (diffStartEnd * 60 * 1000);
+          timeStampToCorrect.setTime(newTime);
+          me.setStopTimeEffective(Utils.convertDateTime2Ansi(timeStampToCorrect));
+          me.setStopTimeEffectiveTimezoneOffset(currentOffset);
+          AppLog.info("Visit timestamp correction due to timezone change - corrected StopTimeEffective. StopTimeEffective original Offset: " + (me.getStopTimeEffectiveTimezoneOffset() || "unknown") + "; now: " + (currentOffset || "unknown"));
+          AppLog.info("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; original StopTimeEffective " + (originalTimeStamp || "unknown") + "; corrected StopTimeEffective " + (me.getStopTimeEffective() || "unknown"));
+        } else if (currentOffset == me.getStopTimeEffectiveTimezoneOffset()) {
+          // correct start time
+          var originalTimeStamp = me.getStartTimeEffective();
+          var timeStampToCorrect = Utils.convertAnsiDate2Date(me.getStartTimeEffective());
+          var newTime = timeStampToCorrect.getTime() + (diffStartEnd * 60 * 1000);
+          timeStampToCorrect.setTime(newTime);
+          me.setStartTimeEffective(Utils.convertDateTime2Ansi(timeStampToCorrect));
+          me.setStartTimeEffectiveTimezoneOffset(currentOffset);
+          AppLog.info("Visit timestamp correction due to timezone change - corrected StartTimeEffective. StartTimeEffective original Offset: " + (me.getStartTimeEffectiveTimezoneOffset() || "unknown") + "; now: " + (currentOffset || "unknown"));
+          AppLog.info("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; original StartTimeEffective " + (originalTimeStamp || "unknown") + "; corrected StartTimeEffective " + (me.getStartTimeEffective() || "unknown"));
+        }
+      }
+    }
+    if (me.getStopTimeEffective() !== Utils.getMinDate() && me.getStartTimeEffective() > me.getStopTimeEffective()) {
+      AppLog.error("Visit StartTimeEffective/StopTimeEffective timestamps are invalid, sync might fail");
+      AppLog.error("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; StartTimeEffective " + (me.getStartTimeEffective() || "unknown") + "; StopTimeEffective " + (me.getStopTimeEffective() || "unknown"));
     }
   }
-}
-if (me.getStopTimeEffective() !== Utils.getMinDate() && me.getStartTimeEffective() > me.getStopTimeEffective()){
-  AppLog.error("Visit StartTimeEffective/StopTimeEffective timestamps are invalid, sync might fail");
-  AppLog.error("Details: VisitId " + (me.getPKey() || "unknown") + "; Visit Original Status " + (me.getOriginalClbStatus() || "unknown") + "; Visit Future Status " + (me.getClbStatus() || "unknown") + "; StartTimeEffective " + (me.getStartTimeEffective() || "unknown") + "; StopTimeEffective " + (me.getStopTimeEffective() || "unknown"));
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

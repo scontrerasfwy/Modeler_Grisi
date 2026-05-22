@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createTransactionForOrderItem
@@ -55,12 +54,16 @@ function createTransactionForOrderItem(mainItem, ivcInformation, checkUserInvent
     var jsonIvcTaData = {};
 var convertedTransactionValue;
 
+var mainItemUom = me.fetchUom(mainItem);
+var orderId = me.fetchOrderId(mainItem);
+var productDescription1 = me.fetchDescription1(mainItem);
+
 // Create inventory transaction
 jsonIvcTaData = {};
 jsonIvcTaData.pKey = PKey.next();
 jsonIvcTaData.ivcMainPKey = ivcInformation.ivcMainPKey;
 jsonIvcTaData.ivcTaMetaPKey = ivcInformation.ivcMetaByItemMeta.getIvcTaMetaPKey();
-jsonIvcTaData.sdoMainPKey = mainItem.getSdoMainPKey();
+jsonIvcTaData.sdoMainPKey = orderId;
 jsonIvcTaData.sdoItemPKey = mainItem.getPKey();
 jsonIvcTaData.accounted = "0";
 jsonIvcTaData.initiationDate = Utils.createAnsiDateToday();
@@ -70,17 +73,17 @@ jsonIvcTaData.chargeDate = commitDate;
 jsonIvcTaData.paymentMethod = "";
 //Get the uom from inventory
 var uom = ivcInformation.unitConversionInformation.filter(function(x){
-  if(x.getUnitType() ==  mainItem.getQuantityLogisticUnit()){
+  if(x.getUnitType() ==  mainItemUom){
     return x;
   }
 });
 
 //Convert inventory balance to unit of item 
 if(uom.length > 0) {
-  convertedTransactionValue = ivcInformation.unitConversionInformation.convertLogisticUnitToIvcMeasure(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), mainItem.getQuantity(), mainItem.getQuantityLogisticUnit(), uom[0].getPiecesPerSmallestUnit());
+  convertedTransactionValue = ivcInformation.unitConversionInformation.convertLogisticUnitToIvcMeasure(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), mainItem.getQuantity(), mainItemUom, uom[0].getPiecesPerSmallestUnit());
 }
 else {
-  convertedTransactionValue = ivcInformation.unitConversionInformation.convertLogisticUnitToIvcMeasure(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), mainItem.getQuantity(), mainItem.getQuantityLogisticUnit(), mainItem.getPiecesPerSmallestUnit());
+  convertedTransactionValue = ivcInformation.unitConversionInformation.convertLogisticUnitToIvcMeasure(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), mainItem.getQuantity(), mainItemUom, mainItem.getPiecesPerSmallestUnit());
 }
 
 //Determine amount and algebraic sign        
@@ -95,7 +98,7 @@ var balanceAfterTransaction = ivcInformation.balance + jsonIvcTaData.amount;
 var validationError;
 
 if (balanceAfterTransaction < 0) {
-  var valueForMessage = Math.round(ivcInformation.unitConversionInformation.convertIvcMeasureToLogisticUnit(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), Math.abs(balanceAfterTransaction), mainItem.getQuantityLogisticUnit(), mainItem.getPiecesPerSmallestUnit()));
+  var valueForMessage = Math.round(ivcInformation.unitConversionInformation.convertIvcMeasureToLogisticUnit(ivcInformation.ivcMetaByItemMeta.getIvcMeasure(), Math.abs(balanceAfterTransaction), mainItemUom, mainItem.getPiecesPerSmallestUnit()));
 
   //Validate user inventory over
   if ((ivcInformation.ivcMetaByItemMeta.getMetaId() == "UserInventory") && (checkUserInventoryOver != "0")) {
@@ -106,7 +109,7 @@ if (balanceAfterTransaction < 0) {
         "level": "error",
         "objectClass": "BoOrder",
         "messageID": "CasSdoOrderQuantityExceedsUserInventorySummary",
-        "messageParams": { "summary": mainItem.getText1() + " (" + valueForMessage + " " + mainItem.getQuantityLogisticUnit() + ")" }
+        "messageParams": { "summary": productDescription1 + " (" + valueForMessage + " " + mainItemUom + ")" }
       };
     } else {
       // "Warning" - Display warning message and proceed with save
@@ -115,7 +118,7 @@ if (balanceAfterTransaction < 0) {
         "level": "warning",
         "objectClass": "BoOrder",
         "messageID": "CasSdoOrderQuantityExceedsUserInventoryWarningSummary",
-        "messageParams": { "summary": mainItem.getText1() + " (" + valueForMessage + " " + mainItem.getQuantityLogisticUnit() + ")" }
+        "messageParams": { "summary": productDescription1 + " (" + valueForMessage + " " + mainItemUom + ")" }
       };
     }
   }
@@ -129,7 +132,7 @@ if (balanceAfterTransaction < 0) {
         "level": "error",
         "objectClass": "BoOrder",
         "messageID": "CasSdoOrderQuantityExceedsQuotaSummary",
-        "messageParams": { "summary": mainItem.getText1() + " (" + valueForMessage + " " + mainItem.getQuantityLogisticUnit() + ")" }
+        "messageParams": { "summary": productDescription1 + " (" + valueForMessage + " " + mainItemUom + ")" }
       };
     } else {
       // "Warning" - Display warning message and proceed with save
@@ -138,7 +141,7 @@ if (balanceAfterTransaction < 0) {
         "level": "warning",
         "objectClass": "BoOrder",
         "messageID": "CasSdoOrderQuantityExceedsQuotaWarningSummary",
-        "messageParams": { "summary": mainItem.getText1() + " (" + valueForMessage + " " + mainItem.getQuantityLogisticUnit() + ")" }
+        "messageParams": { "summary": productDescription1 + " (" + valueForMessage + " " + mainItemUom + ")" }
       };
     }
   }

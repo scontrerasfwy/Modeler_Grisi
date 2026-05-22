@@ -82,6 +82,8 @@
           </MenuItem>
           <MenuItem directlyVisible="false" itemId="PromotedProducts">
             <Bindings>
+              <Binding type="Visible" target="Visible" call="ProcessContext::MainBO.isPromotedProductFilterVisible">
+              </Binding>
               <Resource target="Icon" type="Image" id="FilterDarkGrey24" defaultImage="FilterDarkGrey24" />
               <Resource target="Text" type="Label" id="promotedProductsId" defaultLabel="Promoted" />
             </Bindings>
@@ -194,32 +196,6 @@
                   <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol5" />
                   <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol6" />
                 </Default>
-                <Apple>
-                  <Header>
-                    <Col bindingId="prdIcon" align="left" />
-                    <Col bindingId="prdNameHeader" align="left" />
-                    <Col bindingId="listedPlannedHeader" align="center" />
-                    <Col bindingId="surveyCol1Header" align="left" />
-                    <Col bindingId="surveyCol2Header" align="left" />
-                    <Col bindingId="surveyCol3Header" align="left" />
-                    <Col bindingId="surveyCol4Header" align="left" />
-                    <Col bindingId="surveyCol5Header" align="left" />
-                    <Col bindingId="surveyCol6Header" align="left" />
-                  </Header>
-                  <Col width="3em">
-                    <Row>
-                      <Col width="3em" layoutType="Image" bindingId="MediaPath" />
-                    </Row>
-                  </Col>
-                  <Col layoutType="itemName" bindingId="Product" />
-                  <Col width="1.5em" height="1.4em" layoutType="Image" bindingId="listedPlannedImage" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol1" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol2" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol3" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol4" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol5" />
-                  <Col width="2.5em" layoutType="itemNameSecondary" bindingId="surveyCol6" />
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
@@ -239,32 +215,6 @@
                       <Col width="2em" layoutType="Image" bindingId="MediaPath" />
                     </Row>
                   </Col>
-                  <Col flex="1" layoutType="itemName" bindingId="Product" />
-                  <Col width="1.7em" height="1.4em" layoutType="Image" bindingId="listedPlannedImage" />
-                  <Col width="1.4em" layoutType="itemNameSecondary" bindingId="surveyCol1" />
-                  <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol2" />
-                  <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol4" />
-                  <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol5" />
-                  <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol3" />
-                  <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol6" />
-                </Default>
-                <Apple>
-                  <Header>
-                    <Col bindingId="prdIcon" align="left" />
-                    <Col bindingId="prdNameHeader" align="left" />
-                    <Col bindingId="listedPlannedHeader" align="center" />
-                    <Col bindingId="surveyCol1Header" align="left" />
-                    <Col bindingId="surveyCol2Header" align="left" />
-                    <Col bindingId="surveyCol4Header" align="left" />
-                    <Col bindingId="surveyCol5Header" align="left" />
-                    <Col bindingId="surveyCol3Header" align="left" />
-                    <Col bindingId="surveyCol6Header" align="left" />
-                  </Header>
-                  <Col width="2em">
-                    <Row>
-                      <Col width="2em" layoutType="Image" bindingId="MediaPath" />
-                    </Row>
-                  </Col>
                   <Col layoutType="itemName" bindingId="Product" />
                   <Col width="1.7em" height="1.4em" layoutType="Image" bindingId="listedPlannedImage" />
                   <Col width="1.4em" layoutType="itemNameSecondary" bindingId="surveyCol1" />
@@ -273,7 +223,7 @@
                   <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol5" />
                   <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol3" />
                   <Col width="1.75em" layoutType="itemNameSecondary" bindingId="surveyCol6" />
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <ContextMenu>

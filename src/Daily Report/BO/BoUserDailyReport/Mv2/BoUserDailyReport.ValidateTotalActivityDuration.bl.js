@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateTotalActivityDuration
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description This function validates that the total duration of all daily activities should be less than or equal to one day.
  * @param {messageCollector} messageCollector
  * @returns promise
  */
@@ -52,7 +52,7 @@ function validateTotalActivityDuration(messageCollector){
     
 var totalDuration = 0;
 
-var loActivities = me.getLoUsrDRActivity().getItemObjects();
+var loActivities = me.getLoUsrDRActivity().getItems();
 
 for(var idxloActivities = 0; idxloActivities < loActivities.length; idxloActivities ++) {
   totalDuration = totalDuration + parseInt(loActivities[idxloActivities].getDuration(), 10);

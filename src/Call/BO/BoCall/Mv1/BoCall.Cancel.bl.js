@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cancel
@@ -42,6 +41,7 @@
  * @param {Object} reasonCode
  * @param {String} disableTransactionHandling
  * @returns promise
+ * @description This function cancels the visit and delete related records, also captures the position is enabled in the visit template
  */
 function cancel(reasonCode, disableTransactionHandling){
     var me = this;
@@ -69,7 +69,7 @@ if (Utils.isDefined(reasonCode)) {
 
 //Delete JobLists and standard JobDefLists
 //capture after Status set to Abandoned
-me.setClbStatus("Abandoned");
+me.setClbStatus(BLConstants.VISIT.STATUS_ABANDONED);
 me.captureProceedingTime("true");
 
 var promise = me.getBoJobManager().loadAndSetPrerequisites("StatusChange_Delete").then(
@@ -93,7 +93,7 @@ var promise = me.getBoJobManager().loadAndSetPrerequisites("StatusChange_Delete"
   jqueryQuery.params = jqueryParams;
 
   //TourCase: Check if Call/Visit is in current running tour context
-  if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
+/*   if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
      ApplicationContext.get('currentTourPKey') == me.getTmgMainPKey() && Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus') === "Running"){
 
     //load all kinds of open sales documents assigned to the visit
@@ -102,7 +102,8 @@ var promise = me.getBoJobManager().loadAndSetPrerequisites("StatusChange_Delete"
   else{
     //load call related delivery documents
     return BoFactory.loadObjectByParamsAsync("LoDeliveryOverview", jqueryQuery);
-  }
+  } */
+  return BoFactory.loadObjectByParamsAsync("LoDeliveryOverview", jqueryQuery);
 }).then(function (loDocuments) {
   if (Utils.isDefined(loDocuments)) {
     var documents = loDocuments.getAllItems();

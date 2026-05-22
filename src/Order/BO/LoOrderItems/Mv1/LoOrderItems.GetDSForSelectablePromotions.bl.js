@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForSelectablePromotions
+ * @deprecated
  * @this LoOrderItems
  * @kind listobject
  * @namespace CORE
@@ -49,7 +49,12 @@ function getDSForSelectablePromotions(jsonParams, commitDate){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+  
 var datasourceDefiniton = {
   "boName" : "LoMeSelectablePromotions",
   "dsParams" : {
@@ -71,9 +76,6 @@ var datasourceDefiniton = {
     }, {
       "field" : "mainItemTemplate",
       "value" : jsonParams.mainItemTemplate.getPKey()
-    }, {
-      "field" : "useMergeEngine",
-      "value" : jsonParams.useMergeEngine
     }]
   },
   "matchingColumn" : "prdMainPKey",
@@ -309,29 +311,28 @@ if ((jsonParams.phase == BLConstants.Order.PHASE_RELEASED) || (jsonParams.phase 
   });
 }
 
-if (Utils.isSfBackend()) {
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "refPKey",
-    "alias" : "refPKey"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "sort",
-    "alias" : "sort"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "isOrderUnit",
-    "alias" : "isOrderUnit"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInformation",
-    "alias" : "pricingInformation"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "parentType",
-    "alias" : "parentType",
-    "default" : " "
-  });
-}
+
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "refPKey",
+  "alias" : "refPKey"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "sort",
+  "alias" : "sort"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "isOrderUnit",
+  "alias" : "isOrderUnit"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInformation",
+  "alias" : "pricingInformation"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "parentType",
+  "alias" : "parentType",
+  "default" : " "
+});
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

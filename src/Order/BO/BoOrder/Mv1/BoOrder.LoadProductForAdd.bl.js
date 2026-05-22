@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadProductForAdd
@@ -62,24 +61,10 @@ if(!Utils.isDefined(me.getLoProductForAdd())){
   //Removed to get all the products which are part of LoProductForAdd - load 
   //BoFactory.loadObjectByParamsAsync(LO_PRODUCTFORADD,  me.getJsonQueryForProductForAdd())
 
-  if (Utils.isSfBackend()) {
-    jsonQuery = me.getJsonQueryForProductForAdd();
-  }
-  else {
-    if (me.getBoOrderMeta().getItemListOption() == "Hierarchy") {
-      jsonQuery.params.push( { "field" : "criterionAttribute", "value" : me.getBoOrderMeta().getCriterionAttributeForLevel(me.getBoOrderMeta().getNumberOfHierarchyLevels())});    
-    }
-    else {
-      jsonQuery.params.push({ "field": "criterionAttribute", "value": me.getBoOrderMeta().getCriterionAttributeForFlatList()});
-    }
-    //Passing variable for closed listing filter
-    jsonQuery.params.push({ "field": "listing", "value": me.getBoOrderMeta().getListing()});
-    jsonQuery.params.push({ "field": "listingWithModules", "value": me.getBoOrderMeta().getListingWithModules()});
-    jsonQuery.params.push({ "field": "hitClosedListing", "value": me.getLuOrderer().getHitClosedListing()});
-    jsonQuery.params.push({ "field": "collectClosedListing", "value": me.getLuOrderer().getCollectClosedListing()});
-    jsonQuery.params.push({ "field": "considerListing", "value" : me.getBoOrderMeta().getConsiderListing()});
-    jsonQuery.params.push({ "field": "useConsiderModule" , "value": me.getLuOrderer().getConsiderModule()});
-  }
+
+  jsonQuery = me.getJsonQueryForProductForAdd();
+
+
   // handle the case that free item is generated for product that is not in the closed listing of the used order item template
   if ((!Utils.isDefined(sdoItemMetaPKey)) || (sdoItemMetaPKey === '0')) {
     if (!Utils.isDefined(me.getBoOrderMeta().getLoOrderItemMetas().getCurrent())) {
@@ -102,11 +87,11 @@ if(!Utils.isDefined(me.getLoProductForAdd())){
     jsonQuery.params.push({ "field" : "useClosedListing" , "value" : useClosedListing});
   }
 
-  if (Utils.isSfBackend()) {
-    if(me.getBoOrderMeta().getConsiderListing() == 1 && useClosedListing == 1 && (me.getLuOrderer().getHitClosedListing() == 1 || me.getLuOrderer().getCollectClosedListing() == 1)) {
-      jsonQuery.params.push({ "field" : "closedListingCondition" , "value" : " AND Listed = '1' "});
-    }
+
+  if(me.getBoOrderMeta().getConsiderListing() == 1 && useClosedListing == 1 && (me.getLuOrderer().getHitClosedListing() == 1 || me.getLuOrderer().getCollectClosedListing() == 1)) {
+    jsonQuery.params.push({ "field" : "closedListingCondition" , "value" : " AND Listed = '1' "});
   }
+  
 
   promise = BoFactory.loadObjectByParamsAsync(LO_PRODUCTFORADD,  jsonQuery).then(
     function (lO_PRODUCTFORADD) {

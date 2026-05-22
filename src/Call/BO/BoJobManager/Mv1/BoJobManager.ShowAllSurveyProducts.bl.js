@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function showAllSurveyProducts
@@ -40,6 +39,7 @@
  * @namespace CORE
  * @param {DomPKey} posId
  * @param {Object} boCall
+ * @description Displays all survey products for a given POS by resetting filters and updating the UI. It also sets the first product as the current item if available.  
  * @returns posId
  */
 function showAllSurveyProducts(posId, boCall){

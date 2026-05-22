@@ -356,10 +356,21 @@
       </Action>
       <!-- END PRINTING -->
       <Action actionType="LOGIC" name="ProcessValidateReasonCode" call="ProcessContext::MainBO.processValidateReasonCode">
+        <Parameters>
+          <Input name="showMessage" value="1" type="Literal" />
+        </Parameters>
         <Return name="ProcessContext::CancelReleaseProcess" />
         <TransitionTo action="CheckCancelReleaseReasonCode" />
       </Action>
       <Action name="CheckCancelReleaseReasonCode" actionType="DECISION" parameter="ProcessContext::CancelReleaseProcess">
+        <Case value="Cancel" action="CancelRelease" />
+        <CaseElse action="ProcessValidatePartialPayment" />
+      </Action>
+      <Action actionType="LOGIC" name="ProcessValidatePartialPayment" call="ProcessContext::MainBO.processValidatePartialPayment">
+        <Return name="ProcessContext::CancelReleaseProcess" />
+        <TransitionTo action="CheckCancelReleasePartialPayment" />
+      </Action>
+      <Action name="CheckCancelReleasePartialPayment" actionType="DECISION" parameter="ProcessContext::CancelReleaseProcess">
         <Case value="Cancel" action="CancelRelease" />
         <CaseElse action="ProcessForcedRecalc" />
       </Action>

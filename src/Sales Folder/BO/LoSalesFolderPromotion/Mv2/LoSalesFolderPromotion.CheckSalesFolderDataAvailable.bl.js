@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function checkSalesFolderDataAvailable
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} promotionList
  * @returns promise
+ * @description This function is used to check if there are any promotions available for the Sales Folder or Sales Folders.
  */
 function checkSalesFolderDataAvailable(promotionList){
     var me = this;
@@ -52,7 +52,7 @@ function checkSalesFolderDataAvailable(promotionList){
     
 var promise;
 
-if (Utils.isSfBackend() && promotionList.getAllItems().length > 0){
+if (promotionList.getAllItems().length > 0){
   promise = when.resolve("1");
 } else if(me.getAllItems().length === 0) {
   var buttonValues = {};

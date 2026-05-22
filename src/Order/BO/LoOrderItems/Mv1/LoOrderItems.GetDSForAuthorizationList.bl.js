@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForAuthorizationList
+ * @deprecated
  * @this LoOrderItems
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -51,8 +51,12 @@ function getDSForAuthorizationList(mergeProperty, customerPKey, listing, listing
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// Datasource name (required by merge engine)
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+  
 var LO_MEAUTHORIZATIONLIST = "LoMeAuthorizationList";
 var LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES = "LoMeAuthorizationListWithoutModules";
 
@@ -62,86 +66,26 @@ var dsParams = "";
 var listobject = "";
 
 
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
+
+if (listing == "Hit")
 {
-  if (listing == "Hit")
-  {
-    listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-    dsParams =
-      {
-      "params": [
-        { "field": "customerPKey", "value": customerPKey }
-      ]};
-  } 
-  else
-  {
-    listobject = LO_MEAUTHORIZATIONLIST;
-    dsParams =
-      {
-      "params": [
-        { "field": "customerPKey", "value": customerPKey }
-      ]};
-  }
-}
+  listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
+  dsParams =
+    {
+    "params": [
+      { "field": "customerPKey", "value": customerPKey }
+    ]};
+} 
 else
 {
-  // Dermine parameter values for Listing and ListingWithModules
-  if (typeof listing != "undefined")
-  {
-    if (listing == "Collection")
+  listobject = LO_MEAUTHORIZATIONLIST;
+  dsParams =
     {
-      listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-      _listing = "AND (PrdProposalAuthListPrdRel.Listing = 'Collection' OR PrdProposalAuthListPrdRel.Listing = 'Hit') ";
-    } 
-    else if (listing == "Hit")
-    {
-      listobject = LO_MEAUTHORIZATIONLIST_WITHOUT_MODULES;
-      _listing = "AND PrdProposalAuthListPrdRel.Listing = 'Hit' ";
-    }
-  }
-
-  if (typeof listingWithModules != "undefined")
-  {
-    if (listingWithModules == "Collection")
-    {
-      listobject = LO_MEAUTHORIZATIONLIST;
-      _listingWithModules = " AND (PrdProposalAuthListPrdRel.ListingWithModules = 'Collection' OR PrdProposalAuthListPrdRel.ListingWithModules = 'Hit' )";
-    } 
-    else if (listingWithModules == "Hit")
-    {
-      listobject = LO_MEAUTHORIZATIONLIST;
-      _listingWithModules = " AND PrdProposalAuthListPrdRel.ListingWithModules = 'Hit' ";
-    } 
-  } 
-
-  // Build datasource parameters depending on Listing and ListingWithModules value
-  if ((typeof _listing != "undefined") && (typeof _listingWithModules != "undefined")) 
-  {
-    dsParams =
-      {
-      "params": [
-        { "field": "customerPKey", "value": customerPKey },
-        { "field": "addCond_Listing", "value": _listing },
-        { "field": "addCond_ListingWithModules", "value": _listingWithModules }
-      ]};    
-  } else if (typeof _listing != "undefined")
-  {
-    dsParams =
-      {
-      "params": [
-        { "field": "customerPKey", "value": customerPKey },
-        { "field": "addCond_Listing", "value": _listing }
-      ]};
-  } else if (typeof _listingWithModules != "undefined") 
-  {
-    dsParams = 
-      {
-      "params": [
-        { "field": "customerPKey", "value": customerPKey },
-        { "field": "addCond_ListingWithModules", "value": _listingWithModules }
-      ]};
-  } 
+    "params": [
+      { "field": "customerPKey", "value": customerPKey }
+    ]};
 }
+
 
 // Add group by to param list for eliminating the listing/listingWithModules duplicates in case of proposal list
 // Duplicates are desired in case of the LoProductForAdd where the configuration is used for matching against the listing.
@@ -170,19 +114,14 @@ var dataSourceColumns =
         "name" : "focusProductType",
         "alias" : "focusProductType",
         "default" : " "
+      },{
+        "name": "focusProductImage",
+        "alias": "focusProductImage",
+        "default": " "
       }
     ];
 
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
-{
-  dataSourceColumns.push(
-    {      
-      "name" : "focusProductImage",
-      "alias" : "focusProductImage",
-      "default" : " "
-    }
-  );
-}
+
 
 var datasourceDefiniton = 
     {

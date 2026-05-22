@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function captureProceedingTime
@@ -39,9 +38,10 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
  * @param {String} CallComplete
+ * @param {DomBool} isDSDMode
  * @returns true
  */
-function captureProceedingTime(CallComplete){
+function captureProceedingTime(CallComplete, isDSDMode){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
@@ -53,7 +53,7 @@ function captureProceedingTime(CallComplete){
 
 if (me.getLuCallMeta().getCaptureProceedingTime() == "1") {
   if (CallComplete === "true") {
-    if (me.getClbStatus() === "Abandoned") {
+    if (me.getClbStatus() === BLConstants.VISIT.STATUS_ABANDONED) {
       me.setBeginTime(Utils.createAnsiDateTimeNow());
       me.setFinishTime(Utils.createAnsiDateTimeNow());
     } else {
@@ -62,16 +62,31 @@ if (me.getLuCallMeta().getCaptureProceedingTime() == "1") {
       me.setStopTimeEffectiveTimezoneOffset(Utils.createDateNow().getTimezoneOffset());
     }
   } else {
-    if (me.getClbStatus() === "Planned") {
+    if (me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED && !isDSDMode) {
       me.setBeginTime(Utils.createAnsiDateTimeNow());
     }
   }
-  // if ActualStartDateTime/StartTimeEffective & ActaulEndDateTime/StopTimeEffective is equal, add 1 second to ActaulEndDateTime to avoid sync issue
-  if(Utils.isDefined(me.getStartTimeEffective()) && Utils.isDefined(me.getStopTimeEffective()) && me.getStartTimeEffective() === me.getStopTimeEffective()) {
+  // if ActualStartDateTime/StartTimeEffective & ActualEndDateTime/StopTimeEffective is equal, 
+  // and ActualEndDateTime is not minDate/1700-01-01 00:00:00,
+  // add 1 second to ActualEndDateTime to avoid sync issue
+  // adding the check of DSD mode because in DSD mode we have dedicated start and end visit button.
+  if(Utils.isDefined(me.getStartTimeEffective()) && 
+    Utils.isDefined(me.getStopTimeEffective()) && 
+    me.getStartTimeEffective() === me.getStopTimeEffective() && 
+    !isDSDMode && 
+    me.getStopTimeEffective() !== Utils.getMinDate()) 
+  {
     var stopTimeEffective = Utils.convertAnsiDate2Date(me.getStopTimeEffective());
     stopTimeEffective.setSeconds(stopTimeEffective.getSeconds()+1);
     me.setStopTimeEffective(Utils.convertDateTime2Ansi(stopTimeEffective));
-    me.setStopTimeEffectiveTimezoneOffset(stopTimeEffective.getTimezoneOffset());
+
+    // NOTE: Never calculate offset of minDate/1700-01-01 00:00:00
+    // Modern date - standardized timezone
+    // new Date('2024-01-01 00:00:00').getTimezoneOffset() // -60 (CET is UTC+1)
+    // ------------------------------------------------------------
+    // Historical date - local mean time
+    // new Date('1700-01-01 00:00:00').getTimezoneOffset() // -53 (LMT was UTC+0:53)
+    me.setStopTimeEffectiveTimezoneOffset(Utils.createDateNow().getTimezoneOffset());
   }
 }
 

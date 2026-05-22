@@ -129,45 +129,6 @@
                     </Row>
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="6.8em">
-                    <Row layoutType="itemIdentifier" bindingId="Id" />
-                    <Row layoutType="itemSecondary" bindingId="PhaseText" />
-                    <Row layoutType="itemValue" bindingId="CustomerName" />
-                  </Col>
-                  <Col width="5.5em">
-                    <Row>
-                      <Col width="1.2em">
-                        <Row layoutType="itemValueVerySmall" bindingId="EmptyLabel" />
-                      </Col>
-                      <Col width="4.3em">
-                        <Row layoutType="itemValue" bindingId="OrderDate" />
-                      </Col>
-                    </Row>
-                    <Row>
-                      <Col width="1.2em">
-                        <Row layoutType="Image" bindingId="TruckIcon" />
-                      </Col>
-                      <Col width="4.3em">
-                        <Row layoutType="itemValue" bindingId="DeliveryDate" />
-                      </Col>
-                    </Row>
-                    <Row>
-                      <Col width="1.4em">
-                        <Row layoutType="itemValueVerySmall" bindingId="EmptyLabel" />
-                      </Col>
-                      <Col width="1.5em" height="1em" layoutType="Image" bindingId="SyncStatusIcon" />
-                    </Row>
-                  </Col>
-                  <Col width="3.5em">
-                    <Row>
-                      <Col layoutType="itemValue itemLeft" bindingId="OrderType" />
-                    </Row>
-                    <Row>
-                      <Col layoutType="itemImportantValue itemLeft" bindingId="GrossTotalValue" />
-                    </Row>
-                  </Col>
-                </Apple>
               </Phone>
             </ItemListLayout>
             <ContextMenu>

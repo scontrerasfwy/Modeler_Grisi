@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function summarizeUoMMovement
@@ -41,6 +40,7 @@
  * @param {Object} shipmentList
  * @param {Object} OrderItemMetaList
  * @param {Object} uomToggle
+ * @description Function calculates the movement of units of measure (UoM) for a given shipment list and order item metadata list
  */
 function summarizeUoMMovement(shipmentList, OrderItemMetaList, uomToggle){
     var me = this;
@@ -56,6 +56,9 @@ var dicIn = Utils.createDictionary();
 var dicOut = Utils.createDictionary();
 var index;
 
+//##################################################################
+//### Prepare dictionaries for movement direction 'In' and 'Out' ###
+//##################################################################
 for(index = 0; index < length; index++) {
   var item = items[index];
   if(item.getQuantity() > 0) {
@@ -91,6 +94,10 @@ var toggleEntry;
 var order;
 var li;
 
+//######################################################################
+//###                   Movement Direction 'IN'                      ###
+//### Loop over UOMs / fetch UOM texts / prepare shipping list items ###
+//######################################################################
 for(index = 0; index < length; index++) {
   currentUom = uoms[index];
   quantityIn = dicIn.data[currentUom];
@@ -114,6 +121,11 @@ for(index = 0; index < length; index++) {
   shipmentList.addListItems([li]);
 }
 
+
+//######################################################################
+//###                   Movement Direction 'OUT'                     ###
+//### Loop over UOMs / fetch UOM texts / prepare shipping list items ###
+//######################################################################
 length = dicOut.keys().length;
 var uoms = dicOut.keys();
 

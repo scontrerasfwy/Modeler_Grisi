@@ -12,6 +12,7 @@
     <Attribute name="country" table="Account" column="ShippingCountry" />
     <Attribute name="latitude" table="Account" column="ShippingLatitude" />
     <Attribute name="longitude" table="Account" column="ShippingLongitude" />
+    <DerivedAttribute name="name" value="Account.Name" />
     <DerivedAttribute name="address" value="Account.ShippingStreet ||', ' || Account.ShippingPostalCode || ' ' || Account.ShippingCity || ', ' || Account.ShippingState" />
     <DerivedAttribute name="zipCodeAndCity" value="Account.ShippingPostalCode || ' ' || Account.ShippingCity " />
   </Attributes>

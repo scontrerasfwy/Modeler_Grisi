@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setSortOrder
@@ -39,30 +38,25 @@
  * @kind listobject
  * @namespace CORE
  * @param {String} orderBy
+ * @description This function is used to set the sort order for the Sales Folders within the Advanced Cockpit.
  */
-function setSortOrder(orderBy){
+function setSortOrder(orderBy) {
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
 
-if(orderBy==="Customer")   
-{
-  this.orderBy({"customerName": "ASC"});	
-}
-else if(orderBy==="Type"){
-  this.orderBy({"metaText": "ASC", "customerName": "DESC"});
-}
-
+    if (orderBy === "Customer") {
+        me.orderBy({ customerName: "ASC" });
+    } else if (orderBy === "Type") {
+        me.orderBy({ metaText: "ASC", customerName: "DESC" });
+    }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
-    
 }

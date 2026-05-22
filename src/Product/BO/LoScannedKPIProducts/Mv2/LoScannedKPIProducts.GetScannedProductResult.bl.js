@@ -31,15 +31,15 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getScannedProductResult
  * @this LoScannedKPIProducts
  * @kind listobject
  * @namespace CORE
- * @param {String} GTIN
+ * @param {String} GTIN - Not used in this function.
  * @returns scannedProductResult
+ * @description This function returns the scanned product result based on the number of items in the list.
  */
 function getScannedProductResult(GTIN){
     var me = this;
@@ -51,7 +51,7 @@ function getScannedProductResult(GTIN){
     
 var scannedProductResult;
 
-var items = me.getItemObjects();
+var items = me.getItems();
 
 switch (items.length) 
 {                           

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -57,11 +56,27 @@ if (!jsonQuery) {
 var promise = Facade.getObjectAsync(BO_POS, jsonQuery).then(
   function (selfJson) {
     me.setProperties(selfJson);
-    return BoFactory.loadObjectByParamsAsync(BO_POSMETA, me.getQueryBy("pKey", me.getBpaPosMetaPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_POSMETA, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getBpaPosMetaPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boPosMeta) {
     me.setBoPosMeta(boPosMeta);
-    return BoFactory.loadListAsync(LO_CUSTOMERPOSRELATION, me.getQueryBy("posPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_CUSTOMERPOSRELATION, {
+      params: [
+        {
+          field: "posPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loCustomerPOSRelationJson) {
     me.setLoPOSCustomerRelation(loCustomerPOSRelationJson);

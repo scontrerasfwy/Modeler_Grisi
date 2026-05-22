@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function selectNote
@@ -64,16 +63,14 @@ else{
   itemToAdd.text = "";
   itemToAdd.sdoMainPKey = sdoMainPKey;
 
-  if (Utils.isSfBackend()) {
-    itemToAdd.pKey = sdoMainPKey;
-    var pivotID = "invoicenotes";
-    if (type == "Delivery"){
-      pivotID = "deliverynotes";
-    }
-    me.addItemsWithPivotKey([itemToAdd], pivotID);
-  } else {
-    me.addListItems([itemToAdd]);
+
+  itemToAdd.pKey = sdoMainPKey;
+  var pivotID = "invoicenotes";
+  if (type == "Delivery"){
+    pivotID = "deliverynotes";
   }
+  me.addItemsWithPivotKey([itemToAdd], pivotID);
+
 
   me.setCurrent(itemToAdd);
   me.setCurrentByPKey(itemToAdd.pKey);

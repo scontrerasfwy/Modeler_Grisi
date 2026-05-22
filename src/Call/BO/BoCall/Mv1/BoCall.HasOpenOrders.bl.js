@@ -31,16 +31,14 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function hasOpenOrders
  * @this BoCall
  * @kind businessobject
- * @async
  * @namespace CORE
  * @param {Object} lookup
- * @returns promise
+ * @returns value
  */
 function hasOpenOrders(lookup){
     var me = this;
@@ -50,16 +48,20 @@ function hasOpenOrders(lookup){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise;
 
+var value;
+var isTourUser = ApplicationContext.get('user').hasRole('TourUser');
 if (!Utils.isEmptyString(lookup.getOpenDeliveries()) && lookup.getOpenDeliveries() != "0"){
-  promise = when.resolve("1");
+  value = "1";
+}
+else if (isTourUser && !Utils.isEmptyString(lookup.getOpenOrders()) && lookup.getOpenOrders() != "0"){
+  value = "3"; //return 3 when the user is a Tour Driver and the Visit has open orders
 }
 else if (!Utils.isEmptyString(lookup.getOpenOrders()) && lookup.getOpenOrders() != "0"){
-  promise = when.resolve("2");
+  value = "2";
 }
 else{
-  promise = when.resolve("0");
+  value = "0";
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,5 +70,5 @@ else{
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-    return promise;
+    return value;
 }

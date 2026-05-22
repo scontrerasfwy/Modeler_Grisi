@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} jsonParams
  * @returns promise
+ * @description Function is loading order items from temp table and taking care of setting filters.
  */
 function loadAsync(jsonParams){
     var me = this;
@@ -49,65 +49,21 @@ function loadAsync(jsonParams){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
+    
 var loadPromise;
-var useMergeEngine = jsonParams.useMergeEngine;
 
-if (Utils.isCasBackend() || !useMergeEngine) {
-  // Load items from temporary table containing the merge result via "LoOrderItemsPrepopulation"
-  loadPromise = Facade.getListAsync("LoOrderItemsPrepopulation", jsonParams).then(
-    async function(items) {
-      // Add items to list "LoOrderItems"
-      await me.addItems(items, jsonParams);
-      await me.postLoadItemUpdates(me.getAllItems(), jsonParams);
-      await me.myLoadInventario(me.getAllItems(), jsonParams);
-      if (me['setObjectStatus']) {
-        me.setObjectStatus(STATE.PERSISTED);
-      }
-      return when.resolve(me);
-    });
-}
-else {
-  // Get merge engine parameters
-  var mergeEngineCalls = [];
-  var mergeEngineParams = me.getMEParamsForProposalList(jsonParams);
-  mergeEngineCalls.push(Facade.getMergedListAsync(mergeEngineParams));
 
-  if(jsonParams.considerSelectablePromotion == "1"){
-    var mergeEngineParamsForSelectablePromotions = me.getMEParamsForItemsOfSelectPromotions(jsonParams);
-    mergeEngineCalls.push(Facade.getMergedListAsync(mergeEngineParamsForSelectablePromotions));
-  }
-
-  loadPromise = when.all(mergeEngineCalls).then(
-    function (mergeEngineResults) {
-      // Add items to list
-
-      for (var i = 0; i < mergeEngineResults.length; i++){
-        var items = mergeEngineResults[i];
-        var existingItems = {};
-
-        // workaround for the ME returning duplicate persisted items under certein circumstances
-        var remainingItems = items.filter(function (item) {
-          var isDuplicate = !Utils.isEmptyString(item.pKey) && Utils.isDefined(existingItems[item.pKey]);
-          existingItems[item.pKey] = item;
-          return !isDuplicate;
-        });
-
-        me.addItems(remainingItems, jsonParams);
-      }
-      // items are not in the right order because of the 2 merge engine calls
-      // additionally the refPKey is not available yet (empty until set by postLoadOrderItems)
-      me.orderBy([
-        { "prdMainPKey": "ASC" },
-        { "sdoItemMetaPKey": "ASC" },
-        { "promotionPKey": "ASC" },
-        { "sdoParentItemPKey": "ASC" },
-        { "isOrderUnit" : "DESC" },
-        { "sort" : "ASC" }]);
-      me.postLoadItemUpdates(me.getItems(), jsonParams);
-      me.myLoadInventario(me.getAllItems(), jsonParams);
-    });
-}
+ // Load items from temporary table containing the merge result via "LoOrderItemsPrepopulation"
+ loadPromise = Facade.getListAsync("LoOrderItemsPrepopulation", jsonParams).then(
+   function(items) {
+     // Add items to list "LoOrderItems"
+     me.addItems(items, jsonParams);
+     me.postLoadItemUpdates(me.getAllItems(), jsonParams);
+     if (me['setObjectStatus']) {
+       me.setObjectStatus(STATE.PERSISTED);
+     }
+     return when.resolve(me);
+   });
 
 var promise = loadPromise.then(function(){
   // Filters need to be reset in order not to have side effects of a previous order

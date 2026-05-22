@@ -92,29 +92,6 @@
               <Binding target="Currency" type="Text" binding=".currency.id" bindingMode="ONE_WAY" />
             </Bindings>
             <ItemListLayout>
-              <Default>
-                <Header>
-                  <Col bindingId="EmptyLabel" align="left" />
-                  <Col bindingId="IdHeaderLabel" align="left" />
-                  <Col bindingId="TemplateLabel" align="left" />
-                  <Col bindingId="CommitDateLabel" align="left" />
-                  <Col bindingId="PhaseLabel" align="left" />
-                </Header>
-                <Col width="2.5em" height="1.4em" layoutType="Image" bindingId="Phase" />
-                <Col width="12em">
-                  <Row layoutType="itemValue" bindingId="Id" />
-                </Col>
-                <Col width="10em">
-                  <Row layoutType="itemValue" bindingId="MetaText" />
-                </Col>
-                <Col width="10em">
-                  <Row layoutType="itemSecondary" bindingId="ReleaseTime" />
-                  <Row layoutType="itemSecondary" bindingId="ReleaseTime1" />
-                </Col>
-                <Col width="5em">
-                  <Row layoutType="itemValue" bindingId="ActualValue" />
-                </Col>
-              </Default>
               <Tablet>
                 <Default>
                   <Col width="2.5em" height="1.4em" layoutType="Image" bindingId="Phase" />
@@ -131,21 +108,6 @@
                   <Col width="0.5em" layoutType="itemRight itemIdentifier" bindingId="Spacer" />
                   <Col width="2.5em" layoutType="itemRight itemIdentifier" bindingId="Currency" />
                 </Default>
-                <Android>
-                  <Col width="2.7em" height="1.8em" layoutType="Image" bindingId="Phase" />
-                  <Col layoutType="itemRight itemValueSmall" width="1em" bindingId="Spacer" />
-                  <Col width="10em">
-                    <Row layoutType="itemValue" bindingId="MetaText" />
-                    <Row layoutType="itemIdentifierSmall" bindingId="Id" />
-                  </Col>
-                  <Col width="10em">
-                    <Row layoutType="itemSecondary" bindingId="ReleaseTime" />
-                    <Row layoutType="itemSecondary" bindingId="ReleaseTime1" />
-                  </Col>
-                  <Col width="6em" layoutType="itemRight itemIdentifier" bindingId="ActualValue" />
-                  <Col width="0.5em" layoutType="itemRight itemIdentifier" bindingId="Spacer" />
-                  <Col width="2.5em" layoutType="itemRight itemIdentifier" bindingId="Currency" />
-                </Android>
               </Tablet>
               <Phone>
                 <Default>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -59,24 +58,11 @@ function beforeSaveAsync(context){
 
 var promise;
 
-// SF/CASDIF: General Dif
-// If the backend is SalesForce, slogan is part of Contract__c 
-if (Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
-{
-  promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
-    function (helper) {
-      return helper.saveTrackedObject(me, [{name: "sloganText", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getBoSlogan().getText()}]);
-    }
-  );
-}
-else
-{
-  promise = Facade.saveObjectAsync(me).then(
-    function () {
-      return true;
-    }
-  );
-}
+promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
+  function (helper) {
+    return helper.saveTrackedObject(me, [{name: "sloganText", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getBoSlogan().getText()}]);
+  }
+);
 
 promise = promise.then(
   function(boWasSaved) {
@@ -94,36 +80,11 @@ promise = promise.then(
       }
       if(Utils.isDefined(me.getLoPrmCttComment()))
       {
-        if (Utils.isSfBackend())  // <!-- CW-REQUIRED: // SF/CASDIF: General Dif -->
-        {
-          var items = me.getLoPrmCttComment().getAllItems();
-
-          if (items.length > 0) {
-            items[0].setPKey(me.getPKey());
-          }
+        var items = me.getLoPrmCttComment().getAllItems();
+        if (items.length > 0) {
+          items[0].setPKey(me.getPKey());
         }
         promises.push(me.getLoPrmCttComment().saveAsync());
-      }
-
-      // SF/CASDIF: General Dif
-      //in SF case sloagen is written directly to Contract__c
-      //CssBLProcessingSchedule is also not needed in SF case
-      if (!Utils.isSfBackend()){
-
-        if(Utils.isDefined(me.getLoRecentState()))
-        {
-          promises.push(me.getLoRecentState().saveAsync());
-        }
-
-        if(Utils.isDefined(me.getLoCssBLProcessingSchedule()))
-        {
-          promises.push(me.getLoCssBLProcessingSchedule().saveAsync());
-        }
-
-        if(Utils.isDefined(me.getBoSlogan()))
-        {
-          promises.push(me.getBoSlogan().saveAsync());
-        }
       }
     }
 

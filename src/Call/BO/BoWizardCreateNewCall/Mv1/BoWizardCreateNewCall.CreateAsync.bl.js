@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAsync
@@ -62,16 +61,8 @@ me.updateProperties(jsonQuery);
 var newParams;
 if (Utils.isDefined(jsonQuery)) {
   newParams = jsonQuery;
-  if (Utils.isOldParamsFormat(newParams)) {
-    newParams = Utils.convertDsParamsOldToNew(newParams);
-  }
 }
 var dateFromIsDefined = Utils.isDefined(me.getDateFrom());
-if (!Utils.isSfBackend() && dateFromIsDefined) {
-  var dFrom = me.getDateFrom().substr(0,10) + " 00:00:00";
-  me.setDateFrom(dFrom);
-}
-
 var dateFromIsMinDate = me.getDateFrom() == Utils.getMinDate();
 
 if (!dateFromIsDefined || dateFromIsMinDate) {

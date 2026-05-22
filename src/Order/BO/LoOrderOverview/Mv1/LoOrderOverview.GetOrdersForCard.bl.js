@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getOrdersForCard
@@ -43,9 +42,10 @@
  * @param {DomString} UIPosition
  * @param {DomPKey} CallPKey
  * @param {DomInteger} numberOfListItems
+ * @param {DomString} documentType
  * @returns promise
  */
-function getOrdersForCard(CallCustomerPKey, UIPosition, CallPKey, numberOfListItems){
+function getOrdersForCard(CallCustomerPKey, UIPosition, CallPKey, numberOfListItems, documentType){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
@@ -58,6 +58,7 @@ var jsonParams = [];
 jsonParams.push({"field" : "callCustomerPKey", "value" : CallCustomerPKey});
 jsonParams.push({"field" : "uIPosition", "value" : UIPosition});
 jsonParams.push({"field" : "callPKey", "value" : CallPKey});
+jsonParams.push({"field" : "documentType", "value" : documentType});
 jsonQuery.params = jsonParams;
 
 var promise = Facade.getListAsync(LO_ORDEROVERVIEW, jsonQuery).then(

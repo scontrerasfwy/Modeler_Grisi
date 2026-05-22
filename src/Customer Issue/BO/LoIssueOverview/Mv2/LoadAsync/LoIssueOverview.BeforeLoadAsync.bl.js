@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -50,23 +49,17 @@ function beforeLoadAsync(context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-// Unwrap parameters
-var newParams = context.jsonQuery;
-var jsonParams = [];
+    var newParams = context.jsonQuery;
+    var jsonParams = [];
 
-if (Utils.isOldParamsFormat(context.jsonQuery)) {
-  newParams = Utils.convertDsParamsOldToNew(context.jsonQuery);
-  context.jsonQuery = newParams;
-}
-
-context.jsonQuery.params = jsonParams;
+    context.jsonQuery.params = jsonParams;
 
 // If no customerPKey is passed, standalone overview with all customers related issues to current user should be displayed
 if (Utils.isDefined(newParams.customerPKey) && !Utils.isEmptyString(newParams.customerPKey)) {
   context.jsonQuery.loadLoCustomerOverview = "'" + newParams.customerPKey + "'";
 } else {
   // Put customer list into jsonQuery for LoIssueOverview
-  var loadLoCustomerOverviewObj = Facade.myProxy.getLoadStatement("LoMyCustomerOverview2", {});
+  var loadLoCustomerOverviewObj = AppManager.getDataSource("LoCustomerOverview").getLoadStatement({});
   var customerSqlQuery = "SELECT pKey FROM ( " + loadLoCustomerOverviewObj.sql + " ) ";
   jsonParams.push({"field" : "loadLoCustomerOverviewParams", "value" : loadLoCustomerOverviewObj.params});
   context.jsonQuery.loadLoCustomerOverview = customerSqlQuery;

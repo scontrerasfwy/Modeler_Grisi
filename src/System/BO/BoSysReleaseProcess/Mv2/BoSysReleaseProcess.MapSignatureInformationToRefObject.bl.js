@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function mapSignatureInformationToRefObject
@@ -93,6 +92,12 @@ if(!signatureBlobsAreEmpty) {
         phase = refObject.getTmgStatus();
       }
       var referencepkey = "";
+      
+      var tourReferencepkey = "";
+      if(Utils.isDefined(ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR)) && Utils.isDefined(ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getPKey())) {
+        tourReferencepkey = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getPKey();
+      }
+
       for(var i = 1; i <= stepItems.length; i++) {
         var mediaPath = me.get("signatureBlob" + i);
         if (stepItems[i-1].getUsrRoleId() === "MobileDSDDriver" && Utils.isEmptyString(me.get("signatureName" + i))) {
@@ -103,6 +108,7 @@ if(!signatureBlobsAreEmpty) {
           "bpaCustomerPKey" : customerPKey,
           "name" : me.get("signatureName" + i),
           "referencePKey" : refObject.getPKey(),
+          "tourReferenceKey" : tourReferencepkey,
           "referenceObjectPhase" : phase,
           "sysReleaseProcessStepPKey" : stepItems[i-1].getPKey(),
           "usrUserPKey" : ApplicationContext.get('user').getPKey(),
@@ -127,12 +133,10 @@ if(!signatureBlobsAreEmpty) {
       if(Utils.isDefined(objectItems) && objectItems.length > 0){
         refObject.getLoSysSignatureBlob().addListItems(objectItems);
         //CGCloud Additional Workaround for signature reference   
-        if (Utils.isSfBackend()){ 
-          var items = refObject.getLoSysSignatureAttribute().getAllItems();
-          for (var k = 0; k < items.length; k++) {
-            items[k].setReferencePKey(referencepkey);
-            items[k].setObjectStatus(this.self.STATE_NEW_DIRTY);
-          }
+        var items = refObject.getLoSysSignatureAttribute().getAllItems();
+        for (var k = 0; k < items.length; k++) {
+          items[k].setReferencePKey(referencepkey);
+          items[k].setObjectStatus(this.self.STATE_NEW_DIRTY);
         }
       }
     });

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function approveAll
@@ -65,27 +64,27 @@ var setWorkflowStateAndSave = function (boUserDailyReport) {
   }
 };
 
-var promise = Utils.showLoadMask("UserDailyReport_ApproveAllWaitCursorLabel", true, null, function () {
-  var currentDailyReportOverviewItems = Framework.getProcessContext().dailyReportList.getItemObjects().slice();
-  var numberOfRecordsForApproval = Math.min(currentDailyReportOverviewItems.length, 499);
-  var deferreds = [];
+BusyIndicator.show();
 
-  Facade.startTransaction();
+var currentDailyReportOverviewItems = Framework.getProcessContext().dailyReportList.getItems().slice();
+var numberOfRecordsForApproval = Math.min(currentDailyReportOverviewItems.length, 499);
+var deferreds = [];
 
-  for (var idxOverviewItems = 0; idxOverviewItems < numberOfRecordsForApproval; idxOverviewItems++) {
-    if (currentDailyReportOverviewItems[idxOverviewItems].getApprovable() === '1') {
-      deferreds.push(BoFactory.loadObjectAsync("BoUserDailyReport", currentDailyReportOverviewItems[idxOverviewItems].getPKey()).then(setWorkflowStateAndSave));
-    }
+Facade.startTransaction();
+
+for (var idxOverviewItems = 0; idxOverviewItems < numberOfRecordsForApproval; idxOverviewItems++) {
+  if (currentDailyReportOverviewItems[idxOverviewItems].getApprovable() === '1') {
+    deferreds.push(BoFactory.loadObjectAsync("BoUserDailyReport", currentDailyReportOverviewItems[idxOverviewItems].getPKey()).then(setWorkflowStateAndSave));
   }
+}
 
-  return when.all(deferreds).then(
-    function () {
-      return Facade.commitTransaction();
-    }).then(
-    function () {
-      Utils.hideLoadMask();
-    });
-});
+var promise = when.all(deferreds).then(
+  function () {
+    return Facade.commitTransaction();
+  }).then(
+  function () {
+    BusyIndicator.hide();
+  });
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

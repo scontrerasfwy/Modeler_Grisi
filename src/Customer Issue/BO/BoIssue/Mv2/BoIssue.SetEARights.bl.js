@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARights
@@ -46,39 +45,12 @@ function setEARights(){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
+    
 var acl = me.getACL();
 var userPKey = ApplicationContext.get('user').getPKey();
 var customerManagementInfoLookup = me.getLuCustomerManagementInfo();
-var ownerLookup = me.getLuOwner();
-var luResponsibleLookup = me.getLuResponsible();
-var luInitiatorLookup = me.getLuInitiator();
-var lboIssueNoteLookup = me.getBoIssueNote();
-
 var readOnlyBySubstitution = "0";
 var substitutedIssue = "0";
-
-
-var ownerLookupAcl = ownerLookup.getACL();
-var luResponsibleLookupAcl= luResponsibleLookup.getACL();
-var luInitiatorLookupAcl = luInitiatorLookup.getACL();
-var lboIssueNoteLookupAcl = lboIssueNoteLookup.getACL();
-
-if (me.getBoSvcRequestMeta().getId() == "Solicitud de baja") {
-  acl.removeRight(AclObjectType.PROPERTY, "classification", AclPermission.VISIBLE);
-  acl.removeRight(AclObjectType.PROPERTY, "initiationDate", AclPermission.VISIBLE);
-  acl.removeRight(AclObjectType.PROPERTY, "dueDate", AclPermission.VISIBLE);
-  acl.removeRight(AclObjectType.PROPERTY, "priority", AclPermission.VISIBLE);
-  acl.removeRight(AclObjectType.PROPERTY, "phaseCustomerTask", AclPermission.VISIBLE);
-  acl.removeRight(AclObjectType.PROPERTY, "issuePhase", AclPermission.VISIBLE);
-  luResponsibleLookupAcl.removeRight(AclObjectType.PROPERTY, "name", AclPermission.VISIBLE);
-  luInitiatorLookupAcl.removeRight(AclObjectType.PROPERTY, "name", AclPermission.VISIBLE);
-  ownerLookupAcl.removeRight(AclObjectType.PROPERTY, "name", AclPermission.VISIBLE);
-  lboIssueNoteLookupAcl.removeRight(AclObjectType.PROPERTY, "text", AclPermission.VISIBLE);
-}else if(me.getBoSvcRequestMeta().getId() == "Customer Task (Personal)") {
-  acl.removeRight(AclObjectType.PROPERTY, "motivoBaja", AclPermission.VISIBLE);
-}
-
 
 if (Utils.isDefined(customerManagementInfoLookup)) {
 
@@ -135,12 +107,11 @@ else {
   });
 }
 
-
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-
+    
 }

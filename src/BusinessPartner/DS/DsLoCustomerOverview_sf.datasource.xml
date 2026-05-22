@@ -2,7 +2,6 @@
   <Attributes>
     <Attribute name="pKey" table="Account" column="Id" />
     <Attribute name="name" table="Account" column="Name" />
-    <Attribute name="tipoDeCliente" table="Account" column="GCG_TipoCliente__c" />
     <Attribute name="customerId" table="Account" column="Account_Number__c" />
     <DerivedAttribute name="mainAddress" value="''" />
     <Attribute name="street" table="Account" column="ShippingStreet" />
@@ -56,7 +55,6 @@
 			var addCondSearch = "";
 			var customerId = "";
 			var name = "";
-			var tipoDeCliente = "";
 			var street = "";
 			var zipCode = "";
 			var city = "";
@@ -66,12 +64,12 @@
 			var substituted = "";
 			var tradeOrgPKey = "";
 			var overdue = "";
-			var distributionIssue = "";
-			var outOfStockIssue = "";
-			var hasActivity = "";
-			var hasPromotion = "";
-			var currentLongitude = 0;
-			var currentLatitude = 0;
+            var distributionIssue = "";
+            var outOfStockIssue = "";
+            var hasActivity = "";
+            var hasPromotion = ""; 
+            var currentLongitude = 0; 
+            var currentLatitude = 0;
 			var distance = 0;
 
 			if(Utils.isDefined(newParams.addCond_LeadTimeFollowUpTime)){
@@ -117,18 +115,12 @@
 			if (Utils.isDefined(newParams.customerId)){
               customerId = Utils.convertForDBParam(newParams.customerId, "DomId");
               addCondSearch += " AND customers.customerId " + Utils.replaceOperator(newParams.customerIdComp) + "#customerId# ";
-			}
+			} 
 
 			/**  Customer Name  */
 			if (Utils.isDefined(newParams.name)){
               name = Utils.convertForDBParam(newParams.name, "DomBpaName");
               addCondSearch += " AND customers.name " + Utils.replaceOperator(newParams.nameComp) + "#name# ";
-			}
-
-			/**  Customer Tipo De Cliente  */
-			if (Utils.isDefined(newParams.tipoDeCliente)){
-			  tipoDeCliente = Utils.convertForDBParam(newParams.tipoDeCliente, "DomCusTipoCliente");
-              addCondSearch += " AND customers.tipoDeCliente " + Utils.replaceOperator(newParams.tipoDeClienteComp) + "#tipoDeCliente# ";
 			}
 
 			/**  Street  */
@@ -178,13 +170,13 @@
               tradeOrgPKey = Utils.convertForDBParam(newParams.tradeOrgPKey, "DomPKey");
               addCondSearch += " AND customers.tradeOrgPKey " + Utils.replaceOperator(newParams.tradeOrgPKeyComp) + "#tradeOrgPKey# ";
 			}
-
+			
 			/**  overdue  */
 			if (Utils.isDefined(newParams.overdue)){
               overdue = Utils.convertForDBParam(newParams.overdue, "DomBool");
               addCondSearch += " AND customers.isOverdue " + Utils.replaceOperator(newParams.overdueComp) + "#overdue# ";
 			}
-
+            
             /**  distributionIssue  */
 			if (Utils.isDefined(newParams.distributionIssue)){
               distributionIssue = Utils.convertForDBParam(newParams.distributionIssue, "DomBool");
@@ -196,13 +188,13 @@
               outOfStockIssue = Utils.convertForDBParam(newParams.outOfStockIssue, "DomBool");
               addCondSearch += " AND customers.outOfStockIssue " + Utils.replaceOperator(newParams.outOfStockIssueComp) + "#outOfStockIssue# ";
 			}
-
+         
             /**  Activity  */
 			if (Utils.isDefined(newParams.hasActivity)){
               hasActivity = Utils.convertForDBParam(newParams.hasActivity, "DomBool");
               addCondSearch += " AND customers.hasActivity " + Utils.replaceOperator(newParams.hasActivityComp) + "#hasActivity# ";
 			}
-
+   
             /**  Promotion  */
 			if (Utils.isDefined(newParams.hasPromotion)){
               hasPromotion = Utils.convertForDBParam(newParams.hasPromotion, "DomBool");
@@ -218,12 +210,11 @@
             }
 
 			var sqlParams1 = {referenceDateThru, referenceDateFrom, currentLatitude, currentLongitude, distance};
-			var sqlParams2 = {referenceDateThru, referenceDateFrom, customerId, name, tipoDeCliente, street, zipCode, city, countryState, prio, classOfTrade, substituted, tradeOrgPKey, currentDate, overdue, distributionIssue, outOfStockIssue, hasActivity, hasPromotion, currentLatitude, currentLongitude, referenceUserPKey, distance};
+			var sqlParams2 = {referenceDateThru, referenceDateFrom, customerId, name, street, zipCode, city, countryState, prio, classOfTrade, substituted, tradeOrgPKey, currentDate, overdue, distributionIssue, outOfStockIssue, hasActivity, hasPromotion, currentLatitude, currentLongitude, referenceUserPKey, distance};
 
 			var sqlStmt1 = "SELECT ";
 			sqlStmt1 +=      "customers.pKey AS pKey, ";
 			sqlStmt1 +=      "customers.name  as name, ";
-			sqlStmt1 +=      "customers.tipoDeCliente as tipoDeCliente, ";
 			sqlStmt1 +=      "customers.customerid as customerId, ";
 			sqlStmt1 +=      "customers.Prio as prio, ";
 			sqlStmt1 +=      "customers.ClassOfTrade as classOfTrade, ";
@@ -245,15 +236,14 @@
 			sqlStmt1 +=      "customers.longitude as longitude, ";
 			sqlStmt1 +=      "customers.latitude as latitude, ";
 			sqlStmt1 +=      "customers.isOverdue as isOverdue, ";
-			sqlStmt1 +=      "customers.distributionIssue as distributionIssue, ";
-			sqlStmt1 +=      "customers.outOfStockIssue as outOfStockIssue, ";
-			sqlStmt1 +=      "customers.hasActivity as hasActivity, ";
-			sqlStmt1 +=      "customers.hasPromotion as hasPromotion ";
+            sqlStmt1 +=      "customers.distributionIssue as distributionIssue, ";
+            sqlStmt1 +=      "customers.outOfStockIssue as outOfStockIssue, ";
+            sqlStmt1 +=      "customers.hasActivity as hasActivity, ";
+            sqlStmt1 +=      "customers.hasPromotion as hasPromotion ";
 			sqlStmt1 +=      "FROM ( ";
 			sqlStmt1 +=      " SELECT  ";
 			sqlStmt1 +=          "Account.Id AS pKey, ";
 			sqlStmt1 +=          "Account.Name as name, ";
-			sqlStmt1 +=          "Account.GCG_TipoCliente__c as tipoDeCliente,";
 			sqlStmt1 +=          "Account.Account_Number__c as customerId,";
 			sqlStmt1 +=          "#toggleMapping('Account_Extension__c', 'Priority__c')# as prio, ";
 			sqlStmt1 +=          "Account_Extension__c.Class_Of_Trade__c as ClassOfTrade,   ";
@@ -285,11 +275,11 @@
 			if(ordererCondition){
 				sqlStmt1 +=              "AND #compareAsDate('Account_Extension__c.Order_Role_Valid_From__c', 'Date','<=',#TodayAsDate#, 'Date')# ";
 				sqlStmt1 +=              "AND #compareAsDate('Account_Extension__c.Order_Role_Valid_Thru__c', 'Date','>=',#TodayAsDate#, 'Date')# ";
-			}
+			}  
 
 			sqlStmt1 +=      " LEFT OUTER JOIN ";
 			sqlStmt1 +=          " Account_Trade_Org_Hierarchy__c";
-			sqlStmt1 +=              " ON Account.Id = Account_Trade_Org_Hierarchy__c.Child_Account__c ";
+			sqlStmt1 +=              " ON Account.Id = Account_Trade_Org_Hierarchy__c.Child_Account__c ";                    
 			sqlStmt1 +=              "AND #compareAsDate('Account_Trade_Org_Hierarchy__c.Valid_From__c', 'Date','<=',#referenceDateThru#, 'Date')# ";
 			sqlStmt1 +=              "AND #compareAsDate('Account_Trade_Org_Hierarchy__c.Valid_Thru__c', 'Date','>=',#referenceDateFrom#, 'Date')# ";
 			sqlStmt1 +=      " LEFT OUTER JOIN ";
@@ -298,7 +288,7 @@
 			sqlStmt1 +=      " JOIN ";
 			sqlStmt1 +=          " User ";
 			sqlStmt1 +=              " ON (User.Id IN (";
-
+  
 			//userPKeys
 			var userPKeyObj = Utils.getListParams(userPKeys);
 
@@ -346,7 +336,7 @@
 			sqlStmt2 +=          "))";
 			sqlStmt2 +=      ") customers ";
 			sqlStmt2 +=    "WHERE 1=1 ";
-      sqlStmt2 +=    addCond_OverdueCustomers;
+            sqlStmt2 +=    addCond_OverdueCustomers;
 
 			sqlStmt2 +=    addCondSearch;
 			sqlStmt2 +=    "GROUP BY ";
@@ -357,7 +347,7 @@
 			var sqlStmt1Result = Utils.replaceMacrosParam(sqlStmt1, sqlParams1);
 			var sqlStmt2Result = Utils.replaceMacrosParam(sqlStmt2, sqlParams2);
 
-
+		
 			var finalSql = sqlStmt1Result.sql + userPKeyObj.sql + sqlStmt2Result.sql;
             var finalParams = sqlStmt1Result.params.concat(userPKeyObj.params).concat(sqlStmt2Result.params);
 

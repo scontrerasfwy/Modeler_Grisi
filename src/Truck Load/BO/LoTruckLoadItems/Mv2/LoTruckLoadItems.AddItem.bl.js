@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function addItem
@@ -50,6 +49,7 @@
  * @param {DomSdoSubType} documentType
  * @param {DomSdoPhase} phase
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function addItem(ProductPKey, SdoMainPKey, itemTemplate, barcodeScanBehavior, scanIncrementQuantity, mode, uoM, documentTemplate, documentType, phase){
     var me = this;
@@ -84,8 +84,15 @@ var promise = Facade.getObjectAsync("LuProductUom", jsonQuery_productInformation
       }
     }
 
-    return BoFactory.loadObjectByParamsAsync("LuProduct", me.getQueryBy("pKey", ProductPKey));
-  }).then(
+    return BoFactory.loadObjectByParamsAsync("LuProduct", {
+      params: [
+        {
+          field: "pKey",
+          value: ProductPKey,
+          operator: "EQ"
+        }
+      ]
+    }).then(
   function (lookupData) {
     var existingItems = me.getItemsByParam({
       "prdMainPKey": ProductPKey,
@@ -101,7 +108,7 @@ var promise = Facade.getObjectAsync("LuProductUom", jsonQuery_productInformation
       if (itemTemplate.getAddAllowed() === '0' || (phase === "Released" || phase === "Canceled")) {
         buttonValues[Localization.resolve("OK")] = "ok";
 
-        return Framework.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("AddNotAllowedMessage"), buttonValues).then(
+        return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("AddNotAllowedMessage"), buttonValues).then(
           function () {
             return result;
           }
@@ -142,7 +149,7 @@ var promise = Facade.getObjectAsync("LuProductUom", jsonQuery_productInformation
         return me.addMissingUoMsToItem(li, itemTemplate, "").then(
           function () {
             // Hide the Type selection box
-            if (documentType === "ProductCheckOut") {
+            if (documentType === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT) {
               li.getACL().removeRight(AclObjectType.PROPERTY, "sdoItemMetaPKey", AclPermission.VISIBLE);
             }
 
@@ -186,7 +193,7 @@ var promise = Facade.getObjectAsync("LuProductUom", jsonQuery_productInformation
     } else if ((Utils.isDefined(documentType) && documentType === "TruckIvcTransferInward" && itemTemplate.getAddAllowed() == '0') || (phase === "Released" || phase === "Canceled")) {
       buttonValues[Localization.resolve("OK")] = "ok";
 
-      return Framework.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("AddNotAllowedMessage"), buttonValues).then(
+      return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("AddNotAllowedMessage"), buttonValues).then(
         function () {
           return result;
         });

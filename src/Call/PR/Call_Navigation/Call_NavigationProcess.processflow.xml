@@ -6,7 +6,6 @@
         <Declaration name="SaveFlag" type="String" />
         <Declaration name="CurrentTabPage" type="String" />
         <Declaration name="boCallReports" type="BoCallReports" />
-        <Declaration name="IsSfBackend" type="String" />
       </Declarations>
       <Parameters>
         <Input name="CallBO" type="BoCall" />
@@ -20,9 +19,6 @@
     <EntryActions>
       <Action name="CreateCallReportsBo" actionType="CREATE" type="BoCallReports">
         <Return name="ProcessContext::boCallReports" />
-      </Action>
-      <Action name="SetSfBackend_Logic" actionType="LOGIC" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
       </Action>
     </EntryActions>
   </Entry>
@@ -166,7 +162,7 @@
       </Action>
       <!--START: SalesFolderOverviewProcess -->
       <Action name="StartSalesFolderOverviewProcess__Decision" actionType="DECISION" parameter="ProcessContext::SalesFolderPKey">
-        <CaseEmpty action="StartSalesFolderOverviewProcessSF__Decision" />
+        <CaseEmpty action="StartSalesFolderOverviewProcess_SalesForce" />
         <CaseElse action="CardSellIns_LoadSellIn" />
       </Action>
       <Action actionType="PROCESS" name="CardSellIns_LoadSellIn" process="SalesFolder::SalesFolderPromotionProcess">
@@ -182,10 +178,6 @@
         </Parameters>
         <Return name="ProcessContext::SalesFolderPKey" />
         <TransitionTo action="setCurrentTabName_SalesFolderOverview" />
-      </Action>
-      <Action name="StartSalesFolderOverviewProcessSF__Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="StartSalesFolderOverviewProcess_SalesForce" />
-        <CaseElse action="StartSalesFolderOverviewProcess" />
       </Action>
       <Action actionType="PROCESS" name="StartSalesFolderOverviewProcess_SalesForce" process="SalesFolder::SalesFolderOverviewProcess">
         <Parameters>
@@ -253,7 +245,7 @@
         </ReturnValues>
         <TransitionTo action="ReloadCustomer" />
       </Action>
-      <Action name="ReloadCustomer" actionType="Logic" call="ProcessContext::CallBO.updateCustomerInfo">
+      <Action name="ReloadCustomer" actionType="LOGIC" call="ProcessContext::CallBO.updateCustomerInfo">
         <Parameters>
           <Input name="customerObjectStatus" value="ProcessContext::CustomerObjectStatus" />
           <Input name="saveFlag" value="ProcessContext::SaveFlag" />

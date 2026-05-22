@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function ebHandleItemListEvents
+ * @deprecated
  * @this BoOrder
  * @kind businessobject
  * @async
@@ -49,7 +49,14 @@ function ebHandleItemListEvents(bufferedEvents){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    //*************************************************************************************************************
+
+//################################################
+//###          OBSOLETE!!                      ###
+//###  Handled in the framework                ###
+//###  Events called after item/line change    ###
+//################################################
+
+//*************************************************************************************************************
 // New Event Handling with Buffering
 // Events are buffered in ebBufferItemListEvents(), a timer is started
 // When the timer is finished ebFireItemListEvents() is called, here the handling of the buffered events starts

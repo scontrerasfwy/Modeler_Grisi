@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -55,7 +54,7 @@ me.setPlannedEndDateTime(me.getPlannedEndDate()+" "+me.getPlannedEndTime()+":00"
 me.setActualStartDateTime(me.getActualStartDate()+" "+me.getActualStartTime()+":00");
 me.setActualEndDateTime(me.getActualEndDate()+" "+me.getActualEndTime()+":00");
 
-// When ActualStartDateTime & ActaulEndDateTime is same, add 1 minute to ActaulEndDateTime to avoid sync issue
+// When ActualStartDateTime & ActualEndDateTime is same, add 1 minute to ActualEndDateTime to avoid sync issue
 if(Utils.isDefined(me.getActualStartDateTime()) && Utils.isDefined(me.getActualEndDateTime()) && me.getActualStartDateTime() === me.getActualEndDateTime()) {
   var timeFrom = Utils.convertAnsiDate2Date(me.getActualStartDate());
   timeFrom.setHours(me.getActualStartTime().substring(0,2));

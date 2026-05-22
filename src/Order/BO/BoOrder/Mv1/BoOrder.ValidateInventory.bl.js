@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateInventory
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {messageCollector} messageCollector
+ * @description Validates inventory for an order, processes inventory actions when releasing an order, collects validation messages, and handles the reset of inventory related list objects when release is aborted.
  * @returns promise
  */
 function validateInventory(messageCollector){
@@ -61,9 +61,13 @@ if (me.getValidateForRelease() == "1"){
         var i;
         for (i = 0; i < validationMessages.length; i++){
           messageCollector = me.addMessageToContainer(messageCollector, validationMessages[i]);
-        }
-        if(me.getSetPhaseInBeforeSave() == "1" && validationMessages[i].level == "error"){
-          me.setSetPhaseInBeforeSave("0");
+
+          if (
+            me.getSetPhaseInBeforeSave() == "1" &&
+            validationMessages[i].level == "error"
+          ) {
+            me.setSetPhaseInBeforeSave("0");
+          }
         }
       });
   }

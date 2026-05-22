@@ -19,7 +19,6 @@
 //   PRE, POST, and REPLACE functions.                                                       //
 //                                                                                           //
 ///////////////////////////////////////////////////////////////////////////////////////////////
-
 /**
  * Use the following jsDoc tags to describe the BL function. Setting these tags will
  * change the runtime behavior in the mobile app. The values specified in the tags determine
@@ -31,7 +30,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function requestOnDemandDataAsync
@@ -41,6 +39,9 @@
  * @namespace CORE
  * @param {Object} syncContext
  * @returns promise
+ * @description This function is called from the framework to handle the NFT (Named Fetch Tree) requests. 
+ *   All data not synchronized via TO (Tacked Object) is loaded here.
+ *   Note: There exist also some "onDemand" functions to load data on demand via NFTs. This approach can be used to minimized inital data load.
  */
 function requestOnDemandDataAsync(syncContext){
     var me = this;
@@ -57,11 +58,12 @@ var idsOfAccountSalesFolderForSync = [];
 var idsOfOrgUnitSalesFolderForSync = [];
 var idsOfRelevantCustomersFromContracts = [];
 var idsOfRelevantParentAccounts = [];
+var idsOfRelevantDSDOrders = [];
+var idsOfAccountsOfRelevantDSDOrders = [];
 var userId = Facade.getSfUserId();
 var sqlBulkJsonArray = [];
 var request = new BatchNftRequest();
-var dateFrom;
-var dateThru;
+var runningInDSDMode = false;
 
 var loadIdsOfCustomersWithCallsForSync = function (result) {   
   idsOfCustomersWithCallsForSync = me.removeLocalIDs(me.getPropertyValuesFromArray(result.CustomersWithCallsForSync, "AccountID"));
@@ -80,9 +82,24 @@ var loadDependentCustomers = function (result) {
   }
 };
 
+var loadDSDDependentCustomers = function (result) { 
+  var accountIds = me.removeLocalIDs(me.getPropertyValuesFromArray(result.DependentCustomers.concat(result.Account_TradeOrgs),"AccountID"));
+  if(accountIds.length > 0) {
+    request.addRequest('NFT_Job_Definition_List', accountIds);
+    request.addRequest('NFT_Account_Header', accountIds);
+  }
+};
+
 var loadCallData = function (result) {
   if(idsOfCallsToday.length + idsOfCustomersWithCallsForSync.length + idsOfManagedCustomersFromSubstitution.length > 0) {
     return me.addCallNftsToRequest(request,  idsOfCustomersWithCallsForSync.concat(idsOfManagedCustomersFromSubstitution));     
+  }
+  return when.resolve();
+};
+
+var loadDSDVisitData = function (result) {
+  if(idsOfCallsToday.length + idsOfCustomersWithCallsForSync.length + idsOfManagedCustomersFromSubstitution.length > 0) {
+    return me.addDSDVisitNftsToRequest(request,  idsOfCustomersWithCallsForSync.concat(idsOfManagedCustomersFromSubstitution));     
   }
   return when.resolve();
 };
@@ -111,8 +128,15 @@ var loadTourInventories = function (result) {
 };
 
 var loadTripListsOfUsers = function (result) {
-  return BoFactory.loadObjectByParamsAsync(LO_TEAMOFSUPERVISOR, me.getQueryBy("usrPKey", userId))
-    .then(function (teamList) {  
+  return BoFactory.loadObjectByParamsAsync(LO_TEAMOFSUPERVISOR, {
+    params: [
+      {
+        field: "usrPKey",
+        value: userId,
+        operator: "EQ"
+      }
+    ]
+  }).then(function (teamList) {  
     var userIds = teamList.getAllItems();
     var idsOfUsers = me.removeLocalIDs(me.getPropertyValuesFromArray(userIds, "usrPKey"));
     if (!idsOfUsers.includes(userId))
@@ -152,114 +176,163 @@ var loadParentAccounts = function (result) {
   }
 };
 
+//Load DSD-Order Data (Order items of orders for tours in 3 day range + assortment of the order customers)
+var loadDSDOrderData = function (result) {
+  idsOfRelevantDSDOrders = me.removeLocalIDs(me.getPropertyValuesFromArray(result.AssignedTourOrders, "Id"));
+  idsOfAccountsOfRelevantDSDOrders = me.removeLocalIDs(me.getPropertyValuesFromArray(result.AssignedTourOrders, "customerId"));
+
+  if (idsOfRelevantDSDOrders.length + idsOfAccountsOfRelevantDSDOrders.length > 0) {
+    me.addDSDOrderNFTsToRequest(request, idsOfRelevantDSDOrders, idsOfAccountsOfRelevantDSDOrders);
+  }
+};
+
 var promise = when.resolve();
-if(Utils.isSfBackend()) {
 
-  promise = me.getWorkingDays().then(
-    function (workingDayRange){
-      sqlBulkJsonArray = [
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "CustomersWithCallsForSync",
-          jsonParams       :  workingDayRange,
-          uniqueReturnKey  : "CustomersWithCallsForSync"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "ManagedCustomersFromSubstitution",
-          jsonParams       :  {},
-          uniqueReturnKey  : "ManagedCustomersFromSubstitution"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "DependentCustomers",
-          jsonParams       :  {},
-          uniqueReturnKey  : "DependentCustomers"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "Account_TradeOrgs",
-          jsonParams       :  {},
-          uniqueReturnKey  : "Account_TradeOrgs"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "CustomerTaskAttachments",
-          jsonParams       : { userId: Facade.getSfUserId() },
-          uniqueReturnKey  : "CustomerTaskAttachments"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "ManagedCustomers",
-          jsonParams       :  {},
-          uniqueReturnKey  : "ManagedCustomers"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "AssignedTours",
-          jsonParams       :  {},
-          uniqueReturnKey  : "AssignedTours"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "AccountsSalesFolderForSync",
-          jsonParams       : {userId: Facade.getSfUserId()},
-          uniqueReturnKey  : "AccountsSalesFolderForSync"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "OrgUnitSalesFolderForSync",
-          jsonParams       : {userId: Facade.getSfUserId()},
-          uniqueReturnKey  : "OrgUnitSalesFolderForSync"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "AllAttachments",
-          jsonParams       : {dateFrom : Utils.convertForDB(workingDayRange.previousDay, 'DomDate'), 
-                              dateThru : Utils.convertForDB(workingDayRange.nextDay, 'DomDate'), 
-                              cgVisitDateFrom: Utils.convertForDB(Utils.addDays2AnsiDate(Utils.createAnsiDateToday(), -7), 'DomDate'), 
-                              cgVisitDateThru: Utils.convertForDB(Utils.addDays2AnsiDate(Utils.createAnsiDateToday(), 14), 'DomDate')},
-          uniqueReturnKey  : "ParentEntityIds"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "RelevantCustomerContracts",
-          jsonParams       : {userId: Facade.getSfUserId()},
-          uniqueReturnKey  : "RelevantCustomerContracts"	
-        },
-        {
-          dataSource       : "DsBoSfReplicationCallbacks",
-          dataSourceMethod : "ParentAccounts",
-          jsonParams       :  {},
-          uniqueReturnKey  : "ParentAccounts"	
-        }
-      ];
+  //User roles are not yet loaded in application context and therefore we are fetching them from DB.
+  promise = me.getCurrentUserRoles().then(
+    function (assignedRoles) {
 
-      return me.executeRequestsAsync(sqlBulkJsonArray).then(
-        function(result){
+      var runningInDSDMode = false;
+      var runningInHybridMode = false;
+      if (assignedRoles.includes('TourUser')) {
+        runningInDSDMode = true;
+      }
 
-          var promises = [];
-          loadIdsOfCustomersWithCallsForSync(result);
-          loadIdsOfManagedCustomersFromSubstitution(result);
-          loadDependentCustomers(result);  
-          promises.push(loadCallData(result));    
-          loadTourInventories(result);  
-          loadCustomerTaskAttachments(result);    
-          promises.push(loadTripListsOfUsers(result));    
-          loadCustomerSalesFolder(result);
-          loadOrgUnitSalesFolder(result);    
-          loadAttachments(result);
-          loadRelevantCustomerContract(result);
-          loadParentAccounts(result);
+      if (assignedRoles.includes('HybridUser')) {
+        runningInHybridMode = true;
+      }
 
-          return when.all(promises)
-            .then(function() {
-            return Facade.requestBatchNftDataAndWait(request);       
-          });
-        }
-      );      
+      //load working days
+      return me.getWorkingDays().then(
+        function (workingDayRange) {
+          sqlBulkJsonArray = [
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "CustomersWithCallsForSync",
+              jsonParams: workingDayRange,
+              uniqueReturnKey: "CustomersWithCallsForSync"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "ManagedCustomersFromSubstitution",
+              jsonParams: {},
+              uniqueReturnKey: "ManagedCustomersFromSubstitution"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "DependentCustomers",
+              jsonParams: {},
+              uniqueReturnKey: "DependentCustomers"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "Account_TradeOrgs",
+              jsonParams: {},
+              uniqueReturnKey: "Account_TradeOrgs"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "CustomerTaskAttachments",
+              jsonParams: { userId: Facade.getSfUserId() },
+              uniqueReturnKey: "CustomerTaskAttachments"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "ManagedCustomers",
+              jsonParams: {},
+              uniqueReturnKey: "ManagedCustomers"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "AssignedTours",
+              jsonParams: {},
+              uniqueReturnKey: "AssignedTours"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "AssignedTourOrders",
+              jsonParams: workingDayRange,
+              uniqueReturnKey: "AssignedTourOrders"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "AccountsSalesFolderForSync",
+              jsonParams: { userId: Facade.getSfUserId() },
+              uniqueReturnKey: "AccountsSalesFolderForSync"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "OrgUnitSalesFolderForSync",
+              jsonParams: { userId: Facade.getSfUserId() },
+              uniqueReturnKey: "OrgUnitSalesFolderForSync"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "AllAttachments",
+              jsonParams: {
+                //working days are only needed in Retail case
+                //but currently there is no separation betwenn DSD and Retail so handing it over here
+                //In Retail case missing contact partner attachments will be loaded via requestCallOnDemandDataAsync
+                dateFrom : Utils.convertForDB(workingDayRange.previousDay, 'DomDate'), 
+                dateThru : Utils.convertForDB(workingDayRange.nextDay, 'DomDate'), 
+                cgVisitDateFrom: Utils.convertForDB(Utils.addDays2AnsiDate(Utils.createAnsiDateToday(), -7), 'DomDate'),
+                cgVisitDateThru: Utils.convertForDB(Utils.addDays2AnsiDate(Utils.createAnsiDateToday(), 14), 'DomDate'),
+                dsdMode : runningInDSDMode
+              },
+              uniqueReturnKey: "ParentEntityIds"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "RelevantCustomerContracts",
+              jsonParams: { userId: Facade.getSfUserId() },
+              uniqueReturnKey: "RelevantCustomerContracts"
+            },
+            {
+              dataSource: "DsBoSfReplicationCallbacks",
+              dataSourceMethod: "ParentAccounts",
+              jsonParams: {},
+              uniqueReturnKey: "ParentAccounts"
+            }
+          ];
+
+          return me.executeRequestsAsync(sqlBulkJsonArray).then(
+            function (result) {
+
+              var promises = [];
+              loadIdsOfCustomersWithCallsForSync(result);
+              loadIdsOfManagedCustomersFromSubstitution(result);
+              if (runningInDSDMode) {
+                //Required for DSD only
+                loadDSDOrderData(result);
+                loadDSDDependentCustomers(result);
+                loadAttachments(result);
+                loadParentAccounts(result);
+                loadTourInventories(result);
+                if(runningInHybridMode) {
+                  promises.push(loadDSDVisitData(result));
+                  loadCustomerTaskAttachments(result);
+                }
+              } else {
+                //Retail
+                loadDependentCustomers(result);
+                promises.push(loadCallData(result));
+                loadCustomerTaskAttachments(result);
+                promises.push(loadTripListsOfUsers(result));
+                loadCustomerSalesFolder(result);
+                loadOrgUnitSalesFolder(result);
+                loadAttachments(result);
+                loadRelevantCustomerContract(result);
+                loadParentAccounts(result);
+              }
+
+              return when.all(promises)
+                .then(function () {
+                  return Facade.requestBatchNftDataAndWait(request);
+                });
+            }
+          );
+        });
     });
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

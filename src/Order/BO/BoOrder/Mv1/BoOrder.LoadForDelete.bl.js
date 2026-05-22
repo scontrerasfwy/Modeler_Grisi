@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadForDelete
@@ -53,24 +52,56 @@ function loadForDelete(jsonQuery){
 var promise = Facade.getObjectAsync(BO_ORDER, jsonQuery)
 .then(function (selfJson) {
   me.setProperties(selfJson);
-  return Facade.getListAsync("LoOrderItems", me.getQueryBy("orderPkey", me.getPKey()));
+  return Facade.getListAsync("LoOrderItems", {
+    params: [
+      {
+        field: "orderPkey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  });
 })
 .then(function (loOrderItemsJson) {
   me.setLoItems(BoFactory.instantiate("LoOrderItems"));
   me.getLoItems().addItems(loOrderItemsJson);
   me.getLoItems().setObjectStatus(STATE.PERSISTED);
 
-  return BoFactory.loadListAsync("LoOrderAttachment", me.getQueryBy("sdoMainPKey", me.getPKey()));
+  return BoFactory.loadListAsync("LoOrderAttachment", {
+    params: [
+      {
+        field: "sdoMainPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  });
 })
 .then(function (attachment) {
   me.setLoOrderAttachment(attachment);
 
-  return BoFactory.loadObjectByParamsAsync(BO_ORDERMETA, me.getQueryBy("pKey", me.getSdoMetaPKey()));
+  return BoFactory.loadObjectByParamsAsync(BO_ORDERMETA, {
+    params: [
+      {
+        field: "pKey",
+        value: me.getSdoMetaPKey(),
+        operator: "EQ"
+      }
+    ]
+  });
 })
 .then(function (boOrderMeta) {
   me.setBoOrderMeta(boOrderMeta);
 
-  return BoFactory.loadObjectByParamsAsync("LoOrderPayments", me.getQueryBy("sdoMainPKey", me.getPKey()));
+  return BoFactory.loadObjectByParamsAsync("LoOrderPayments", {
+    params: [
+      {
+        field: "sdoMainPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  });
 })
 .then(function (loOrderPayments){
   var jsonParamsForTransactions = [];
@@ -102,11 +133,19 @@ var promise = Facade.getObjectAsync(BO_ORDER, jsonQuery)
 }).
 then(function (loInventoryTransaction){
   if(Utils.isDefined(loInventoryTransaction)){
-    me.setLoInventoryTransactions(BoFactory.instantiateLightweightList("LoInventoryTransaction"));
+    me.setLoInventoryTransactions(BoFactory.instantiate("LoInventoryTransaction"));
     me.getLoInventoryTransactions().addItems(loInventoryTransaction);
     me.getLoInventoryTransactions().setObjectStatus(STATE.PERSISTED);
   }
-  return BoFactory.loadObjectByParamsAsync("LoSysSignatureBlob", me.getQueryBy("referencePKey", me.getPKey()));
+  return BoFactory.loadObjectByParamsAsync("LoSysSignatureBlob", {
+    params: [
+      {
+        field: "referencePKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  });
 })
 .then(function (LoSysSignatureBlob){
   if (Utils.isDefined(LoSysSignatureBlob))  {
@@ -130,7 +169,7 @@ then(function (loInventoryTransaction){
 })
 .then(function (LoSysSignatureAttribute){
   if (Utils.isDefined(LoSysSignatureAttribute))  {
-    me.setLoSysSignatureAttribute(BoFactory.instantiateLightweightList("LoSysSignatureAttribute"));
+    me.setLoSysSignatureAttribute(BoFactory.instantiate("LoSysSignatureAttribute"));
     me.getLoSysSignatureAttribute().addItems(LoSysSignatureAttribute);
     me.getLoSysSignatureAttribute().setObjectStatus(STATE.PERSISTED);
   }

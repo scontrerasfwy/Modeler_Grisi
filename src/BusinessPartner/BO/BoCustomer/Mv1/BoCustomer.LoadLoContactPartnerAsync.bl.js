@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadLoContactPartnerAsync
@@ -52,7 +51,15 @@ function loadLoContactPartnerAsync(bReload){
     
 var promise;
 if(bReload == "1" || !Utils.isDefined(me.getLoContactPartner())) {
-  promise = BoFactory.loadListAsync(LO_CONTACTPARTNER, me.getQueryBy("customerPKey", me.getPKey())).then(
+  promise = BoFactory.loadListAsync(LO_CONTACTPARTNER, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (loContactPartnerJson) {
       loContactPartnerJson.orderBy({"lastName":"ASC"});
       //set contact partner list and reset object status for save handling 

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateMandatorySurveys
@@ -39,6 +38,8 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description Validates that all mandatory surveys are completed before the visit completion. It checks survey prerequisites, retrieves job definitions, and verifies survey completion.  
+ * Missing surveys trigger validation errors, which are collected and returned.  
  * @returns promise
  */
 function validateMandatorySurveys(){
@@ -55,7 +56,7 @@ var storeSurveyQuestions=[];
 var posSurveyQuestions=[];
 var promise;
 
-if ((me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed")) {
+if (me.isCallCompletion()) {
   //LoadProductList and prerequisites
   promise = me.getBoJobManager().loadAndSetPrerequisites("Surveys").then(
     function() {

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARightsByItem
@@ -39,6 +38,7 @@
  * @kind listobject
  * @namespace CORE
  * @param {LiCheckInPaymentItems} currentItem
+ * @deprecated 'Cash' module no longer used 
  */
 function setEARightsByItem(currentItem){
     var me = this;
@@ -47,7 +47,7 @@ function setEARightsByItem(currentItem){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var me = currentItem;
+var me = currentItem;
 var acl = me.getACL();
 
 if(me.getLevel() === "main"){
@@ -57,12 +57,11 @@ if(me.getLevel() === "main"){
   acl.removeRight(AclObjectType.PROPERTY, "modReason", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "difference", AclPermission.VISIBLE);
   
-  if(me.getDocumentType() === "Delivery"){
+  if(me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY){
     acl.addRight(AclObjectType.PROPERTY, "customerName", AclPermission.VISIBLE);
     acl.addRight(AclObjectType.PROPERTY, "invoiceId", AclPermission.VISIBLE);
   }
 }
-BindingUtils.refreshEARights();
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

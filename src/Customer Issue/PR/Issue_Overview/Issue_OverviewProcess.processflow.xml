@@ -25,6 +25,7 @@
         <Declaration name="StateType" type="String" />
         <Declaration name="currentTabPage" type="String" />
         <Declaration name="ViewMode" type="String" />
+        <Declaration name="CurrentFilter" type="String" />
         <Declaration name="openGallery" type="DomBool" />
       </Declarations>
       <Parameters>
@@ -79,8 +80,8 @@
         <Events>
           <Event name="itemSelected" action="LoadIssueDetails" />
           <!-- Menu item events -->
-          <Event name="showAllIssue" action="ResetIssueListFilter" />
-          <Event name="showRelevantIssue" action="SetIssueFilter_Relevant" />
+          <Event name="showAllIssue" action="showAllIssue" />
+          <Event name="showRelevantIssue" action="showRelevantIssue" />
           <Event name="addIssue" action="CreateAndValidateIssue" />
           <Event name="contextMenuOpening" action="GetContextMenu" />
           <Event name="contextMenuItemSelected" action="ContextMenu_Result_Decision" />
@@ -104,8 +105,8 @@
         <Events>
           <Event name="itemSelected" action="LoadIssueDetails" />
           <!-- Menu item events -->
-          <Event name="showAllIssue" action="ResetIssueListFilter" />
-          <Event name="showRelevantIssue" action="SetIssueFilter_Relevant" />
+          <Event name="showAllIssue" action="showAllIssue" />
+          <Event name="showRelevantIssue" action="showRelevantIssue" />
           <Event name="addIssue" action="CreateAndValidateIssue" />
           <Event name="contextMenuOpening" action="GetContextMenu" />
           <Event name="contextMenuItemSelected" action="ContextMenu_Result_Decision" />
@@ -406,14 +407,22 @@
           <Input name="customerPKey" value="ProcessContext::CallCustomerPKey" />
         </Parameters>
         <Return name="ProcessContext::IssueList" />
-        <TransitionTo action="SetOnlyRelevantFilterAfterAction" />
-      </Action>
-      <Action name="setOnlyRelevantFilterAfterAction" actionType="LOGIC" call="ProcessContext::IssueList.setOnlyRelevantFilterAfterAction">
-        <Parameters>
-          <Input name="issueDetail" value="ProcessContext::IssueDetail" />
-        </Parameters>
       </Action>
       <!-- Filter handling -->
+      <Action name="showRelevantIssue" actionType="LOGIC" call="Utils.identity">
+        <Parameters>
+          <Input name="filterSelected" type="Literal" value="OnlyActiveIssues" />
+        </Parameters>
+        <Return name="ProcessContext::CurrentFilter" />
+        <TransitionTo action="SetIssueFilter_Relevant" />
+      </Action>
+      <Action name="showAllIssue" actionType="LOGIC" call="Utils.identity">
+        <Parameters>
+          <Input name="filterSelected" type="Literal" value="AllIssues" />
+        </Parameters>
+        <Return name="ProcessContext::CurrentFilter" />
+        <TransitionTo action="ResetIssueListFilter" />
+      </Action>
       <Action name="SetIssueFilter_Relevant" actionType="LOGIC" call="ProcessContext::IssueList.setOnlyRelevantFilter"></Action>
       <Action name="ResetIssueListFilter" actionType="LOGIC" call="ProcessContext::IssueList.resetAllFilters">
         <TransitionTo action="SetFirstItemAsSelected" />

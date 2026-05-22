@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function chooseAgendaTitle
@@ -45,6 +44,7 @@
  * @param {String} userName
  * @param {String} pKey
  * @returns promise
+ * @description this function determines the agenda title for the current date for the given user.
  */
 function chooseAgendaTitle(currentDate, displayCalendarWeek, autoPlanning, userName, pKey){
     var me = this;
@@ -66,7 +66,7 @@ var updateCurrentDate = function(){
 
 var promise = BoFactory.loadObjectByParamsAsync("LuRunningTour", {"UserPKey" : ApplicationContext.get('user').getPKey()}).then(
   function(runningTour) {
-    var tourPkey = (ApplicationContext.get("currentTourPKey"));
+/*     var tourPkey = (ApplicationContext.get("currentTourPKey"));
     if(Utils.isDefined(tourPkey) && !Utils.isEmptyString(tourPkey)) {
       if(!Utils.isPhone() && Utils.isDefined(userName) && pKey !== ApplicationContext.get('user').getPKey()){
         updateCurrentDate();
@@ -88,6 +88,17 @@ var promise = BoFactory.loadObjectByParamsAsync("LuRunningTour", {"UserPKey" : A
       } else {
         return currentDate;
       }
+    } */
+    if((autoPlanning == "1") || (displayCalendarWeek.getId() == "1")) {
+      updateCurrentDate();
+    } else {
+      currentDate = Localization.localize(Utils.convertAnsiDate2Date(currentDate), "date");
+    }
+
+    if(!Utils.isPhone() && Utils.isDefined(userName) && pKey !== ApplicationContext.get('user').getPKey()) {
+      return currentDate + " - " + userName;
+    } else {
+      return currentDate;
     }
   });
 

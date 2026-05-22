@@ -13,7 +13,6 @@
         <Declaration name="TourDescriptionPKey" type="DomPKey" />
         <Declaration name="TourDescriptionValue" type="String" />
         <Declaration name="currentTabName" type="String" />
-        <Declaration name="isSfBackend" type="DomBool" />
         <Declaration name="tourStartsToday" type="Object" />
       </Declarations>
       <Parameters>
@@ -22,10 +21,6 @@
       </Parameters>
     </ProcessContext>
     <EntryActions>
-      <!-- sf/casdif -->
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::isSfBackend" />
-      </Action>
       <Action actionType="LOGIC" name="GetCurrentPKey" call="ProcessContext::TourDetail.LoTourDescription.getFirstItemPKey">
         <Return name="ProcessContext::TourDescriptionPKey" />
       </Action>
@@ -290,13 +285,9 @@
         <TransitionTo action="CheckReleaseResultByProcess" />
       </Action>
       <Action name="CheckReleaseResultByProcess" actionType="DECISION" parameter="ProcessContext::releaseResultByProcess">
-        <Case value="Confirm" action="Backend_Decision" />
+        <Case value="Confirm" action="SaveTour" />
         <Case value="Cancel" action="RollbackTourStateTransition" />
         <CaseElse action="ShowTourList" />
-      </Action>
-      <Action actionType="DECISION" name="Backend_Decision" parameter="ProcessContext::isSfBackend">
-        <Case value="false" action="CreateTimeCard" />
-        <CaseElse action="SaveTour" />
       </Action>
       <!-- End Integration of release process -->
       <Action name="CreateTimeCard" actionType="LOGIC" call="ProcessContext::TourDetail.createTimeCard">

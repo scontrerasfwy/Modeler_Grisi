@@ -300,33 +300,6 @@
                 </Bindings>
               </Items>
             </SelectionBox>
-            <!-- <SelectionBox name="PhaseCustomerTask">
-              <Bindings>
-                <Resource target="Label" type="Label" id="PhaseCustomerTaskID" defaultLabel="Estatus" />
-                <Binding target="DataSource" toggleId="DomCusPhaseCustomerTask" bindingMode="TWO_WAY" />
-                <Binding target="Value"  binding="ProcessContext::IssueDetail.phaseCustomerTask" bindingMode="TWO_WAY" />
-              </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox> -->
-
-            <SelectionBox name="motivoBaja">
-              <Bindings>
-                <Resource target="Label" type="Label" id="motivoBajaID" defaultLabel="Motivo de baja" />
-                <Binding target="DataSource" toggleId="DomCusMotivoBajaTask" bindingMode="TWO_WAY" />
-                <Binding target="Value"  binding="ProcessContext::IssueDetail.motivoBaja" bindingMode="TWO_WAY" />
-              </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
             <InputArea name="Initiator" editable="false">
               <Bindings>
                 <Resource target="Label" type="Label" id="Initiator" defaultLabel="Initiator" />

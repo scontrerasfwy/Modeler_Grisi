@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setItemFilterCountsByCategory
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
+ * @description This function is updating the item filter counts (All, Promotion, New, History, Out of Stock) according to the available order items and the current category filter.
  */
 function setItemFilterCountsByCategory(){
     var me = this;
@@ -55,7 +55,6 @@ var countPromoted = 0;
 var countNew = 0;
 var countHistoric = 0;
 var countOutOfStock = 0;
-var countBasket = 0;
 var lastRefPKey;
 var i;
 
@@ -82,7 +81,7 @@ for (i = 0; i < orderItems.length; i++) {
 }
 
 //Set count values of itemfilter
-var filter = me.getLoItemFilter().getItemObjects();
+var filter = me.getLoItemFilter().getItems();
 for (i = 0; i < filter.length; i++) {
   switch (filter[i].getFilterCode()) {
     case "All":

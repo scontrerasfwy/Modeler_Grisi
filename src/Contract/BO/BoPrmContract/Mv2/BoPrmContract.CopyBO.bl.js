@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function copyBO
@@ -100,11 +99,19 @@ if ((!isManagedCustomer || isManagedCustomer.getId()=="0") && substitutedUsrPKey
 
 var jsonParams = copyBO.prepareLookupsLoadParamsFromObject(copyBO);
 
-var promise = Facade.loadLookupsAsync(jsonParams).then(
+var promise = me.loadLookupsAsync(jsonParams).then(
   function (lookups) {
     copyBO.assignLookups(lookups);
 
-    return BoFactory.loadObjectByParamsAsync("BoWorkflow", copyBO.getQueryBy("pKey", copyBO.getWfeWorkflowPKey()));
+    return BoFactory.loadObjectByParamsAsync("BoWorkflow", {
+      params: [
+        {
+          field: "pKey",
+          value: copyBO.getWfeWorkflowPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boWorkflow) {
     copyBO.setBoWorkflow(boWorkflow);
@@ -158,21 +165,11 @@ var promise = Facade.loadLookupsAsync(jsonParams).then(
     for (idxLi = 0; idxLi < oldTactics.length; idxLi++) {
 
       liNewItem = oldTactics[idxLi].copy();
-      if(Utils.isSfBackend())
-      {
-        newTctDateFrom = Utils.convertAnsiDate2Date(Utils.getISODateTimeUTC(liNewItem.getDateFrom()));
-        newTctDateFrom.setDate(newTctDateFrom.getDate() + dayOffset);
-        newTctDateThru = Utils.convertAnsiDate2Date(Utils.getISODateTimeUTC(liNewItem.getDateThru()));
-        newTctDateThru.setHours(0, 0, 0, 0);
-      }
-      else
-      {
-        newTctDateFrom = Utils.convertAnsiDate2Date(liNewItem.getDateFrom());
-        newTctDateFrom.setDate(newTctDateFrom.getDate() + dayOffset);
-        newTctDateThru = Utils.convertAnsiDate2Date(liNewItem.getDateThru());
-        newTctDateThru.setHours(0, 0, 0, 0);
-      }
-
+      newTctDateFrom = Utils.convertAnsiDate2Date(Utils.getISODateTimeUTC(liNewItem.getDateFrom()));
+      newTctDateFrom.setDate(newTctDateFrom.getDate() + dayOffset);
+      newTctDateThru = Utils.convertAnsiDate2Date(Utils.getISODateTimeUTC(liNewItem.getDateThru()));
+      newTctDateThru.setHours(0, 0, 0, 0);
+      
       if(Utils.convertDate2Ansi(newTctDateThru)!=Utils.getMaxDateTime() && (Utils.convertAnsiDate2Date(me.getDateThru()) >= newTctDateThru))
       {
         newTctDateThru.setDate(newTctDateThru.getDate() + dayOffset);
@@ -186,7 +183,7 @@ var promise = Facade.loadLookupsAsync(jsonParams).then(
       liNewItem.setObjectStatus(Utils.data.Model.STATE_NEW_DIRTY);
       copiedItems.push(liNewItem);
     }
-    loPrmCttTactics.addObjectItems(copiedItems);
+    loPrmCttTactics.addItems(copiedItems);
     copyBO.setLoPrmCttTactics(loPrmCttTactics);
 
     // Copy products
@@ -200,7 +197,7 @@ var promise = Facade.loadLookupsAsync(jsonParams).then(
       liNewItem.setObjectStatus(Utils.data.Model.STATE_NEW_DIRTY);
       copiedItems.push(liNewItem);
     }
-    loPrmCttProducts.addObjectItems(copiedItems);
+    loPrmCttProducts.addItems(copiedItems);
     copyBO.setLoPrmCttProducts(loPrmCttProducts);
 
     //Copy Annotation
@@ -214,7 +211,7 @@ var promise = Facade.loadLookupsAsync(jsonParams).then(
       liNewItem.setObjectStatus(Utils.data.Model.STATE_NEW_DIRTY);
       copiedItems.push(liNewItem);
     }
-    loComment.addObjectItems(copiedItems);
+    loComment.addItems(copiedItems);
     copyBO.setLoPrmCttComment(loComment);
     copyBO.setObjectStatus(Utils.data.Model.STATE_NEW_DIRTY);
     copyBO.setLuPrmCttTacticProductCount(me.getLuPrmCttTacticProductCount());

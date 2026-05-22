@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function mergeOrderItemList
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} jsonParams
  * @returns promise
+ * @description This function is handling (Re)-Filling of Temp Table (TmpOrderItemMergeResult_T)
  */
 function mergeOrderItemList(jsonParams){
     var me = this;
@@ -50,25 +50,12 @@ function mergeOrderItemList(jsonParams){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise;
-
-if (Utils.isCasBackend()) {
-  // Get merge engine parameters
-  var mergeEngineParams = me.getMEParamsForProposalList(jsonParams);
-
-  // Truncate temporary table
-  promise = Facade.deleteFromTableAsync("TmpSdoItemMergeResult").then(function () {
-    // Call merge engine and do not return merge result
-    return Facade.getMergedListAsync(mergeEngineParams, "TmpSdoItemMergeResult", false);
-  });
-}
-else {
-  promise = Facade.deleteFromTableAsync("TmpOrderItemMergeResult_T").then(function () {
-    var dataSource = AppManager.getDataSourceByDataSourceName("DsOrderItemPreparation");
-    var statement = dataSource.getCustomStatement("PrepareOrderItems")(jsonParams);
-    return Facade.executeQueries([statement]);
-  });
-}
+var promise = Facade.deleteFromTableAsync("TmpOrderItemMergeResult_T").then(function () {
+  //fill temp table with relevant products
+  var dataSource = AppManager.getDataSourceByDataSourceName("DsOrderItemPreparation");
+  var statement = dataSource.getCustomStatement("PrepareOrderItems")(jsonParams);
+  return Facade.executeQueries([statement]);
+});
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

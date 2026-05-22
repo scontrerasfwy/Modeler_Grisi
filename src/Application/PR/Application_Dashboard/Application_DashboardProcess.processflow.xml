@@ -11,7 +11,6 @@
         <Declaration name="LuTodoCount" type="LuTodoCount" />
         <Declaration name="LuIssueCount" type="LuIssueCount" />
         <Declaration name="LandingPage" type="String" />
-        <Declaration name="IsSfBackend" type="String" />
         <Declaration name="SfReplicationCallbacks" type="BoSfReplicationCallbacks" />
       </Declarations>
     </ProcessContext>
@@ -24,14 +23,9 @@
       <Action name="GetLandingPage" actionType="LOGIC" call="ApplicationContext::User.boUserSettings.getUsrLandingPageMobility">
         <Return name="ProcessContext::LandingPage" />
       </Action>
-      <!-- SF/CASDIF Start -->
-      <Action name="SetSfBackend_Logic" actionType="LOGIC" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>
       <Action name="CreateReplicationCallBacksBo" actionType="CREATE" type="BoSfReplicationCallbacks">
         <Return name="ProcessContext::SfReplicationCallbacks" />
       </Action>
-      <!-- SF/CASDIF End -->
     </EntryActions>
   </Entry>
   <Body>
@@ -95,7 +89,7 @@
           <Event name="openUsrSettings" action="UsrSettings" />
           <Event name="openProductOverview" action="ProductOverview" />
           <Event name="openReporting" action="ReportingOverview" />
-          <Event name="OpenSalesFolder" action="LoadSalesFolder_Decision" />
+          <Event name="OpenSalesFolder" action="CheckIfSalesFolderDataIsAvailable" />
         </Events>
       </Action>
       <Action actionType="PROCESS" name="OpenAdvancedCockpit" process="Application::CockpitProcess">
@@ -142,10 +136,6 @@
       </Action>
       <Action actionType="PROCESS" name="ProductOverview" process="Product::OverviewProcess" />
       <Action actionType="PROCESS" name="ReportingOverview" process="Reporting::OverviewProcess" />
-      <Action name="LoadSalesFolder_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="CheckIfSalesFolderDataIsAvailable" />
-        <CaseElse action="SalesFolderOverview" />
-      </Action>
       <Action name="CheckIfSalesFolderDataIsAvailable" actionType="LOGIC" call="ProcessContext::SfReplicationCallbacks.isSalesFolderOnDemandDataAvailable">
         <Return name="ProcessContext::IsSalesFolderDataAvailable" />
         <TransitionTo action="CanLoadSalesFolderDecision" />

@@ -9,7 +9,6 @@
         <Declaration name="POSGeometryList" type="LoBpaPOSGeometry" />
         <Declaration name="POSGeometryPKey" type="String" />
         <Declaration name="ValidationBo" type="BoAssignNewPOSWizard" />
-        <Declaration name="IsSfBackend" type="DomBool" />
       </Declarations>
       <Parameters>
         <Input name="loCustomerPOSRelation" type="LoCustomerPOSRelation" />
@@ -32,9 +31,6 @@
           <Input name="op" type="Literal" value="EQ" />
         </Parameters>
       </Action>
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>
     </EntryActions>
   </Entry>
   <Body>
@@ -47,7 +43,7 @@
         <Return name="ProcessContext::ValidationBo" />
         <TransitionTo action="ShowView" />
       </Action>
-      <Action actionType="View" name="ShowView">
+      <Action actionType="VIEW" name="ShowView">
         <UIDescription>Customer::AssignNewPOSWizardUI</UIDescription>
         <Events>
           <Event name="createPOS" action="setDirty" />
@@ -60,11 +56,7 @@
         <Parameters>
           <Input name="objectStatus" type="Literal" value="0" />
         </Parameters>
-        <TransitionTo action="SfBackend_Decision" />
-      </Action>
-      <Action name="SfBackend_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="CreateValidationBo" />
-        <CaseElse action="FilterPOSGeometryList" />
+        <TransitionTo action="CreateValidationBo" />
       </Action>
       <Action name="FilterPOSGeometryList" actionType="LOGIC" call="ProcessContext::POSGeometryList.setFilter">
         <Parameters>

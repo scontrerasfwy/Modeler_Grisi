@@ -24,6 +24,47 @@
                     sql += "AND #compareAsDate('Visit.PlannedVisitStartTime', 'DateTime','<=' , #dateThru#, 'Date')# ";
                     return Utils.replaceMacrosParam(sql, sqlParams);
                 ]]></CustomersWithCallsForSync>
+        <AssignedTourOrders>
+            <!-- Fetch orderIDs and customerIDs of Visit and Orders linked to a tour -->
+            <![CDATA[
+                    var dateFrom = Utils.convertForDBParam(jsonParams.previousDay, 'DomDate');
+                    var dateThru = Utils.convertForDBParam(jsonParams.nextDay, 'DomDate');
+                    var sqlParams = {dateFrom, dateThru, dateFrom, dateThru};
+
+                    //Visit customers and orders liked to visits
+                    var sql = "SELECT ";
+                    sql +=      "Order__c.Id as Id, ";
+                    sql +=      "Visit.AccountId as customerId ";
+                    sql +=    "FROM Visit ";
+                    sql +=    "LEFT JOIN Order__c ON Visit.Id = Order__c.Visit__c ";
+                    sql +=    "INNER JOIN Tour__c ON Visit.Tour__c = Tour__c.Id ";
+                    sql +=    "WHERE #compareAsDate('Tour__c.Start_Date_Time__c', 'DateTime','<=' , #dateThru#, 'Date')# ";
+                    sql +=    "AND #compareAsDate('Tour__c.End_Date_Time__c', 'DateTime','>=' , #dateFrom#, 'Date')# ";
+                    sql +=    "UNION ALL ";
+
+                    //Orders without visit link but with tour link (for example Product CheckOut/In)
+                    sql +=    "SELECT ";
+                    sql +=      "Order__c.Id as Id, ";
+                    sql +=      "Order__c.Order_Account__c as customerId ";
+                    sql +=    "FROM Order__c ";
+                    sql +=    "INNER JOIN Tour__c ON Tour__c.Id = Order__c.Tour__c ";
+                    sql +=    "WHERE #compareAsDate('Tour__c.Start_Date_Time__c', 'DateTime','<=' , #dateThru#, 'Date')# ";
+                    sql +=    "AND #compareAsDate('Tour__c.End_Date_Time__c', 'DateTime','>=' , #dateFrom#, 'Date')# ";
+                    sql +=    "AND Order__c.Visit__c = ' ' ";
+
+                    return Utils.replaceMacrosParam(sql, sqlParams);
+                ]]>
+        </AssignedTourOrders>
+        <AssignedRole><![CDATA[
+            var userId = Utils.convertForDBParam(jsonParams.userId, 'DomPKey');
+            var sqlParams = {userId};
+            var sql = "SELECT Custom_Permission_User_Role_Mapping__c.Custom_Permission__c as pKey,";
+            sql += "Custom_Permission_User_Role_Mapping__c.User_Role_Name__c as usrRoleId";
+            sql +=  " FROM PermissionSetAssignment inner JOIN SetupEntityAccess ON PermissionSetAssignment.PermissionSetId = SetupEntityAccess.ParentId";
+            sql += " inner JOIN Custom_Permission_User_Role_Mapping__c ON Custom_Permission_User_Role_Mapping__c.Custom_Permission__c = SetupEntityAccess.SetupEntityId";
+            sql += " WHERE PermissionSetAssignment.AssigneeId = #userId#";
+            return Utils.replaceMacrosParam(sql, sqlParams);
+        ]]></AssignedRole>
       <CustomerSetsOfCustomers><![CDATA[
 					var accountIds = Utils.getListParams(jsonParams.accountId);
 					var sql = "SELECT Account_Set__c AS AccountSetID FROM Account_Set_Account__c ";
@@ -196,6 +237,7 @@
                    var dateThru = Utils.convertForDBParam(jsonParams.dateThru, 'DomDate');	
                    var cgVisitDateFrom = Utils.convertForDBParam(jsonParams.cgVisitDateFrom, 'DomDate');	
                    var cgVisitDateThru = Utils.convertForDBParam(jsonParams.cgVisitDateThru, 'DomDate');	
+                   const DSD_MODE = jsonParams.dsdMode;
                    var sqlParams = {dateFrom,dateThru,cgVisitDateFrom,cgVisitDateThru};  
                    //#############################################
                    //## Product (all needed distribute to all)  ##
@@ -234,8 +276,16 @@
                    sqlStmt    += "SELECT Contact.Id as parentId FROM Contact "; 
                    sqlStmt    += "INNER JOIN Account on Contact.AccountId = Account.Id ";
                    sqlStmt    += "INNER JOIN Visit on Visit.AccountId = Account.Id ";
-                   sqlStmt    += "WHERE #compareAsDate('Visit.PlannedVisitStartTime', 'DateTime','>=' , #dateFrom#, 'Date')# ";
-                   sqlStmt    += "AND #compareAsDate('Visit.PlannedVisitStartTime', 'DateTime','<=' , #dateThru#, 'Date')# ";
+     
+                   //working days are only needed in Retail case
+                   //but currently there is no separation betwenn DSD and Retail so handing it over here
+                   //In Retail case missing contact partner attachments will be loaded via requestCallOnDemandDataAsync
+                   //Do not use Application Context variable here because not yet defined
+                   if(!DSD_MODE){
+                        sqlStmt    += "WHERE #compareAsDate('Visit.PlannedVisitStartTime', 'DateTime','>=' , #dateFrom#, 'Date')# ";
+                        sqlStmt    += "AND #compareAsDate('Visit.PlannedVisitStartTime', 'DateTime','<=' , #dateThru#, 'Date')# ";
+                   }
+
                    sqlStmt    += "UNION ";
                    //####################################
                    //## Contacts via Retail Store link ##

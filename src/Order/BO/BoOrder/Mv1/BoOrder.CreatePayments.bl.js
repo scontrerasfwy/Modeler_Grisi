@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createPayments
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @async
  * @namespace CORE
+ * @description Manages payments for an order by loading existing payments, removing invalid ones, and creating or updating payment records with relevant details.
  * @returns promise
  */
 function createPayments(){
@@ -53,7 +53,7 @@ var promise = me.loadPayments().then(
   function () {
     var loPaymentsCount = me.getLoPayments().getAllItems().length;
     if (me.getPaidAmount() === 0 && loPaymentsCount > 0) {
-      me.getLoPayments().delete();
+      me.getLoPayments().remove();
     }
     // Check whether payments need to be created
     if (me.getPaidAmount() !== 0 && me.getIsOrderPaymentRelevant() === '1') {

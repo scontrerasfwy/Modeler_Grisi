@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function invoiceSplittingRule_DelRetPrdType
+ * @description This function determines the splitting group for an order item based on its movement direction and product type, setting it to specific groups for full goods and empties deliveries and returns, or to "Misc" for other cases.
  * @this BoOrder
  * @kind businessobject
  * @namespace CORE

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -57,22 +56,33 @@ if (!jsonQuery){
 var promise = Facade.getObjectAsync(BO_CONTACTPARTNER, jsonQuery).then(
   function (selfJson) {
     me.setProperties(selfJson);
-    return BoFactory.loadListAsync("LoContactPartnerAddress", me.getQueryBy("referencePKey", me.getPKey()));
+    return BoFactory.loadListAsync("LoContactPartnerAddress", {
+      params: [
+        {
+          field: "referencePKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loBpaAddressJson) {
     me.setLoContactPartnerAddress(loBpaAddressJson);
-    return BoFactory.loadListAsync(LO_CUSTOMERCONTACTPARTNERRELATION, me.getQueryBy("toPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_CUSTOMERCONTACTPARTNERRELATION, {
+      params: [
+        {
+          field: "toPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loContactPartnerCustomerRelationJson) {
-    var newParams = Utils.convertDsParamsOldToNew(jsonQuery);
+    var newParams = Utils.identity(jsonQuery);
     if(Utils.isDefined(newParams.customerPKey)){
       // Add Customer to ContactPartner relation
-      if(Utils.isSfBackend()){
-        me.setAccount(newParams.customerPKey);
-      }
-      else{
-        loContactPartnerCustomerRelationJson.addItem(newParams.customerPKey, me.getPKey());
-      }
+      me.setAccount(newParams.customerPKey);
     }
     
     // Due to differences regarding the validation of emails on the mobile device compared to the salesforce backend,

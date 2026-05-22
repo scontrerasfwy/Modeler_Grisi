@@ -430,26 +430,6 @@
               <Tablet>
                 <Default>
                   <Header>
-                    <Col colSpan="2" bindingId="TacticNameLabel" align="left" />
-                    <Col colSpan="2" bindingId="DateLabel" />
-                    <Col colSpan="2" bindingId="AmountLabel" align="right" />
-                    <Col colSpan="1" bindingId="StatusLabel" align="left" />
-                  </Header>
-                  <Col width="12.0em" layoutType="itemPrimary" bindingId="TacticMetaName" />
-                  <Col width="1em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="4em">
-                    <Row layoutType="itemValue" bindingId="DateFrom" />
-                    <Row layoutType="itemValue" bindingId="DateThru" />
-                  </Col>
-                  <Col width="1em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="7em">
-                    <Row layoutType="itemSecondary" bindingId="CostAmount" />
-                  </Col>
-                  <Col width="1em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col layoutType="itemSecondary" bindingId="Active" />
-                </Default>
-                <Apple>
-                  <Header>
                     <Col flex="1" bindingId="TacticNameLabel" align="left" />
                     <Col width="6.5em" bindingId="DateLabel" align="center" />
                     <Col width="5em" bindingId="AmountLabel" align="center" />
@@ -464,30 +444,7 @@
                     <Row layoutType="itemSecondary" bindingId="CostAmount" />
                   </Col>
                   <Col width="4em" layoutType="itemSecondary" bindingId="Active" />
-                </Apple>
-                <Android>
-                  <Header>
-                    <Col bindingId="TacticNameLabel" align="left" />
-                    <Col width="1em" />
-                    <Col width="7em" bindingId="DateLabel" />
-                    <Col width="1em" />
-                    <Col width="6em" bindingId="AmountLabel" align="right" />
-                    <Col width="1em" />
-                    <Col width="3em" bindingId="StatusLabel" align="left" />
-                  </Header>
-                  <Col flex="1" layoutType="itemPrimary" bindingId="TacticMetaName" />
-                  <Col width="1.0em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="7em">
-                    <Row layoutType="itemValue" bindingId="DateFrom" />
-                    <Row layoutType="itemValue" bindingId="DateThru" />
-                  </Col>
-                  <Col width="1em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="7em">
-                    <Row layoutType="itemSecondary" bindingId="CostAmount" />
-                  </Col>
-                  <Col width="1em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="3em" layoutType="itemSecondary" bindingId="Active" />
-                </Android>
+                </Default>
               </Tablet>
               <Phone>
                 <Default>

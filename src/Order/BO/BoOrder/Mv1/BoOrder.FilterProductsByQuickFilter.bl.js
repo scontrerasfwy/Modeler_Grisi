@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function filterProductsByQuickFilter
+ * @description This function filters a list of products based on a specified quick filter. It supports either "Group" or "Category" and updates the product list,clears the filter, and applies the filter accordingly.
  * @this BoOrder
  * @kind businessobject
  * @namespace CORE
@@ -90,7 +90,7 @@ if (previousAppliedGroup.length > 0 && previousAppliedGroup[0].getText() !== ite
     currentAppliedGroup[0].setIsSelected(true);
   }
 }
-else if (previousAppliedGroup.length === 0 && items[0].specialOption !== "CLEAR") {
+else if (previousAppliedGroup.length === 0 && items[0].specialOption !== "CLEAR" && currentAppliedGroup.length > 0) {
   currentAppliedGroup[0].setIsSelected(true);
 }
 

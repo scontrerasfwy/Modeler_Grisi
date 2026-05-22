@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function isCpCalculationButtonVisible
@@ -51,13 +50,13 @@ function isCpCalculationButtonVisible(){
 
 var visible = (me.getBoOrderMeta().getComputePrice() === BLConstants.Order.BUTTON_MODE && me.getPhase() !== BLConstants.Order.PHASE_RELEASED && me.getSyncStatus() !== BLConstants.Order.NOT_SYNCABLE);
 
-//If the tour is not running in DSD do nto show the button
-if(me.getDocumentType() == "Delivery" &&
+//If the tour is not running in DSD do not show the button
+/* if(me.getDocumentType() == BLConstants.Order.DOCUMENT_TYPE_DELIVERY &&
    Utils.isDefined(ApplicationContext.get('currentTourPKey')) &&
    !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
    ApplicationContext.get('currentTourStatus') !== "Running") {
   visible = false;
-}
+} */
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

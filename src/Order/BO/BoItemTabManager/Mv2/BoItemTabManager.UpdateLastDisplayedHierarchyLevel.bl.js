@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function updateLastDisplayedHierarchyLevel
@@ -50,7 +49,7 @@ function updateLastDisplayedHierarchyLevel(level, levelId){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var hierarchyInformation = this.getLastDisplayedHierarchyLevel();
+var hierarchyInformation = me.getLastDisplayedHierarchyLevel();
 
 // Cleanup all levels below the currently selected level
 for (var i = level; i < hierarchyInformation.values.length; i++) {
@@ -61,16 +60,16 @@ if (levelId != "RESET") {
   hierarchyInformation.values[level - 1] = levelId;
 }
 else {
-  this.setIsSkuLevel("0");
-  this.getBoOrder().getLoItems().setFilter("pKey","");
-  this.getBoOrder().getLoItemFilter().setFilter("displayOnHierarchyLevel", "0", "GT");
+  me.setIsSkuLevel("0");
+  me.getBoOrder().getLoItems().setFilter("pKey","");
+  me.getBoOrder().getLoItemFilter().setFilter("displayOnHierarchyLevel", "0", "GT");
   // setting the currently selected tab to hierarchy
   me.setCurrentItemFilterId("Hierarchy");
 
-  var hierarchyFilterItems = this.getBoOrder().getLoItemFilter().getItemsByParam({"filterCode" : "Hierarchy"});
+  var hierarchyFilterItems = me.getBoOrder().getLoItemFilter().getItemsByParam({"filterCode" : "Hierarchy"});
 
   if (hierarchyFilterItems.length > 0) {
-    this.getBoOrder().getLoItemFilter().setCurrent(hierarchyFilterItems[0]);
+    me.getBoOrder().getLoItemFilter().setCurrent(hierarchyFilterItems[0]);
   }
 }
 

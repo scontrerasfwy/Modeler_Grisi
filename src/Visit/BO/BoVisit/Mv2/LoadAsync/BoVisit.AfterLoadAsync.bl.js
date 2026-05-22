@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -42,6 +41,13 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @description This function is called after the BoVisit is loaded asynchronously.
+ *   - It sets the planned start and end dates and times, and the actual start and end dates and times.
+ *   - It also sets the object status and EARights.
+ *   - It also sets the duration of the visit.
+ *   - It also sets the actual start and end times if they are not empty.
+ *   - It also increases the end time by 60 minutes if the end time is 23:00 or later.
+ * It also sets the planned end date to the planned start date if the planned end time is empty.
  */
 function afterLoadAsync(result, context){
     var me = this;
@@ -92,7 +98,7 @@ if(Utils.isEmptyString(me.getActualEndTime()) || me.getActualEndDate()==="1700-0
 }
 
 function increaseEndTimeBy60Mins() {
-  newTimeThru = Utils.convertAnsiTime2Time(me.getPlannedStartTime());
+  let newTimeThru = Utils.convertAnsiTime2Time(me.getPlannedStartTime());
   newTimeThru.setMinutes(newTimeThru.getMinutes() + 60);
   me.setPlannedEndTime(Utils.convertTime2Ansi(newTimeThru));
   me.setDuration('60');

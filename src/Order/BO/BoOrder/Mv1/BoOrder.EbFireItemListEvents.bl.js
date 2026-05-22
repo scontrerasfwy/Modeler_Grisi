@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function ebFireItemListEvents
+ * @deprecated
  * @this BoOrder
  * @kind businessobject
  * @async
@@ -48,7 +48,13 @@ function ebFireItemListEvents(){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
+
+//################################################
+//###          OBSOLETE!!                      ###
+//###  Handled in the framework                ###
+//###  Events called after item/line change    ###
+//################################################
+
 //*************************************************************************************************************
 // New Event Handling with Buffering
 // 
@@ -61,65 +67,39 @@ function ebFireItemListEvents(){
 var promise;
 var deferreds = [];
 
-//check whether stepper timers are still running or if numpad is open
-if(Utils.listStepperTimeoutRunning())
+//no timers are running, so fire off the events
+var buffer = me.getItemListEventBuffer();
+me.setItemListEventBuffer([]);
+if(Utils.isDefined(buffer) && buffer.length > 0)
 {
-  //timers are still running, so just restart our own
-  var eventTimer = me.getEventTimer();
-  if(Utils.isDefined(eventTimer))
-  {
-    clearTimeout(eventTimer);
-  }
-  eventTimer = setTimeout(
+  promise = me.ebHandleItemListEvents(buffer)
+    .then(
     function()
     {
-      me.ebFireItemListEvents();
-    },
-    750
+      me.setItemListEventBufferingActive("0");
+      if(me.getItemListEventBuffer().length > 0)
+      {
+        var eventTimer = me.getEventTimer();
+        if(Utils.isDefined(eventTimer))
+        {
+          clearTimeout(eventTimer);
+        }
+        eventTimer = setTimeout(
+          function()
+          {
+            me.ebFireItemListEvents();
+          },
+          750
+        );
+        me.setEventTimer(eventTimer);
+      }
+      me.setItemListEventBufferingActive("1");
+    }
   );
-  me.setEventTimer(eventTimer);
-
-  promise = when.resolve();
 }
 else
 {
-  //no timers are running, so fire off the events
-  var buffer = me.getItemListEventBuffer();
-
-  me.setItemListEventBuffer([]);
-
-  if(Utils.isDefined(buffer) && buffer.length > 0)
-  {
-    promise = me.ebHandleItemListEvents(buffer)
-      .then(
-      function()
-      {
-        me.setItemListEventBufferingActive("0");
-        if(me.getItemListEventBuffer().length > 0)
-        {
-          var eventTimer = me.getEventTimer();
-          if(Utils.isDefined(eventTimer))
-          {
-            clearTimeout(eventTimer);
-          }
-          eventTimer = setTimeout(
-            function()
-            {
-              me.ebFireItemListEvents();
-            },
-            750
-          );
-          me.setEventTimer(eventTimer);
-        }
-
-        me.setItemListEventBufferingActive("1");
-      }
-    );
-  }
-  else
-  {
-    promise = when.resolve();
-  }
+  promise = when.resolve();
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

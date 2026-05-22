@@ -43,68 +43,8 @@
           </SearchAttributes>
           <Items name="Items" itemPattern="TourOverviewItem">
             <ItemListLayout>
-              <Default>
-                <Col width="13em">
-                  <Row>
-                    <Col width="3em" height="1.4em" layoutType="Image" bindingId="Sign" align="left" />
-                    <Col width="11em">
-                      <Row layoutType="itemImportantValue" bindingId="Id" />
-                      <Row layoutType="itemImportantValue" bindingId="Description" />
-                    </Col>
-                  </Row>
-                </Col>
-                <Col width="13em">
-                  <Row>
-                    <Col height="1.2em" layoutType="itemSecondary" bindingId="DateFrom" />
-                    <Col width="1em" height="1.2em" layoutType="itemSecondary" bindingId="Hyphen" />
-                    <Col height="1.2em" layoutType="itemSecondary" bindingId="DateThru" />
-                  </Row>
-                </Col>
-                <Col width="6em">
-                  <Row></Row>
-                  <Row>
-                    <Col layoutType="itemValueSmall" bindingId="NoOfVisits" />
-                    <Col layoutType="itemValueSmall" bindingId="VisitCount" />
-                  </Row>
-                </Col>
-                <Col width="6em">
-                  <Row>
-                    <Col layoutType="itemImportantValue" bindingId="TmgStatusText" />
-                  </Row>
-                </Col>
-              </Default>
               <Tablet>
                 <Default>
-                  <Col width="13em">
-                    <Row>
-                      <Col width="3em" height="1.4em" layoutType="Image" bindingId="Sign" align="left" />
-                      <Col width="12em">
-                        <Row layoutType="itemIdentifier" bindingId="Id" />
-                        <Row layoutType="itemSecondary" bindingId="Description" />
-                      </Col>
-                    </Row>
-                  </Col>
-                  <Col width="13em">
-                    <Row>
-                      <Col width="5.5em" height="1.2em" layoutType="itemSecondary" bindingId="DateFrom" />
-                      <Col width="2em" height="1.2em" layoutType="itemSecondary" bindingId="Hyphen" />
-                      <Col width="5.5em" height="1.2em" layoutType="itemSecondary" bindingId="DateThru" />
-                    </Row>
-                  </Col>
-                  <Col width="6em">
-                    <Row></Row>
-                    <Row>
-                      <Col layoutType="itemValueSmall" bindingId="NoOfVisits" />
-                      <Col layoutType="itemValueSmall" bindingId="VisitCount" />
-                    </Row>
-                  </Col>
-                  <Col width="6em">
-                    <Row>
-                      <Col layoutType="itemImportantValue" bindingId="TmgStatusText" />
-                    </Row>
-                  </Col>
-                </Default>
-                <Apple>
                   <Col width="13em">
                     <Row>
                       <Col width="3em" height="1.4em" layoutType="Image" bindingId="Sign" align="left" />
@@ -133,32 +73,10 @@
                       <Col layoutType="itemImportantValue" bindingId="TmgStatusText" />
                     </Row>
                   </Col>
-                </Apple>
+                </Default>
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="1em" height="3em" layoutType="Image" bindingId="Sign" />
-                  <Col width="16em">
-                    <Row layoutType="itemIdentifierSmall" bindingId="Id" />
-                    <Row layoutType="itemSecondary" bindingId="Description" />
-                    <Row>
-                      <Col width="11em">
-                        <Row>
-                          <Col width="5em" layoutType="itemSecondary" bindingId="DateFrom" />
-                          <Col width="1em" layoutType="itemSecondary" bindingId="Hyphen" />
-                          <Col width="5em" layoutType="itemSecondary" bindingId="DateThru" />
-                        </Row>
-                      </Col>
-                      <Col width="5em">
-                        <Row>
-                          <Col layoutType="itemSecondary" bindingId="NoOfVisits" />
-                          <Col layoutType="itemSecondary" bindingId="VisitCount" />
-                        </Row>
-                      </Col>
-                    </Row>
-                  </Col>
-                </Default>
-                <Apple>
                   <Col>
                     <Row>
                       <Col width="2em" height="1.4em" layoutType="Image" bindingId="Sign" align="left" />
@@ -181,7 +99,7 @@
                       <Col layoutType="itemValueSmall" bindingId="VisitCount" />
                     </Row>
                   </Col>
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <ContextMenu>

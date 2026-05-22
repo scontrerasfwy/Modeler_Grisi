@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createDisplayInformationForItem
@@ -41,6 +40,7 @@
  * @param {Object} item
  * @param {Object} orderMeta
  * @param {Object} loSuggestedQuantity
+ * @description Function is setting unit of measure information for given (main) item.
  */
 function createDisplayInformationForItem(item, orderMeta, loSuggestedQuantity){
     var me = this;
@@ -58,6 +58,9 @@ var unitOfMeasureItem;
 // Used getItemObjects() here as getAllItems() does not consider the orderBy() of the list
 // as we use no filters on the nested list here, this use is ok and does not return different result in terms of number of items
 var unitOfMeasureItems = me.getUnitOfMeasureItemsForMainItem(item);
+  
+//if there exist multiple isOrderUnits consider only one for orderUnitInformation
+var alreadyConsideredOrderUnit = false;  
 
 for (var i = 0; i < unitOfMeasureItems.length; i++) {
   unitOfMeasureItem = unitOfMeasureItems[i];
@@ -65,8 +68,9 @@ for (var i = 0; i < unitOfMeasureItems.length; i++) {
   info = me.createDisplayInformationForUoMItem(unitOfMeasureItem, orderMeta);
   unitOfMeasureItem.setOQtyString(info.oQtyString);
 
-  if (unitOfMeasureItem.getIsOrderUnit() == "1") {
+  if (unitOfMeasureItem.getIsOrderUnit() == "1" && !alreadyConsideredOrderUnit) {
     orderUnitInformation += info.unitInformation;
+    alreadyConsideredOrderUnit = true;
   }
   else {
     if (!Utils.isEmptyString(unitInformation)) {

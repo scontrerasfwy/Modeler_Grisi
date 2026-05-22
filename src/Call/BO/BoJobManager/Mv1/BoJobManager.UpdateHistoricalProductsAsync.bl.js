@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function updateHistoricalProductsAsync
@@ -42,6 +41,8 @@
  * @param {String} action
  * @param {String} prdMainPKey
  * @param {String} posId
+ * @description Manages historical product data by adding or deleting records based on the provided action. It ensures the correct association of products with POS locations 
+ * and updates historical tracking accordingly.
  * @returns promise
  */
 function updateHistoricalProductsAsync(action, prdMainPKey, posId){
@@ -57,7 +58,7 @@ var promise;
 // determine POSBpaMainPKEy (or blank if store)
 var posPKey = posId;
 if (posId !== " ") {
-  var loCurrentPOS = this.getLoPOS().getItemsByParam({
+  var loCurrentPOS = me.getLoPOS().getItemsByParam({
     "posId" : posId
   });
 
@@ -143,8 +144,8 @@ promise = promise.then(
         "prdMainPKey" : prdMainPKey,
         "op" : "EQ"
       }, {
-        "objectStatus" : this.self.STATE_DELETED,
-        "op" : "NE"
+        "objectStatus" : STATE.DELETED ,
+        "op" : "NCB"
       }
     ], [
       {
@@ -160,8 +161,8 @@ promise = promise.then(
         "bpaPOSPKey" : posPKey,
         "op" : "EQ"
       }, {
-        "objectStatus" : this.self.STATE_DELETED,
-        "op" : "NE"
+        "objectStatus" : STATE.DELETED ,
+        "op" : "NCB"
       }
     ], []);
 

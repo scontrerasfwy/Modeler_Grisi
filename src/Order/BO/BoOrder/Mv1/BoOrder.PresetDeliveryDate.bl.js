@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function presetDeliveryDate
@@ -40,6 +39,11 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Function is calculating the delivery date.
+ *  3 Modes are supported:
+ *   - Today: Sets delivery date to today
+ *   - No: Sets delivery date to Min Date
+ *   - BuiltIn: Is considering LeadTime, Saturday, Sunday and Holiday configuration to calculate delivery date
  */
 function presetDeliveryDate(){
     var me = this;
@@ -77,17 +81,18 @@ switch (me.getBoOrderMeta().getDeliveryDatePolicy()) {
       // Return calculated date
 
       // Precalculate max delivery date
-      var maxDeliveryDate = Utils.convertAnsiDate2Date(
+      var maxDeliveryDateANSI = Utils.addDays2AnsiDateTime(
         Utils.createAnsiDateTimeToday(),
         me.getBoOrderMeta().getMaxLeadTime()
       );
+      var maxDeliveryDate = Utils.convertAnsiDate2Date(maxDeliveryDateANSI);
 
       // Load list of public holidays for chekc
       var jsonParams = [];
       jsonParams.push({ field: "checkDate", value: Utils.createAnsiToday() });
       jsonParams.push({
         field: "maxCheckDate",
-        value: Utils.convertFullDate2Ansi(maxDeliveryDate),
+        value: maxDeliveryDateANSI,
       });
 
       var jsonQuery = {};
@@ -128,7 +133,9 @@ switch (me.getBoOrderMeta().getDeliveryDatePolicy()) {
             validDeliveryDateFound = true;
           }
 
-          // Stop if maximum lead time has been reached
+          // Stop if maximum lead time has been reached; 
+          // calculatedDeliveryDate will be taken as the delivery date,
+          // even if it is not a valid working day.
           if (calculatedDeliveryDate.getTime() == maxDeliveryDate.getTime()) {
             validDeliveryDateFound = true;
           }
@@ -136,7 +143,7 @@ switch (me.getBoOrderMeta().getDeliveryDatePolicy()) {
 
         deliveryDate = Utils.convertFullDate2Ansi(calculatedDeliveryDate);
 
-        return deliveryDate;
+        return when.resolve(deliveryDate);
       });
     }
     break;

@@ -74,18 +74,6 @@
           </SearchAttributes>
           <Items name="Items" itemPattern="TruckLoadItemOverviewItem">
             <ItemListLayout>
-              <Default>
-                <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                <Col flex="1">
-                  <Row layoutType="itemIdentifier" bindingId="ProductName" />
-                  <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfo" />
-                  <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                </Col>
-                <Col layoutType="Image" width="2em" bindingId="Empty" />
-                <Col layoutType="itemValueVerySmall" width="2em" bindingId="ShortText" />
-                <Col layoutType="Image" width="2em" bindingId="Empty" />
-                <Col layoutType="itemRight" width="7em" bindingId="Quantity" />
-              </Default>
               <Phone>
                 <Default>
                   <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
@@ -101,20 +89,6 @@
                     <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                  <Col>
-                    <Row>
-                      <Col flex="1">
-                        <Row layoutType="itemImportantValueSmall" bindingId="ProductName" />
-                        <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfo" />
-                      </Col>
-                      <Col layoutType="itemValueVerySmall" width="2em" bindingId="ShortText" />
-                      <Col width="6em" bindingId="Quantity" />
-                    </Row>
-                    <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                  </Col>
-                </Apple>
               </Phone>
               <Tablet>
                 <Default>
@@ -127,30 +101,6 @@
                   <Col layoutType="itemRight" width="3em" bindingId="ShortText" />
                   <Col layoutType="itemRight" width="9em" bindingId="Quantity" />
                 </Default>
-                <Apple>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                  <Col flex="1">
-                    <Row layoutType="itemIdentifier" bindingId="ProductName" />
-                    <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfo" />
-                    <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                  </Col>
-                  <Col layoutType="itemRight" width="3em" bindingId="ShortText" />
-                  <Col layoutType="itemRight" width="9em" bindingId="Quantity" />
-                </Apple>
-                <Android>
-                  <Col>
-                    <Row>
-                      <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                      <Col flex="1">
-                        <Row layoutType="itemImportantValueSmall" bindingId="ProductName" />
-                        <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfo" />
-                        <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                      </Col>
-                    </Row>
-                  </Col>
-                  <Col layoutType="itemRight" width="3em" bindingId="ShortText" />
-                  <Col layoutType="itemRight" width="9em" bindingId="Quantity" />
-                </Android>
               </Tablet>
             </ItemListLayout>
             <Bindings>

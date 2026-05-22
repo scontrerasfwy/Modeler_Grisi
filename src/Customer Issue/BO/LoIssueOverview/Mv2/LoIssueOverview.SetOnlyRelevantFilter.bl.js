@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setOnlyRelevantFilter
@@ -48,12 +47,16 @@ function setOnlyRelevantFilter(){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 me.setFilter("filterOpen", "1", "EQ");
-var items = me.getItemObjects();
+var items = me.getItems();
 
 if (items.length > 0) {
-  me.setCurrentByPKey(items[0].getPKey());
-}
-else {
+  // If the previous issueDetail was set and it's filterOpen is 1, redirect there
+  if (me.current && me.current.filterOpen === '1') {
+    me.setCurrentByPKey(me.current.getPKey());
+  } else {
+    me.setCurrentByPKey(items[0].getPKey());
+  }
+} else {
   me.setCurrentByPKey(undefined);
 }
 

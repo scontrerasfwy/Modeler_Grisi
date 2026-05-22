@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -53,12 +52,8 @@ function loadAsync(jsonParams){
 var promise;
 var newParams;
 
-if (Utils.isOldParamsFormat(jsonParams)) {
-  newParams = Utils.convertDsParamsOldToNew(jsonParams);
-} 
-else {
-  newParams = jsonParams || {};
-}
+newParams = jsonParams || {};
+
 //Advanced Search Paging
 if (!Utils.isDefined(newParams.asoName)) {
   newParams.asoName = 'AsoCustomerOverview';
@@ -70,14 +65,17 @@ if (Utils.isDefined(newParams.cardOverdue)) {
   newParams.asoName = 'AsoOverdueCustomerOverview';
 }
 
+if (Utils.isDefined(newParams.asoName) && newParams.asoName == 'AsoFindCustomers') {
+  if(Utils.isDefined(newParams.plannedVisits) && newParams.plannedVisits == 1) {
+    ApplicationContext.set('filterPlannedVisits', true);
+  } else {
+    ApplicationContext.set('filterPlannedVisits', false);
+  }
+}
+
 // Additional condition for the case that lead time / follow up time of a substitution is considered
 if (newParams.considerSubstitutionLeadFollowUpTime == '1') {
-  if (Utils.isSfBackend()) {
-    newParams.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #TodayAsDate# AND SubBpaRelValidThru >= #TodayAsDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
-  }
-  else {
-    newParams.addCond_LeadTimeFollowUpTime = " (((DATETIME (SubBpaRelValidFrom) <= '#Today#' AND DATETIME (SubBpaRelValidThru) >= '#Today#')) OR BpaManagement.Pkey IS NOT NULL ) AND ";
-  }
+  newParams.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #TodayAsDate# AND SubBpaRelValidThru >= #TodayAsDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
 }
 
 promise = BoFactory.loadObjectByParamsAsync("LuCurrentAddress", {}).then(

@@ -23,69 +23,10 @@
     <DerivedAttribute name="totalCredit" value="0" />
     <DerivedAttribute name="totalDebitCredit" value="0" />
     <Attribute name="considerModules" table="Account_Extension__c" column="Consider_Modules__c" />
-    <DerivedAttribute name="priorityImage" value="CASE Account_Extension__c.Priority__c WHEN 'A' THEN 'GoldMedal' WHEN 'B' THEN 'SilverMedal' ELSE 'BronzeMedal' END" />
+    <DerivedAttribute name="priorityImage" value="CASE Account_Extension__c.Priority__c WHEN 'A - Priority' THEN 'GoldMedal' WHEN 'B - Priority' THEN 'SilverMedal' ELSE 'BronzeMedal' END" />
     <Attribute name="accountDi" table="Account_Extension__c" column="Distribution_Issue__c" />
     <Attribute name="accountOi" table="Account_Extension__c" column="OOS_Issue__c" />
     <Attribute name="operatingHoursId" table="Account" column="OperatingHoursId" />
-
-
-
-    <Attribute name="fecha_nacimiento" table="Account" column="GCG_FechaNacimiento__c" />
-    <Attribute name="cedulaProfesional" table="Account" column="GCG_CedulaProfesional__c" />
-    <Attribute name="honorarios" table="Account" column="GCG_Honorarios__c" />
-    <Attribute name="grupo_Cadena" table="Account" column="GCG_GrupoDeCadena__c" />
-    <Attribute name="rfc" table="Account" column="GCG_Rfc__c" />
-    <Attribute name="calle" table="Account" column="ShippingStreet" />
-    <Attribute name="numero_interior" table="Account" column="GCG_NumeroInterior__c" />
-    <Attribute name="num_exterior" table="Account" column="ShippingStreet" />
-    <Attribute name="colonia" table="Account" column="ShippingStreet" />
-    <Attribute name="codigo_postal" table="Account" column="ShippingPostalCode" />
-    <Attribute name="poblacion_municipio_delegación" table="Account" column="ShippingCity" />
-    <Attribute name="estado" table="Account" column="ShippingState" />
-    <Attribute name="ruta" table="Account" column="GCG_Ruta__c" />
-    <Attribute name="tipo_de_institucion" table="Account" column="GCG_TipoInstitucion__c" />
-    <Attribute name="pais" table="Account" column="ShippingCountry" />
-    <Attribute name="prescripcion_1" table="Account" column="GCG_Prescripcion1__c" />
-    <Attribute name="celular" table="Account" column="GCG_Celular__c" />
-    <Attribute name="telefono2" table="Account" column="GCG_Telefono__c" />
-    <Attribute name="razonsocial" table="Account" column="GCG_RazonSocial__c" />
-    <Attribute name="brick" table="Account" column="GCG_Brick__c " />
-    <Attribute name="folio_tienda" table="Account" column="GCG_FolioTienda__c " />
-    <Attribute name="categoria_del_medico" table="Account" column="GCG_CategoriaMedico__c" />
-    <Attribute name="colonia_custom" table="Account" column="GCG_Colonia__c" />
-
-    <!-- Picklist-->
-    <Attribute name="sexo" table="Account" column="GCG_Sexo__c" />
-    <Attribute name="especialidad" table="Account" column="GCG_Especialidad__c" />
-    <Attribute name="sub_especialidad" table="Account" column="GCG_SubEspecialidad__c" />
-    <Attribute name="tipo_de_persona" table="Account" column="GCG_TipoPersona__c" />
-    <Attribute name="pacientes_por_semana" table="Account" column="GCG_PacientesSemana__c" />
-    <Attribute name="nivel_de_influencia" table="Account" column="GCG_NivelInfluencia__c" />
-    <Attribute name="portafolio" table="Account" column="GCG_Portafolio__c" />
-    <Attribute name="accesibilidad" table="Account" column="GCG_Accesibilidad__c" />
-    <Attribute name="lider_de_opinion" table="Account" column="GCG_LiderOpinion__c" />
-    <Attribute name="uso_de_internet" table="Account" column="GCG_UsoInternet__c" />
-    <Attribute name="adopcion" table="Account" column="GCG_Adopcion__c" />
-    <Attribute name="bancos" table="Account" column="GCG_Bancos__c" />
-    <Attribute name="tipo" table="Account" column="Type" />
-    <Attribute name="subtipo" table="Account" column="GCG_Subtipo__c" />
-    <Attribute name="formato_de_farmacia" table="Account" column="GCG_FormatoFarmacia__c" />
-    <Attribute name="quintil_del_medico" table="Account" column="GCG_QuintilMedico__c" />
-    <Attribute name="territorio" table="Account" column="GCG_Territorio__c" />
-    <Attribute name="subtipoFarmacia" table="Account" column="GCG_SubtipoFarmacia__c" />
-    <Attribute name="tipoAseguradora" table="Account" column="GCG_EsDeTipoAseguradora__c" />
-    <Attribute name="grupoFarmaciaIndependiente" table="Account" column="GCG_GrupoFarmaciaIndependiente__c" />
-
-
-
-
-    <Attribute name="medicoGaleno" table="Account" column="GCG_MedicoGaleno__c" />
-    <Attribute name="requiereFactura" table="Account" column="GCG_RequiereFactura__c" />
-
-
-
-
-
     <DerivedAttribute name="emailEditable" value="'0'" />
   </Attributes>
   <Entities>

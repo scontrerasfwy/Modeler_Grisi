@@ -5,9 +5,9 @@
 			var currentTourPKey = ApplicationContext.get('currentTourPKey');
 			var tmgMainPKey = "";
 
-			if(Utils.isDefined(currentTourPKey) && ApplicationContext.get('currentTourStatus') === "Running"){
-				tmgMainPKey = Utils.convertForDBParam(currentTourPKey);
-			}
+			//if(Utils.isDefined(currentTourPKey) && ApplicationContext.get('currentTourStatus') === "Running"){
+			//	tmgMainPKey = Utils.convertForDBParam(currentTourPKey);
+			//}
 			if(ApplicationContext.get('user').hasRole('TourUser') && Utils.isEmptyString(tmgMainPKey)){
 				tmgMainPKey = 'NoTourSelected';
 			}

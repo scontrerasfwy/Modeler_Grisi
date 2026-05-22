@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -62,28 +61,51 @@ var promise = Facade.getObjectAsync(BO_ORDERMETA, context.jsonQuery).then(
       me.afterInitialize.apply(me, [context]);
     }
 
-    if(Utils.isSfBackend()){
-      if( context.jsonQuery.considerModule == "1"){
-        me.setListing("None");
-        me.setListingWithModules("Hit");
-      }
-      else{
-        me.setListing("Hit");
-        me.setListingWithModules("None");
-      }
+    if( context.jsonQuery.considerModule == "1"){
+      me.setListing("None");
+      me.setListingWithModules("Hit");
     }
-    return BoFactory.loadListAsync(LO_ORDERITEMMETAS, me.getQueryBy("sdoMetaPKey", me.getPKey()));
+    else{
+      me.setListing("Hit");
+      me.setListingWithModules("None");
+    }
+    
+    return BoFactory.loadListAsync(LO_ORDERITEMMETAS, {
+      params: [
+        {
+          field: "sdoMetaPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loOrderItemMetasJson) {
     if (Utils.isDefined(loOrderItemMetasJson.getMainItemTemplate()) ||
         [BLConstants.Order.PHASE_READY , BLConstants.Order.PHASE_RELEASED , BLConstants.Order.PHASE_CANCELED].includes(context.jsonQuery.phase) || context.jsonQuery.createOrOpenOrder != "1" || context.jsonQuery.syncStatus === BLConstants.Order.NOT_SYNCABLE) {
       me.setLoOrderItemMetas(loOrderItemMetasJson);
 
-      return BoFactory.loadListAsync(LU_ORDERMETAFORFREEITEMS, me.getQueryBy("sdoMetaPKey", me.getPKey())).then(
+      return BoFactory.loadListAsync(LU_ORDERMETAFORFREEITEMS, {
+        params: [
+          {
+            field: "sdoMetaPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }).then(
         function (luOrderMetaForFreeItems) {
           me.setLuOrderMetaForFreeItems(luOrderMetaForFreeItems);
 
-          return BoFactory.loadListAsync(LO_INVENTORYMETABYITEMMETA, me.getQueryBy("sdoMetaPKey", me.getPKey()));
+          return BoFactory.loadListAsync(LO_INVENTORYMETABYITEMMETA, {
+            params: [
+              {
+                field: "sdoMetaPKey",
+                value: me.getPKey(),
+                operator: "EQ"
+              }
+            ]
+          });
         }).then(
         function (loInventoryMetaByItemMetaJson) {
           me.setLoInventoryMetaByItemMeta(loInventoryMetaByItemMetaJson);
@@ -104,7 +126,15 @@ var promise = Facade.getObjectAsync(BO_ORDERMETA, context.jsonQuery).then(
             me.setProductInventoryRecordTypeId(recordType[0].pKey);
           }
 
-          return BoFactory.loadListAsync("LoInventoryMetaByPaymentMeta", me.getQueryBy("sdoMetaPKey", me.getPKey()));
+          return BoFactory.loadListAsync("LoInventoryMetaByPaymentMeta", {
+            params: [
+              {
+                field: "sdoMetaPKey",
+                value: me.getPKey(),
+                operator: "EQ"
+              }
+            ]
+          });
         }).then(
         function (loInventoryMetaByPaymentMetaJson) {
           me.setLoInventoryMetaByPaymentMeta(loInventoryMetaByPaymentMetaJson);
@@ -115,7 +145,15 @@ var promise = Facade.getObjectAsync(BO_ORDERMETA, context.jsonQuery).then(
           me.setLoPrdGroupLevelCriterionMapping(loPrdGroupLevelCriterionMappingJson);
 
           if ((me.getItemListOption() == "Hierarchy") && (me.getMobilityRelevant() == "1")) {
-            return BoFactory.loadListAsync(LO_ORDERMETAPRDSELECTOR, me.getQueryBy("sdoMetaPKey", me.getPKey()));
+            return BoFactory.loadListAsync(LO_ORDERMETAPRDSELECTOR, {
+              params: [
+                {
+                  field: "sdoMetaPKey",
+                  value: me.getPKey(),
+                  operator: "EQ"
+                }
+              ]
+            });
           } else {
             return undefined;
           }

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAutomaticCalls
@@ -45,6 +44,7 @@
  * @param {Object} completedAutomaticCallList
  * @param {Object} locationsList
  * @returns allfinished
+ * @description Creates visits out of automatic call planning data/setup
  */
 function createAutomaticCalls(currentWeekStartDate, responsiblePKey, overviewList, completedAutomaticCallList, locationsList){
     var me = this;
@@ -89,18 +89,22 @@ var updateCallSettings = function(updateCurrentWeek, customerCallSetting, comple
   validWeek = (((currentWeek - startWeek) % frequency) === 0);
 };
 
-var createBoCall = function(args) {
+var createBoCall = function(arrayVisits) {
   var messageCollector;
-  var query = args[0];
+  var currentVisitParams = arrayVisits[0];
   var boCall;
-  var promise = BoFactory.createObjectAsync("BoCall", query)
+
+  var promise = BoFactory.createObjectAsync("BoCall", currentVisitParams)
   .then(function (object) {
+
     boCall = object;
-    //then create object, assign joblists ,validate, save
-    boCall.setObjectStatus(this.self.STATE_NEW_DIRTY);
+    boCall.setObjectStatus(STATE.NEW | STATE.DIRTY);
+
+    //validate newly created visit
     messageCollector = new MessageCollector();
     return boCall.doValidateAsync(messageCollector);
   }).then(function () {
+
     if (messageCollector.containsNoErrors()) {
       iCreatedCallCount++;        
       return boCall.saveAsync();
@@ -109,7 +113,9 @@ var createBoCall = function(args) {
       return boCall;
     }
   });
-  args.shift();
+
+  //remove created visit from array
+  arrayVisits.shift();
   return promise;
 };
 
@@ -225,43 +231,43 @@ for (var i = 0; i < customerCallSettingList.length; i++) {
   if(validWeek) {
     switch(customerCallSetting.dayOfWeek) {
       case "mon":
-        if(customerCallSetting.WorksOnMonday === "0") {
+        if(customerCallSetting.getWorksOnMonday() == 0) {
           continue;
         }
         dateFrom = currentWeekMondayDate;
         break;
       case "tue":
-        if(customerCallSetting.WorksOnTuesday === "0") {
+        if(customerCallSetting.getWorksOnTuesday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,1);
         break;
       case "wed":
-        if(customerCallSetting.WorksOnWednesday === "0") {
+        if(customerCallSetting.getWorksOnWednesday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,2);
         break;
       case "thu":
-        if(customerCallSetting.WorksOnThursday === "0") {
+        if(customerCallSetting.getWorksOnThursday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,3);
         break;
       case "fri":
-        if(customerCallSetting.WorksOnFriday === "0") {
+        if(customerCallSetting.getWorksOnFriday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,4);
         break;
       case "sat":
-        if(customerCallSetting.WorksOnSaturday === "0") {
+        if(customerCallSetting.getWorksOnSaturday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,5);
         break;
       case "sun":
-        if(customerCallSetting.WorksOnSunday === "0") {
+        if(customerCallSetting.getWorksOnSunday() == 0) {
           continue;
         }
         dateFrom = Utils.addDays2AnsiDate(currentWeekMondayDate,6);
@@ -272,97 +278,85 @@ for (var i = 0; i < customerCallSettingList.length; i++) {
       iDuplicateCount++;
       continue;
     }
-    var jsonQuery = {};
+    var visit = {};
     var jsonParams = [];
     jsonParams.push({
       "field" : "clbMetaPKey",
-      "operator" : "EQ",
       "value" : clbMetaPKey
     });
     jsonParams.push({
       "field" : "clbStatus",
-      "operator" : "EQ",
       "value" : clbStatus
     });
     jsonParams.push({
       "field" : "dateFrom",
-      "operator" : "EQ",
       "value" : dateFrom
     });
     jsonParams.push({
       "field" : "dateThru",
-      "operator" : "EQ",
       "value" : dateFrom
     });
     jsonParams.push({
       "field" : "timeFrom",
-      "operator" : "EQ",
       "value" : timeFrom
     });
     jsonParams.push({
       "field" : "timeThru",
-      "operator" : "EQ",
       "value" : timeThru
     });
     jsonParams.push({
       "field" : "bpaMainPKey",
-      "operator" : "EQ",
       "value" : customerPKey
     });
     jsonParams.push({
       "field" : "fixed",
-      "operator" : "EQ",
       "value" : '0'
     });
     jsonParams.push({
       "field" : "reasonCode",
-      "operator" : "EQ",
       "value" : ' '
     });
     jsonParams.push({
       "field" : "responsiblePKey",
-      "operator" : "EQ",
       "value" : responsiblePKey
     });
     jsonParams.push({
       "field" : "duration",
-      "operator" : "EQ",
       "value" : duration
     });
     jsonParams.push({
       "field" : "creationMode",
-      "operator" : "EQ",
       "value" : "Automatically"
     });
     jsonParams.push({
       "field" : "substitutedUsrPKey",
-      "operator" : "EQ",
       "value" : substitutedUsrPKey
     });
     jsonParams.push({
       "field" : "isSubstituted",
-      "operator" : "EQ",
       "value" : isSubstituted
     });
     jsonParams.push({
       "field" : "isManagedCustomer",
-      "operator" : "EQ",
       "value" : isManagedCustomer
     });
     jsonParams.push({
       "field" : "locationsList",
-      "operator" : "EQ",
       "value" : locationsList
     });
-    jsonQuery.params = jsonParams;
-    seqence_arguments.push(jsonQuery);
+    visit.params = jsonParams;
+
+    //push visit params to array
+    seqence_arguments.push(visit);
+
+    //push function call to array
     functions.push(createBoCall);
   }
 }
 
 var allfinished = when_sequence(functions, seqence_arguments)
 .then(function () {
-  return Facade.commitTransaction();
+  return Facade.commitTransactionAsync();
 })
 .then(function(){
   var buttonValues = {};

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function handleFreeItemsFromReward
@@ -41,6 +40,8 @@
  * @namespace CORE
  * @param {DomPKey} rewardPKey
  * @param {DomBool} isPerFactorChanged
+ * @description Handles free items associated with a reward in an order.It updates item quantities, manages pricing updates, and modifies order 
+ * item properties based on reward eligibility and per-factor changes. Also ensures free items are correctly added, updated, or removed as needed.
  * @returns promise
  */
 function handleFreeItemsFromReward(rewardPKey, isPerFactorChanged){
@@ -139,7 +140,8 @@ if (Utils.isDefined(rewardToConsider) && rewardToConsider.getIsApplicable() == "
             "groupSort" : item.getProductName(),
             "groupIdSort" : "1001$",
             "history" : "0",
-            "isOrderUnit" : item.getIsOrderUnit(),
+            //set new free item to isOrderUnit = 1  --> needed to generate the UoM information string visible in order UI
+            "isOrderUnit" : "1",
             "listed" : "0",
             "movementDirection" : itemTemplate.getMovementDirection(),
             "newState" : item.getNewState(),

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function filterQuestions
@@ -39,9 +38,11 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
  * @param {DomPKey} posId
+ * @param {DomBool} isReadOnly
  * @returns posId
+ * @description Filtering Questions to the current POS and handle visibilty of Question fields via setEARights function
  */
-function filterQuestions(posId){
+function filterQuestions(posId, isReadOnly){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
@@ -49,28 +50,30 @@ function filterQuestions(posId){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var loQuestions = me.getLoQuestions();
-loQuestions.setFilterArray([{"posId": posId, "op": "EQ"}]);
-loQuestions.orderBy({"sort" : "ASC"});
+  var loQuestions = me.getLoQuestions();
+  loQuestions.setFilterArray([{ "posId": posId, "op": "EQ" }]);
+  loQuestions.orderBy({ "sort": "ASC" });
 
-//Evaluate questions for handling their visibility
-if(me.getClbStatus() === "Planned"){
-  me.evaluateQuestions(loQuestions.getItems());
-  loQuestions.setEARights(false);
-}
-else{
-  loQuestions.setEARights(true);
-}
+  //Evaluate questions for handling their visibility
+  if (me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED) {
+    me.evaluateQuestions(loQuestions.getItems());
 
-//Set current item to first question
-//get sorted and visible list items
-var visibleSortedQuestionItems = loQuestions.getItems().filter(function(item){
-  if(item.visible == "1") return item;
-});
+    loQuestions.setEARights(isReadOnly);
+  } else if (me.getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS) {
+    me.evaluateQuestions(loQuestions.getItems());
 
-if(visibleSortedQuestionItems.length > 0){
-  loQuestions.setCurrentByPKey(visibleSortedQuestionItems[0].pKey);
-}
+    loQuestions.setEARights(isReadOnly);
+  }
+
+  //Set current item to first question
+  //get sorted and visible list items
+  var visibleSortedQuestionItems = loQuestions.getItems().filter(function (item) {
+    if (item.visible == "1") return item;
+  });
+
+  if (visibleSortedQuestionItems.length > 0) {
+    loQuestions.setCurrentByPKey(visibleSortedQuestionItems[0].pKey);
+  }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

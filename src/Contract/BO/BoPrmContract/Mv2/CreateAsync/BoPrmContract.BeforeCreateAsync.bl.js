@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeCreateAsync
@@ -50,26 +49,15 @@ function beforeCreateAsync(context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     var promise = when.resolve(context);
-var jsonParamDictionary = Utils.convertDsParamsOldToNew(context.jsonQuery);
+var jsonParamDictionary = context.jsonQuery;
 
 // set responsible / owner
-if (Utils.isSfBackend())
-{
-  if (!Utils.isEmptyString(jsonParamDictionary.substitutedUsrPKey)) {
-
-    jsonParamDictionary.responsiblePKey = jsonParamDictionary.substitutedUsrPKey;
-    jsonParamDictionary.ownerPKey = jsonParamDictionary.substitutedUsrPKey;
-  }
+if (!Utils.isEmptyString(jsonParamDictionary.substitutedUsrPKey)) {
+  jsonParamDictionary.responsiblePKey = jsonParamDictionary.substitutedUsrPKey;
+  jsonParamDictionary.ownerPKey = jsonParamDictionary.substitutedUsrPKey;
 }
-else
-{
-  if (!Utils.isEmptyString(jsonParamDictionary.isManagedCustomer) && jsonParamDictionary.isManagedCustomer.getId() == "0" && !Utils.isEmptyString(jsonParamDictionary.substitutedUsrPKey)) {
 
-    jsonParamDictionary.responsiblePKey = jsonParamDictionary.substitutedUsrPKey;
-    jsonParamDictionary.ownerPKey = jsonParamDictionary.substitutedUsrPKey;
-  }
-}
-context.jsonQuery = Utils.convertDsParamsNewToOld(jsonParamDictionary);
+context.jsonQuery = jsonParamDictionary;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function calculateTotalActivityDuration
@@ -48,7 +47,7 @@ function calculateTotalActivityDuration(){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var totalDuration = 0;
-var loActivities = me.getLoUsrDRActivity().getItemObjects();
+var loActivities = me.getLoUsrDRActivity().getItems();
 var dateTimeHelper = ApplicationContext.get("dateTimeHelper");
 var diff;
 var i;
@@ -91,7 +90,7 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
     "description": "Hidden",
     "op": "EQ"
   }]);
-  if (hiddenItems.length > 0) {
+  if (hiddenItems && hiddenItems.length > 0) {
     var pkeys = [];
     for (i = 0; i < hiddenItems.length; i++) {
       pkeys.push(hiddenItems[i].getPKey());
@@ -104,7 +103,7 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
   filterArray.push({ "usrTimeEntryMetaPKey": me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey(), "op": "EQ" });
   var items = me.getLoUsrTimeEntry().getItemsByParamArray(filterArray);
 
-  if (items.length > 0) {
+  if (items && items.length > 0) {
     if (items[0].getSystemTimeThru() === Utils.getMinDate()) {
       diff = Math.abs(now_utc - Utils.convertAnsiDate2Date(items[0].getEffectiveUTCTimeFrom()));
       workingTimeInMnts = Math.floor((diff / 1000) / 60);
@@ -134,9 +133,12 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
   filterArray.push({ "productiveTimeEffect": "-1", "op": "EQ" });
   items = me.getLoUsrTimeEntry().getItemsByParamArray(filterArray);
 
-  for (i = 0; i < items.length; i++) {
-    nonProdTimeInMnts += items[i].getDuration();
+  if (items && items.length > 0) {
+    for (i = 0; i < items.length; i++) {
+      nonProdTimeInMnts += items[i].getDuration();
+    }
   }
+  
 
   //Set non productive time
   me.setNonProductiveTime(dateTimeHelper.getFormattedTimeString(nonProdTimeInMnts));

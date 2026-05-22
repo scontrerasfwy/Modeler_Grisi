@@ -393,7 +393,7 @@
             </Bindings>
             <InputArea name="Stock" disabled="true">
               <Bindings>
-                <Binding target="Value" binding="ProcessContext::MainBO.LoItems.Current.stockCustom" bindingMode="ONE_WAY" />
+                <Binding target="Value" binding="ProcessContext::MainBO.LoItems.Current.ivcBalance" bindingMode="ONE_WAY" />
               </Bindings>
             </InputArea>
             <InputArea name="StockUnit" disabled="true">
@@ -486,7 +486,7 @@
             </Bindings>
           </Stepper>
           <!-- Special Price -->
-          <Stepper name="SpecialPrice" minValue="0">
+          <Stepper name="SpecialPrice" minValue="0" maxValue="9999999999.99">
             <Bindings>
               <Resource target="Label" type="Label" defaultLabel="Sp. Price" id="SpecialPriceId" />
               <Binding target="Value" type="Decimal" formatV2="10.2" binding="ProcessContext::MainBO.boItemTabManager.loUnitOfMeasure.Current.specialPriceReceipt" bindingMode="TWO_WAY" />

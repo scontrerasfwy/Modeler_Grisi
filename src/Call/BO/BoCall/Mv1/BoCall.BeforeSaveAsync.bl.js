@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
+ * @description Updates week number if a valid DateFrom is present. Sets CreationMode to "Manually" if it is empty. Ensures consistent pre-save state management. Returns a resolved promise upon execution.
  * @this BoCall
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -63,9 +63,9 @@ if (Utils.isEmptyString(me.getCreationMode())){
 
 var promise = when.resolve(context);
 
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') !== "Running" && me.getClbStatus() !== "Abandoned"){
+/* if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') !== "Running" && me.getClbStatus() !== "Abandoned"){
   me.setObjectStatus(STATE.PERSISTED);
-}
+} */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

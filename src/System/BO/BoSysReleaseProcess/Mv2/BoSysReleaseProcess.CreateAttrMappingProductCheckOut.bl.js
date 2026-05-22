@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAttrMappingProductCheckOut
@@ -50,48 +49,47 @@ function createAttrMappingProductCheckOut(){
     
 var attributes = Utils.createDictionary();
 var ref = me.getReferenceObject();
-var tour = ApplicationContext.get('currentTour');
-var tourId;
+var tour = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR);
+var tourName;
 var warehouse;
-var date;
-var lineItems;
-var oAmount;
 var aAmount;
-var difference;
+var currency;
+var date;
+
+if (Utils.isDefined(ref.getReleaseTime) && Utils.isDefined(ref.getReleaseTime()) && ref.getBoOrderTemplate().getCaptureReleaseTime() == "1") {  
+  date = Localization.localize(ref.getReleaseTime(), "dateTime");
+}
 
 if (tour) {
-  tourId = tour.getId();
+  tourName = tour.getName();
 }
-if (ref.getLuEtpWarehouse) {
-  warehouse = ref.getLuEtpWarehouse().getText();
+if (Utils.isDefined(ref.getLuTourStartWarehouse())) {
+  warehouse = ref.getLuTourStartWarehouse().getDescription();
 }
-if (ref.getCommitDate) {
-  date = Localization.localize(ref.getCommitDate(), "date");
-}
-if (ref.getLoItems) {
-  var items = ref.getLoItems().getItemObjects();
-  var arr =[];
-  var hasQtyFunc = function(y){return Utils.isDefined(y.getQuantity()) && y.getQuantity() > 0;};
-  arr = items.filter(hasQtyFunc);
-  lineItems = arr.length;
-}
-if (ref.getBookInventoryValue) {
-  oAmount = Localization.localize(ref.getBookInventoryValue().toFixed(2), "number");
-}
+
 if (ref.getGrossTotalValueReceipt) {
   aAmount = Localization.localize(ref.getGrossTotalValueReceipt().toFixed(2), "number");
 }
-if (ref.getAmountDifference) {
-  difference = Localization.localize(ref.getAmountDifference().toFixed(2), "number");
+
+if (ApplicationContext.get('user') && ApplicationContext.get('user').getCurrency()) {  
+  currency = Utils.getToggleText("DomCurrency", ApplicationContext.get('user').getCurrency(), false);
 }
 
-attributes.add("TourId", tourId);
-attributes.add("Warehouse", warehouse);
-attributes.add("Date", date);
-attributes.add("LineItems", lineItems);
-attributes.add("oAmount", oAmount);
-attributes.add("aAmount", aAmount);
-attributes.add("Difference", difference);
+if (!Utils.isEmptyString(date)) {
+  attributes.add("Date", date);
+}
+
+if(!Utils.isEmptyString(tourName)){
+  attributes.add("TourName", tourName);
+}
+
+if(!Utils.isEmptyString(warehouse)){
+  attributes.add("Warehouse", warehouse);
+}
+
+if(!Utils.isEmptyString(aAmount) && !Utils.isEmptyString(currency)){
+  attributes.add("aAmount",  aAmount+" "+currency);
+}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

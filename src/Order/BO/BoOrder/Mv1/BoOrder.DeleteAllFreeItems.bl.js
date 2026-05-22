@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function deleteAllFreeItems
@@ -47,12 +46,12 @@ function deleteAllFreeItems(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-/** 
- * Resets all free items directly related to an order item (parentType: Item) 
- * OR related to the complete order (parentType: Order)
- * Should be used if ppp relevant order attributes (e.g. pricing date, header discount, payment reason) changed
- */
-
+ /**
+  * Resets all free items created by PPP engine (related to a specific item (parentType: Item)
+  * or related to the complete order (parentType: Order)) - ignoring manual and Reward Based free items
+  * Should be used if ppp relevant order attributes (e.g. pricing date, header discount, payment reason) changed
+  */
+    
 var itemsMain = me.getLoItems();
 var items = itemsMain.getAllItems();
 var index;

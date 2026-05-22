@@ -243,56 +243,8 @@
               <Resource target="ItemMetaTextLabel" type="Label" id="ItemMetaTextLabel" defaultLabel="Type" />
             </Bindings>
             <ItemListLayout>
-              <Default>
-                <Header>
-                  <Col bindingId="Empty" align="left" />
-                  <Col bindingId="ItemMetaTextLabel" align="left" />
-                  <Col bindingId="UnitLabel" align="left" />
-                  <Col bindingId="TargetQuantityLable" align="left" />
-                  <Col bindingId="QuantityLable" align="left" />
-                  <Col bindingId="DifferenceLabel" align="left" />
-                </Header>
-                <Col width="1em" height="1.7em" layoutType="Image" bindingId="DifferenceExist" />
-                <Col width="6.5em" layoutType="itemSecondary" bindingId="ItemMetaText" />
-                <Col width="6.5em" layoutType="itemSecondary" bindingId="UoM" />
-                <Col width="4em" layoutType="itemSecondary" bindingId="TargetQty" />
-                <Col width="4em" layoutType="itemSecondary" bindingId="Quantity" />
-                <Col width="5.5em" layoutType="itemSecondary" bindingId="Difference" />
-              </Default>
               <Tablet>
                 <Default>
-                  <Header>
-                    <Col bindingId="Empty" align="left" />
-                    <Col bindingId="ItemMetaTextLabel" align="left" />
-                    <Col bindingId="UnitLabel" align="left" />
-                    <Col bindingId="TargetQuantityLable" align="left" />
-                    <Col bindingId="QuantityLable" align="left" />
-                    <Col bindingId="DifferenceLabel" align="left" />
-                  </Header>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="DifferenceExist" />
-                  <Col width="6.5em" layoutType="itemSecondary" bindingId="ItemMetaText" />
-                  <Col width="6.5em" layoutType="itemSecondary" bindingId="UoM" />
-                  <Col width="4em" layoutType="itemSecondary" bindingId="TargetQty" />
-                  <Col width="4em" layoutType="itemSecondary" bindingId="Quantity" />
-                  <Col width="5.5em" layoutType="itemSecondary" bindingId="Difference" />
-                </Default>
-                <Android>
-                  <Header>
-                    <Col bindingId="Empty" align="left" />
-                    <Col bindingId="ItemMetaTextLabel" align="left" />
-                    <Col bindingId="UnitLabel" align="left" />
-                    <Col bindingId="TargetQuantityLable" align="left" />
-                    <Col bindingId="QuantityLable" align="left" />
-                    <Col bindingId="DifferenceLabel" align="left" />
-                  </Header>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="DifferenceExist" />
-                  <Col width="8em" layoutType="itemSecondary " bindingId="ItemMetaText" />
-                  <Col width="6em" layoutType="itemSecondary" bindingId="UoM" />
-                  <Col width="4em" layoutType="itemSecondary" bindingId="TargetQty" />
-                  <Col width="4em" layoutType="itemSecondary" bindingId="Quantity" />
-                  <Col width="5em" layoutType="itemSecondary" bindingId="Difference" />
-                </Android>
-                <Apple>
                   <Header>
                     <Col bindingId="Empty" align="left" />
                     <Col bindingId="ItemMetaTextLabel" align="left" />
@@ -307,26 +259,10 @@
                   <Col width="4em" layoutType="itemSecondary" bindingId="TargetQty" />
                   <Col width="4em" layoutType="itemSecondary" bindingId="Quantity" />
                   <Col width="4em" layoutType="itemSecondary" bindingId="Difference" />
-                </Apple>
+                </Default>
               </Tablet>
               <Phone>
                 <Default>
-                  <Header>
-                    <Col bindingId="Empty" align="left" />
-                    <Col bindingId="ItemMetaTextLabel" align="left" />
-                    <Col bindingId="UnitLabel" align="left" />
-                    <Col bindingId="TargetQuantityLable" align="left" />
-                    <Col bindingId="QuantityLable" align="left" />
-                    <Col bindingId="DifferenceLabel" align="left" />
-                  </Header>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="DifferenceExist" />
-                  <Col width="4.5em" layoutType="itemSecondary itemLeft" bindingId="ItemMetaText" />
-                  <Col width="4.5em" layoutType="itemSecondary itemLeft" bindingId="UoM" />
-                  <Col width="3em" layoutType="itemSecondary" bindingId="TargetQty" />
-                  <Col width="3em" layoutType="itemSecondary" bindingId="Quantity" />
-                  <Col width="3em" layoutType="itemSecondary" bindingId="Difference" />
-                </Default>
-                <Apple>
                   <Header>
                     <Col bindingId="Empty" align="left" />
                     <Col bindingId="ItemMetaTextLabel" align="left" />
@@ -341,23 +277,7 @@
                   <Col width="2.5em" layoutType="itemSecondary" bindingId="TargetQty" />
                   <Col width="2.5em" layoutType="itemSecondary" bindingId="Quantity" />
                   <Col width="2.5em" layoutType="itemSecondary" bindingId="Difference" />
-                </Apple>
-                <Android>
-                  <Header>
-                    <Col bindingId="Empty" align="left" />
-                    <Col bindingId="ItemMetaTextLabel" align="left" />
-                    <Col bindingId="UnitLabel" align="left" />
-                    <Col bindingId="TargetQuantityLable" align="left" />
-                    <Col bindingId="QuantityLable" align="left" />
-                    <Col bindingId="DifferenceLabel" align="left" />
-                  </Header>
-                  <Col width=".5em" height="1.7em" layoutType="Image" bindingId="DifferenceExist" />
-                  <Col width="4.2em" layoutType="itemSecondary" bindingId="ItemMetaText" />
-                  <Col width="4.2em" layoutType="itemSecondary" bindingId="UoM" />
-                  <Col width="2.7em" layoutType="itemSecondary" bindingId="TargetQty" />
-                  <Col width="2.7em" layoutType="itemSecondary" bindingId="Quantity" />
-                  <Col width="2.7em" layoutType="itemSecondary" bindingId="Difference" />
-                </Android>
+                </Default>
               </Phone>
             </ItemListLayout>
           </Items>

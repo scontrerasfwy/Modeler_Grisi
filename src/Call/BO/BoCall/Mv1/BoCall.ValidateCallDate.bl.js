@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateCallDate
@@ -40,6 +39,8 @@
  * @async
  * @namespace CORE
  * @param {Object} messageCollector
+ * @description Validates the call date and time fields for a BoCall instance, ensuring they are properly defined and
+ * in the correct order. If any validation fails, appropriate error messages are added to the message collector.
  * @returns promise
  */
 function validateCallDate(messageCollector){
@@ -87,7 +88,6 @@ if (messageCollector.containsNoErrors()) {
   //Validate Valid Thru if substitution
   if (!Utils.isEmptyString(me.getBpaMainPKey())) {
     if (me.getBoJobManager().getCallDateChangedAfterLoad() == "1") {
-
       //check management / substitution info for EA-Rights
       var cmiParams = [];
       var cmiQuery = {};
@@ -113,7 +113,6 @@ if (messageCollector.containsNoErrors()) {
           me.updateSubstitutionInfo();
         }
         var managementInfo = me.getLuCustomerManagementInfo();
-
         // substituted call outside of substitution timeframe
         if (me.getReadOnlyBySubstitution() == "1") {
           var stateNewDirty = STATE.NEW | STATE.DIRTY;
@@ -153,7 +152,7 @@ if (messageCollector.containsNoErrors()) {
         return (call.objectStatus & STATE.NEW) == STATE.NEW;
       };
       var isCallForUnmanagedCustomer = function (call) {
-        return call.getIsManagedCustomer() !== "1" && Utils.isCasBackend() || Utils.isSfBackend();
+        return true;
       };
       var isCallOutsideOfSubstitutionTimeframe = function (call) {
         //fix datefrom and cut of the time part to compare only dates
@@ -165,7 +164,6 @@ if (messageCollector.containsNoErrors()) {
       var isSubstitutedCallForUnmanagedCustomerOutsideOfSubstitutionTimeframe = function (call) {
         return isCallForUnmanagedCustomer(call) && isSubstitutedCallOutsideOfSubstitutionTimeframe(call);
       };
-
       if (isNewCall(me) && (isSubstitutedCallForUnmanagedCustomerOutsideOfSubstitutionTimeframe(me) || (me.getIsManagedCustomer() == "0" && me.getIsSubstituted() == "0"))) {
         messageCollector.add({
           "level" : "error",

@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function filterPromotedProducts
  * @this BoJobManager
  * @kind businessobject
  * @namespace CORE
+ * @description Filter promoted products of the current POS
  * @param {DomPKey} posId
  * @param {Object} boCall
  * @returns posId
@@ -50,7 +50,6 @@ function filterPromotedProducts(posId, boCall){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var items;
 var quickFilterApplied;
 var loCurrentPOS = me.getLoPOS().getItemsByParam({"posId": posId});
 
@@ -71,8 +70,6 @@ if (loCurrentPOS.length > 0) {
   else{
     loProducts.setFilter("planned", "1", "EQ");
   }
-
-  loProducts.refreshUI();
 
   if (loProducts.getCount() > 0) {
     loProducts.setCurrent(loProducts.getItems()[0]);

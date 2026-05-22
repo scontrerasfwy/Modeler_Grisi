@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function deleteExistingContactPartner
@@ -54,12 +53,8 @@ var promise = BoFactory.loadListAsync(LO_CUSTOMERCONTACTPARTNERRELATION, {toPKey
     //Set object status of ContactPartner relation
     var relations = object.getItemsByParam({fromPKey: me.getPKey()});    
 
-    if(Utils.isSfBackend()){
-      relations[0].setFromPKey('');
-      relations[0].setObjectStatus(STATE.PERSISTED | STATE.DIRTY);
-    }else{
-      relations[0].remove();
-    }
+    relations[0].setFromPKey('');
+    relations[0].setObjectStatus(STATE.PERSISTED | STATE.DIRTY);
 
     //save async of this object is not async!!!
     Facade.startTransaction();

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateBlindMode
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @namespace CORE
  * @param {messageCollector} messageCollector
+ * @deprecated 'Truck Load' module no longer used 
  */
 function validateBlindMode(messageCollector){
     var me = this;
@@ -48,7 +48,7 @@ function validateBlindMode(messageCollector){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-if (this.getDocumentType() === "ProductCheckOut")
+if (this.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT)
 {
   if (!this.isEditable() || this.getReleaseIgnored() == "1")
   {

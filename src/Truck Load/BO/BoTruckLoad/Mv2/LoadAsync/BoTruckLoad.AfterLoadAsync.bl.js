@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -42,6 +41,7 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function afterLoadAsync(result, context){
     var me = this;
@@ -61,9 +61,6 @@ me.setLoModReasonCache(Utils.createDictionary());
 var newParams;
 if (Utils.isDefined(context.jsonQuery)) {
   newParams = context.jsonQuery;
-  if (Utils.isOldParamsFormat(newParams)) {
-    newParams = Utils.convertDsParamsOldToNew(newParams);
-  }
 
   if (Utils.isDefined(newParams.isCanceling) && newParams.isCanceling === "true") {
     canceling = true;
@@ -97,7 +94,7 @@ for (mainIndex = 0; mainIndex < mainItems.length; mainIndex++) {
   mainItem = mainItems[mainIndex];
   if (Utils.isEmptyString(mainItem.getPKey())) {
     mainItem.setPKey(PKey.next());
-    mainItem.setObjectStatus(mainItem.self.STATE_NEW);
+    mainItem.setObjectStatus(STATE.NEW);
   }
 }
 
@@ -112,7 +109,15 @@ var determineSysReleaseProcessPKey = function () {
 var promise = determineSysReleaseProcessPKey().then(
   function (sysReleaseProcessPKey) {
     if (!Utils.isEmptyString(sysReleaseProcessPKey)) {
-      return BoFactory.loadListAsync("LoSysReleaseProcessStep", me.getQueryBy("sysReleaseProcessPKey", sysReleaseProcessPKey));
+      return BoFactory.loadListAsync("LoSysReleaseProcessStep", {
+        params: [
+          {
+            field: "sysReleaseProcessPKey",
+            value: sysReleaseProcessPKey,
+            operator: "EQ"
+          }
+        ]
+      });
     } else {
       return undefined;
     }
@@ -130,7 +135,7 @@ var promise = determineSysReleaseProcessPKey().then(
       me.setSysReleaseProcessStepsExists("0");
     }
 
-    if (me.getDocumentType() === "ProductCheckOut") {
+    if (me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT) {
       if (me.getBoOrderMeta().getItemPresettingPolicy() === "BlindMode") {
         for (mainIndex = 0; mainIndex < mainItems.length; mainIndex++) {
           mainItems[mainIndex].setOqtyInfo("");

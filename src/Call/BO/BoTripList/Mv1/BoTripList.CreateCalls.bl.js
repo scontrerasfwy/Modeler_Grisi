@@ -31,12 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createCalls
  * @this BoTripList
- * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
+ * @kind businessobject
  * @async
  * @namespace CORE
  * @param {DomString} responsiblePKey
@@ -47,6 +46,7 @@
  * @param {DomTime} workBegins
  * @param {Object} locationsList
  * @returns allfinished
+ * @description Creates visits out of a trip list
  */
 function createCalls(responsiblePKey, dateFrom, clbMetaPKey, duration, allDay, workBegins, locationsList){
     var me = this;
@@ -60,7 +60,7 @@ var functions = [];
 var seqence_arguments = [];
 var customer;
 var currentDay;
-var jsonQuery = {};
+var visit = {};
 var jsonParams = [];
 var timeFrom;
 var timeThru;
@@ -137,75 +137,66 @@ for (var idxWeek = 0; idxWeek <= weekDays; idxWeek++) {
         }
         if(skippedCallsOfCurrentDay === 0){
           timeThru = Utils.convertTime2Ansi(d1);
-          jsonQuery = {};
+          visit = {};
           jsonParams = [];
           jsonParams.push({
             "field" : "clbMetaPKey",
-            "operator" : "EQ",
             "value" : clbMetaPKey
           });
           jsonParams.push({
             "field" : "clbStatus",
-            "operator" : "EQ",
-            "value" : "Planned"
+            "value" : BLConstants.VISIT.STATUS_PLANNED
           });
           jsonParams.push({
             "field" : "dateFrom",
-            "operator" : "EQ",
             "value" : dateFrom
           });
           jsonParams.push({
             "field" : "dateThru",
-            "operator" : "EQ",
             "value" : dateFrom
           });
           jsonParams.push({
             "field" : "timeFrom",
-            "operator" : "EQ",
             "value" : timeFrom
           });
           jsonParams.push({
             "field" : "timeThru",
-            "operator" : "EQ",
             "value" : timeThru
           });
           jsonParams.push({
             "field" : "bpaMainPKey",
-            "operator" : "EQ",
             "value" : customer.getBpaMainPKey()
           });
           jsonParams.push({
             "field" : "fixed",
-            "operator" : "EQ",
             "value" : '0'
           });
           jsonParams.push({
             "field" : "allDay",
-            "operator" : "EQ",
             "value" : allDay
           });
           jsonParams.push({
             "field" : "reasonCode",
-            "operator" : "EQ",
             "value" : ' '
           });
           jsonParams.push({
             "field" : "responsiblePKey",
-            "operator" : "EQ",
             "value" : responsiblePKey
           });
           jsonParams.push({
             "field" : "duration",
-            "operator" : "EQ",
             "value" : duration
           });
           jsonParams.push({
             "field" : "locationsList",
-            "operator" : "EQ",
             "value" : locationsList
           });
-          jsonQuery.params = jsonParams;
-          seqence_arguments.push(jsonQuery);
+          visit.params = jsonParams;
+
+          //push visit params to array
+          seqence_arguments.push(visit);
+
+          //push function call to array
           functions.push(createBoCall);
           timeFrom = timeThru;
         }
@@ -231,18 +222,24 @@ var allfinished = when_sequence(functions, seqence_arguments)
   }
 });
 
-function createBoCall(args) {
+
+//Function to create new visits via given args
+function createBoCall(arrayVisits) {
   var messageCollector;
-  var query = args[0];
+  var currentVisitParams = arrayVisits[0];
   var boCall;
-  var promise = BoFactory.createObjectAsync("BoCall", query)
+
+  var promise = BoFactory.createObjectAsync("BoCall", currentVisitParams)
   .then(function (object) {
+
     boCall = object;
-    //then create object, assign joblists ,validate, save
     boCall.setObjectStatus(STATE.NEW | STATE.DIRTY);
+
+    //validate newly created visit
     messageCollector = new MessageCollector();
     return boCall.doValidateAsync(messageCollector);
   }).then(function () {
+
     if (messageCollector.containsNoErrors()) {
       return boCall.saveAsync();
     } 
@@ -251,7 +248,9 @@ function createBoCall(args) {
       return boCall;
     }
   });
-  args.shift();
+
+  //remove created visit from array
+  arrayVisits.shift();
   return promise;
 }
 

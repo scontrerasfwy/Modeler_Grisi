@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createDisplayInformationForUoMItem
@@ -41,6 +40,8 @@
  * @param {Object} unitOfMeasureItem
  * @param {Object} orderMeta
  * @returns info
+ * @description Function is returning uom item information used to show in UI.
+ *  For example information about the unit of measure and its quantities.
  */
 function createDisplayInformationForUoMItem(unitOfMeasureItem, orderMeta){
     var me = this;
@@ -57,7 +58,6 @@ var info =
     };
 
 var unitDescription = Utils.getToggleText("DomPrdLogisticUnit", unitOfMeasureItem.getQuantityLogisticUnit());
-var quantityLogisticUnit;
 
 if((unitDescription == "SalesUnit") || (unitDescription == "Sales Unit"))
 {
@@ -74,8 +74,8 @@ info.logicUnitsforDisplay = unitDescription;
 }
 
 // For Order only show the actual quantity and for deliveries show both ordered and actual
-if (orderMeta.getSdoSubType() === "Delivery") {
-  if (orderMeta.getConsiderQuantitySuggestion() === "PQty") {
+if (orderMeta.getSdoSubType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY) {
+ if (ApplicationContext.get('user').hasRole('TourUser') || orderMeta.getConsiderQuantitySuggestion() === "PQty") {
     info.unitInformation = unitOfMeasureItem.getTargetQuantity() + "/" + unitOfMeasureItem.getQuantity() + " " + unitDescription;
     info.oQtyString = Localization.resolve("OQtyLabel") + ": " + unitOfMeasureItem.getTargetQuantity();
   }
@@ -102,7 +102,8 @@ else {
 
 if(unitOfMeasureItem.getSpecialPromoted() == "1"){
   if(unitOfMeasureItem.getIsOrderUnit() == "1"){
-    info.oQtyString = "Suggested Qty: "+ unitOfMeasureItem.getSpecialQuantity();
+    let qtySuggestionPrefix = Localization.resolve("Quantity_Suggestion_Prefix");
+    info.oQtyString = qtySuggestionPrefix + ": "+ unitOfMeasureItem.getSpecialQuantity();
     info.specialPromotionIcon = "SpecialQuantity";
   }
 }

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getReasonCodesForItemMeta
@@ -55,42 +54,6 @@ var itemMetaPkey;
 
 if(Utils.isDefined(me.getBoOrder().getLoItems()) && Utils.isDefined(me.getBoOrder().getLoItems().getCurrent())) {
   itemMetaPkey = me.getBoOrder().getLoItems().getCurrent().getSdoItemMetaPKey();
-}
-
-if(Utils.isCasBackend() && Utils.isDefined(itemMetaPkey)) {
-  var modReasonDictionary = me.getModReasonDict();
-
-  if(!Utils.isDefined(modReasonDictionary)) {
-    modReasonDictionary = Utils.createDictionary();
-  }
-
-  if(modReasonDictionary.containsKey(itemMetaPkey)&& Utils.isDefined(modReasonDictionary.get(itemMetaPkey))) {
-    me.setLoModReasonSelectionBox(modReasonDictionary.get(itemMetaPkey));
-  } else {
-    var modReasonParams = [];
-    var modReasonQuery = {};
-    modReasonParams.push({ "field": "sdoItemMetaPKey", "value": itemMetaPkey  });
-
-    modReasonQuery.params = modReasonParams;
-
-    promise = BoFactory.loadListAsync("LoModReason", modReasonQuery).then(
-      function(loModReason) {
-        var subItems = [];
-        var items = loModReason.getAllItems();
-
-        for(var i=0; i < items.length; i++) {
-          subItems[i] = items[i].getModReason();
-        }
-        if(subItems.indexOf(" ") < 0) {
-          subItems.push(" ");
-        }
-
-        var selectionBoxList = Utils.getToggleListObject("SdoModReason", subItems);
-        me.setLoModReasonSelectionBox(selectionBoxList);
-        modReasonDictionary.add(itemMetaPkey, selectionBoxList);
-        me.setModReasonDict(modReasonDictionary);
-      });
-  }
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
