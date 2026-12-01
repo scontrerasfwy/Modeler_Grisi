@@ -198,43 +198,6 @@
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="20em">
-                    <Row>
-                      <Col width="18em" height="2em" layoutType="itemTitle" bindingId="AssetNameShort" />
-                      <Col width="10em" height="2em" layoutType="itemNameSecondary" bindingId="ApproveIcon" />
-                    </Row>
-                    <Row>
-                      <Col width="14em">
-                        <Row>
-                          <Col height="1.5em" layoutType="itemSecondary" bindingId="SerialNumber" />
-                        </Row>
-                        <Row>
-                          <Col height="1.5em" layoutType="itemSecondary" bindingId="AssetType" />
-                        </Row>
-                        <Row>
-                          <Col height="1.5em" layoutType="itemSecondary" bindingId="PosName" />
-                        </Row>
-                        <Row>
-                          <Col height="1em" layoutType="itemSecondary" bindingId="BpaDate" />
-                        </Row>
-                      </Col>
-                      <Col width="12em">
-                        <Row>
-                          <Col height="1.5em" layoutType="itemSecondary" bindingId="Empty" />
-                        </Row>
-                        <Row>
-                          <Col width="1.7em" height="1.7em" layoutType="Image" bindingId="EyeIcon" />
-                          <Col height="1.5em" layoutType="itemNameSecondary" bindingId="LatestSurveyDate" />
-                        </Row>
-                        <Row>
-                          <Col width="1.7em" height="1.5em" layoutType="Image" bindingId="BrandIcon" />
-                          <Col height="1.5em" layoutType="itemSecondary" bindingId="Brand" />
-                        </Row>
-                      </Col>
-                    </Row>
-                  </Col>
-                </Default>
-                <Apple>
                   <Col width="17.4em">
                     <Row>
                       <Col width="13.4em" height="2em" layoutType="itemTitle" bindingId="AssetNameShort" />
@@ -270,7 +233,7 @@
                       </Col>
                     </Row>
                   </Col>
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
           </Items>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getNotificationsForCard
@@ -57,13 +56,8 @@ jsonQuery.params = jsonParams;
 //DsLoUsrNotification_sf has not been moved to schemaVersion 2.0 yet because of open FWK Defect: 649615
 //DsLoUsrNotification has been moved to schemaVersion 2.0 hence parameterizing additional queries for R14
 
-if (Utils.isSfBackend()){
-  jsonQuery.cond = " AND Task.Status = 'Not Started'";
-}
-else{
-  jsonQuery.cond = " AND UsrNotification.IsRead = #isRead# ";
-  jsonQuery.params.push({"field" : "isRead", "value" : '0'});
-}
+jsonQuery.cond = " AND Task.Status = 'Not Started'";
+
 me.removeAllItems();
 
 var promise = Facade.getListAsync("LoUsrNotification",jsonQuery).then(
@@ -103,12 +97,8 @@ var promise = Facade.getListAsync("LoUsrNotification",jsonQuery).then(
         }
       }
 
-      if(Utils.isSfBackend()){
-        notifications[i].dueDateText = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByString(notifications[i].dueDate)), "date");
-      }
-      else{
-        notifications[i].dueDateText = Localization.localize(notifications[i].dueDate, "date");
-      }
+      notifications[i].dueDateText = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByString(notifications[i].dueDate)), "date");
+
     }
     me.addItems(notifications,jsonQuery.params);
     return me;

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function calculateTotalActivityDuration
@@ -48,7 +47,7 @@ function calculateTotalActivityDuration(){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var totalDuration = 0;
-var loActivities = me.getLoUsrDRActivity().getItemObjects();
+var loActivities = me.getLoUsrDRActivity().getItems();
 var dateTimeHelper = ApplicationContext.get("dateTimeHelper");
 var diff;
 var i;
@@ -57,26 +56,43 @@ for (var idxloActivities = 0; idxloActivities < loActivities.length; idxloActivi
   totalDuration = totalDuration + parseInt(loActivities[idxloActivities].getDuration(), 10);
 }
 
+// Total Activity Duration
 me.setTotalHours(Math.floor(totalDuration / 60));
 me.setTotalMinutes(totalDuration % 60);
 me.setTotalLineString(me.getTotalHours() + ' / ' + me.getTotalMinutes());
 
-//Update list item of daily report overview list
-if (Utils.isDefined(Framework.getProcessContext().dailyReportList) && Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent()) && Framework.getProcessContext().dailyReportList.getCurrent().getPKey() === me.getPKey()) {
-  Framework.getProcessContext().dailyReportList.getCurrent().setHours(me.getTotalHours().toString());
-  Framework.getProcessContext().dailyReportList.getCurrent().setMinutes(me.getTotalMinutes().toString());
-}
 
-if (me.getBoUserDocMeta().getUiGroup() !== "TimeCard" && ( Utils.isDefined(me.getWorkTimeFrom()) || Utils.isDefined(me.getWorkTimeThru()))) {
+// CUSTOM GRISI:
+// For Daily Reports that are not TimeCard, calculate Total Working Time
+// from Work Time From / Work Time Thru.
+// The overview list must display this working time instead of activity duration.
+if (me.getBoUserDocMeta().getUiGroup() !== "TimeCard" &&
+    Utils.isDefined(me.getWorkTimeFrom()) &&
+    Utils.isDefined(me.getWorkTimeThru())) {
+
   var timeFrom = Utils.convertAnsiTime2Time(me.getWorkTimeFrom());
   var timeThru = Utils.convertAnsiTime2Time(me.getWorkTimeThru());
-  diff = timeThru.getTime() - timeFrom.getTime();
-  var mins = (diff/1000)/60;
 
-  me.setTotalHours(Math.floor(mins/60));
-  me.setTotalMinutes(mins%60);
-  me.setTotalWorkingTime(me.getTotalHours() + ' / ' + me.getTotalMinutes());
+  diff = timeThru.getTime() - timeFrom.getTime();
+
+  var mins = Math.floor((diff / 1000) / 60);
+  var workingHours = Math.floor(mins / 60);
+  var workingMinutes = mins % 60;
+
+  // Total Working Time
+  me.setTotalWorkingTime(workingHours + ' / ' + workingMinutes);
+
+  // CUSTOM GRISI:
+  // Refresh Daily Report overview with Total Working Time.
+  if (Utils.isDefined(Framework.getProcessContext().dailyReportList) &&
+      Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent()) &&
+      Framework.getProcessContext().dailyReportList.getCurrent().getPKey() === me.getPKey()) {
+
+    Framework.getProcessContext().dailyReportList.getCurrent().setHours(workingHours.toString());
+    Framework.getProcessContext().dailyReportList.getCurrent().setMinutes(workingMinutes.toString());
+  }
 }
+
 
 if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
   var workingTimeInMnts = 0;
@@ -91,20 +107,28 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
     "description": "Hidden",
     "op": "EQ"
   }]);
-  if (hiddenItems.length > 0) {
+
+  if (hiddenItems && hiddenItems.length > 0) {
     var pkeys = [];
+
     for (i = 0; i < hiddenItems.length; i++) {
       pkeys.push(hiddenItems[i].getPKey());
     }
+
     if (pkeys.length > 0) {
       me.getLoUsrTimeEntry().removeItems(pkeys);
     }
   }
 
-  filterArray.push({ "usrTimeEntryMetaPKey": me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey(), "op": "EQ" });
+  filterArray.push({
+    "usrTimeEntryMetaPKey": me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey(),
+    "op": "EQ"
+  });
+
   var items = me.getLoUsrTimeEntry().getItemsByParamArray(filterArray);
 
-  if (items.length > 0) {
+  if (items && items.length > 0) {
+
     if (items[0].getSystemTimeThru() === Utils.getMinDate()) {
       diff = Math.abs(now_utc - Utils.convertAnsiDate2Date(items[0].getEffectiveUTCTimeFrom()));
       workingTimeInMnts = Math.floor((diff / 1000) / 60);
@@ -113,17 +137,25 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
       workingTimeInMnts = parseInt(items[0].getDuration(), 10);
     }
 
-    if(workingTimeInMnts >= 0) {
+    if (workingTimeInMnts >= 0) {
+
       me.setTotalWorkingTime(dateTimeHelper.getFormattedTimeString(workingTimeInMnts));
+
       //refresh master list in UI
-      if(Utils.isDefined(Framework.getProcessContext().dailyReportList) && Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent())) {
-        Framework.getProcessContext().dailyReportList.getCurrent().setHours(Math.floor(workingTimeInMnts/60));
-        Framework.getProcessContext().dailyReportList.getCurrent().setMinutes(workingTimeInMnts%60);
+      if (Utils.isDefined(Framework.getProcessContext().dailyReportList) &&
+          Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent())) {
+
+        Framework.getProcessContext().dailyReportList.getCurrent().setHours(Math.floor(workingTimeInMnts / 60));
+        Framework.getProcessContext().dailyReportList.getCurrent().setMinutes(workingTimeInMnts % 60);
       }
     }
     else {
+
       me.setTotalWorkingTime("00:00");
-      if(Utils.isDefined(Framework.getProcessContext().dailyReportList) && Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent())) {
+
+      if (Utils.isDefined(Framework.getProcessContext().dailyReportList) &&
+          Utils.isDefined(Framework.getProcessContext().dailyReportList.getCurrent())) {
+
         Framework.getProcessContext().dailyReportList.getCurrent().setHours("0");
         Framework.getProcessContext().dailyReportList.getCurrent().setMinutes("0");
       }
@@ -131,11 +163,17 @@ if (me.getBoUserDocMeta().getUiGroup() === "TimeCard") {
   }
 
   filterArray = [];
-  filterArray.push({ "productiveTimeEffect": "-1", "op": "EQ" });
+  filterArray.push({
+    "productiveTimeEffect": "-1",
+    "op": "EQ"
+  });
+
   items = me.getLoUsrTimeEntry().getItemsByParamArray(filterArray);
 
-  for (i = 0; i < items.length; i++) {
-    nonProdTimeInMnts += items[i].getDuration();
+  if (items && items.length > 0) {
+    for (i = 0; i < items.length; i++) {
+      nonProdTimeInMnts += items[i].getDuration();
+    }
   }
 
   //Set non productive time

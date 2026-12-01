@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAsync
@@ -63,16 +62,13 @@ if (
 
   //Unwrap parameters
   var newParams = jsonQuery;
-  if (Utils.isOldParamsFormat(jsonQuery)) {
-    newParams = Utils.convertDsParamsOldToNew(jsonQuery);
-  }
 
   var pKey = PKey.next();
   me.setPKey(pKey);
   var dDateFrom = me.getDateFrom();
   me.setDateFrom(dDateFrom);
-  me.setClbStatus("Planned");
-  me.setOriginalClbStatus("Planned");
+  me.setClbStatus(BLConstants.VISIT.STATUS_PLANNED);
+  me.setOriginalClbStatus(BLConstants.VISIT.STATUS_PLANNED);
   me.updateProperties(jsonQuery);
 
   // Determine substitution Info
@@ -122,7 +118,7 @@ if (
       //Set original responsible if a call is created in substitution
       if (
         !Utils.isEmptyString(newParams.substitutedUsrPKey) &&
-        (newParams.isManagedCustomer.getId() !== "1" ||
+        ((newParams.isManagedCustomer && newParams.isManagedCustomer.getId() !== "1") ||
           newParams.isSubstituted == "1")
       ) {
         me.setResponsiblePKey(newParams.substitutedUsrPKey);
@@ -138,7 +134,7 @@ if (
 
       me.setInitiatorPKey(currentUsrMainPKey);
 
-      //check if working in tour context
+/*       //check if working in tour context
       if (
         Utils.isDefined(
           ApplicationContext.get("currentTourPKey")
@@ -149,7 +145,8 @@ if (
         );
       } else {
         me.setTmgMainPKey(" ");
-      }
+      } */
+      me.setTmgMainPKey(" ");
 
       me.setCreationDateTime(Utils.createAnsiDateTimeNow());
       var jsonParams = me.prepareLookupsLoadParams(me);
@@ -194,7 +191,8 @@ if (
         else me.setDuration(me.getCallDuration(me.getDateFrom(), "00:00", me.getDateThru(), "00:00") + (24*60));
       }
 
-      if (me.getLuCallMeta().getCaptureProceedingTime() == "1") {
+      //StartTime must only be set if captureProceedingTime is enabled and "visit checkin /explicit visit start" is disabled
+      if (me.getLuCallMeta().getCaptureProceedingTime() == "1" && me.getLuCallMeta().getIsStartVisitRqrToCheckIn() == "0") {
         var currentDateTime = Utils.createDateNow();
         me.setStartTimeEffective(Utils.convertFullDate2Ansi(currentDateTime));
         me.setStartTimeEffectiveTimezoneOffset(currentDateTime.getTimezoneOffset());

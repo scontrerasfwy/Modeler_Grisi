@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function processValidateReasonCode
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {String} showMessage
  * @returns promise
+ * @description This function will validate the reason code and based on output received from reasonCodeItemValidation it will mark the item as valid or invalid. And also in case of releasing the order this will validate and show alert if any of the item is marked as invalid.
  */
 function processValidateReasonCode(showMessage){
     var me = this;
@@ -57,38 +57,46 @@ if(Utils.isDefined(showMessage)){
   showMessageInternal = showMessage;
 }
 
-if (me.getBoOrderMeta().getSdoSubType() == "Delivery"){
+if (me.getBoOrderMeta().getSdoSubType() == BLConstants.Order.DOCUMENT_TYPE_DELIVERY){
   // Get all order items
-  var validate = false;
-  var itemsMain = me.getLoItems();
-  var items = itemsMain.getAllItems();
-  var index;
+  let validate = false;
+  let itemsMain = me.getLoItems();
+  let items = itemsMain.getAllItems();
+  let promises = [];
+  let index;
 
-  for (index = 0; index < items.length; index++){
-    var item = items[index];
-    var itemMetas = me.getBoOrderMeta().getLoOrderItemMetas().getItemByPKey(item.getSdoItemMetaPKey());
-    var itemValidate = me.reasonCodeItemValidation(item, itemMetas, "0");
+  for (index = 0; index < items.length; index++) {
+    const item = items[index];
+    const itemMetas = me.getBoOrderMeta().getLoOrderItemMetas().getItemByPKey(item.getSdoItemMetaPKey());
+    
+    const newPromise = me.reasonCodeItemValidation(item, itemMetas, "1")
+      .then((value) => {
+        if (value) {
+          item.setModReasonEntered('PrioHigh24');
+        } else {
+          item.setModReasonEntered('EmptyImage');
+        }
+        validate = validate || value; 
+      })
+      promises.push(newPromise);
+  }
+  return when.all(promises).then(() => {
+    if (validate && showMessageInternal == "1") {
+      var buttonValues = {};
+      buttonValues[Localization.resolve("OK")] = "ok";
 
-    if(itemValidate){
-      item.setModReasonEntered('PrioHigh24');
+      return when(MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("CasSdoNoModReasonEnteredAfterEdit"), buttonValues)).then(
+        function (input) {
+          me.setSetPhaseInBeforeSave("0");
+          me.setValidateForRelease("0");
+          return "Cancel";
+        }
+      );
     }
     else{
-      item.setModReasonEntered('EmptyImage');
+      return promise;
     }
-    validate = validate || itemValidate;
-  }
-
-  if (validate && showMessageInternal == "1") {
-    var buttonValues = {};
-    buttonValues[Localization.resolve("OK")] = "ok";
-    promise = MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("CasSdoNoModReasonEnteredAfterEdit"), buttonValues).then(
-      function (input) {
-        //cancel release process
-        me.setSetPhaseInBeforeSave("0");
-        me.setValidateForRelease("0");
-        return "Cancel";
-      });
-  }
+  });
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -96,6 +104,4 @@ if (me.getBoOrderMeta().getSdoSubType() == "Delivery"){
     //               Add your customizing javaScript code above.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
-    return promise;
 }

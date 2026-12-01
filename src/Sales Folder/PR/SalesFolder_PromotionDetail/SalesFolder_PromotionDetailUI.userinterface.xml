@@ -93,21 +93,6 @@
                   <Col width="5em" layoutType="itemPrimary" bindingId="CostAmount" />
                   <Col width="6em" layoutType="itemPrimary" bindingId="CompensationMetaText" />
                 </Default>
-                <Apple>
-                  <Header>
-                    <Col bindingId="TacticMetaNameLabel" align="left" />
-                    <Col bindingId="DateFromLabel" align="left" />
-                    <Col bindingId="CostAmountLabel" align="left" />
-                    <Col bindingId="CompensationMetaTextLabel" align="left" />
-                  </Header>
-                  <Col width="12em" layoutType="itemPrimary" bindingId="TacticMetaName" />
-                  <Col width="7em" layoutType="itemPrimary">
-                    <Row bindingId="DateFrom" />
-                    <Row bindingId="DateThru" />
-                  </Col>
-                  <Col width="5em" layoutType="itemPrimary" bindingId="CostAmount" />
-                  <Col width="6em" layoutType="itemPrimary" bindingId="CompensationMetaText" />
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
@@ -125,21 +110,6 @@
                   <Col width="3.3em" layoutType="itemSecondary" bindingId="CostAmount" />
                   <Col width="5em" layoutType="itemSecondary" bindingId="CompensationMetaText" />
                 </Default>
-                <Apple>
-                  <Header>
-                    <Col bindingId="TacticMetaNameLabel" align="left" />
-                    <Col bindingId="DateFromLabel" align="left" />
-                    <Col bindingId="CostAmountLabel" align="left" />
-                    <Col bindingId="CompensationMetaTextLabel" align="left" />
-                  </Header>
-                  <Col flex="1" layoutType="itemSecondary" bindingId="TacticMetaName" />
-                  <Col width="5.2em" layoutType="itemSecondary">
-                    <Row bindingId="DateFrom" />
-                    <Row bindingId="DateThru" />
-                  </Col>
-                  <Col width="3.3em" layoutType="itemSecondary" bindingId="CostAmount" />
-                  <Col width="5em" layoutType="itemSecondary" bindingId="CompensationMetaText" />
-                </Apple>
               </Phone>
             </ItemListLayout>
             <Bindings>

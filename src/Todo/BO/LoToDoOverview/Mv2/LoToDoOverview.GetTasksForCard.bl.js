@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getTasksForCard
@@ -58,24 +57,13 @@ var convertedCardDate;
 jsonQuery.params = jsonParams;
 jsonQuery.teamList = teamList;
 
-if (Utils.isSfBackend()) {
-  convertedCardDate = Utils.convertForDBParam(cardDate, "DomDate");
-  jsonQuery.cond = " AND issuePhase IN (#released#, #initial#) AND Task.ActivityDate <> #minimumDate# AND Task.ActivityDate <= #cardDate# ";
-  jsonQuery.params.push({"field" : "released", "value" : 'Released'});
-  jsonQuery.params.push({"field" : "initial", "value" : 'initial'});
-  jsonQuery.params.push({"field" : "minimumDate", "value" : Utils.convertForDBParam(Utils.getMinDate(), "DomDate")});
-  jsonQuery.params.push({"field" : "cardDate", "value" : convertedCardDate});
-}
-else {
-  convertedCardDate = Utils.convertAnsiDate2Date(cardDate);
-  convertedCardDate.setHours(0, 0, 0, 0);
-  convertedCardDate = Utils.convertForDBParam(convertedCardDate, "DomDateTime");
-  jsonQuery.cond = " AND SvcTodo.IssuePhase IN (#released#, #initial#) AND DATETIME(SvcTodo.DueDate) <> #minimumDate# AND DATETIME(SvcTodo.DueDate) <= #cardDate# ";
-  jsonQuery.params.push({"field" : "released", "value" : 'Released'});
-  jsonQuery.params.push({"field" : "initial", "value" : 'initial'});
-  jsonQuery.params.push({"field" : "minimumDate", "value" : Utils.convertForDBParam(Utils.getMinDate(), "DomDate")});
-  jsonQuery.params.push({"field" : "cardDate", "value" : convertedCardDate});
-}
+convertedCardDate = Utils.convertForDBParam(cardDate, "DomDate");
+jsonQuery.cond = " AND issuePhase IN (#released#, #initial#) AND Task.ActivityDate <> #minimumDate# AND Task.ActivityDate <= #cardDate# ";
+jsonQuery.params.push({"field" : "released", "value" : 'Released'});
+jsonQuery.params.push({"field" : "initial", "value" : 'initial'});
+jsonQuery.params.push({"field" : "minimumDate", "value" : Utils.convertForDBParam(Utils.getMinDate(), "DomDate")});
+jsonQuery.params.push({"field" : "cardDate", "value" : convertedCardDate});
+
 me.removeAllItems();
 
 var promise = Facade.getListAsync("LoToDoOverview", jsonQuery).then(

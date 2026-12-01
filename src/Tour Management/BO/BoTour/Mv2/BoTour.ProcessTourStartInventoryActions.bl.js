@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function processTourStartInventoryActions
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @deprecated 'Tour Management' module no longer used (see 'Tour' module for DSD features)
  */
 function processTourStartInventoryActions(){
     var me = this;
@@ -89,12 +89,13 @@ var promise = BoFactory.loadObjectByParamsAsync("LoTruckLoadTemplates", jsonQuer
         "tmgMetaPKey": me.getTmgMetaPKey(),
         "considerMultipleWarehouses": me.getBoTourMeta().getConsiderMultipleWarehouses(),
         "startEtpWarehousePKey": me.getStartEtpWarehousePKey(),
+        "endEtpWarehousePKey": me.getEndEtpWarehousePKey(),
         "etpVehicleTruckPKey": me.getEtpVehicleTruckPKey(),
         "defaultEtpVehicleTruckPKey": me.getDefaultEtpVehicleTruckPKey(),
         "driverName":me.getDriver()
       });
 
-      ApplicationContext.set('currentTour', lu);
+      ApplicationContext.set(BLConstants.APPCTX.DSD.CURRENT_TOUR, lu);
 
       var deferreds = [];
 

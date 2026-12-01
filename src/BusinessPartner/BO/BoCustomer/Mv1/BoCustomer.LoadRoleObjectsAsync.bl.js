@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadRoleObjectsAsync
@@ -54,38 +53,86 @@ var objectState = me.getObjectStatus();
 var defereds = [];
 
 if(bReload == "1" || !Utils.isDefined(me.getBoOrderRole())) {
-  defereds.push(BoFactory.loadObjectByParamsAsync(BO_ORDERROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadObjectByParamsAsync(BO_ORDERROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (boOrderRole) {
       me.setBoOrderRole(boOrderRole);
     }));
 }
 if(bReload == "1" || !Utils.isDefined(me.getBoCustomerRole())) {
-  defereds.push(BoFactory.loadObjectByParamsAsync(BO_CUSTOMERROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadObjectByParamsAsync(BO_CUSTOMERROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (boCustomerRole) {
       me.setBoCustomerRole(boCustomerRole);
     }));
 }
 if(bReload == "1" || !Utils.isDefined(me.getBoPayerRole())) {
-  defereds.push(BoFactory.loadObjectByParamsAsync(BO_PAYERROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadObjectByParamsAsync(BO_PAYERROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (boPayerRole) {
       me.setBoPayerRole(boPayerRole);
     }));
 }
 if(bReload == "1" || !Utils.isDefined(me.getBoDeliveryRole())) {
-  defereds.push(BoFactory.loadObjectByParamsAsync(BO_DELIVERYROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadObjectByParamsAsync(BO_DELIVERYROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (boDeliveryRole) {
       me.setBoDeliveryRole(boDeliveryRole);
       me.getBoDeliveryRole().onSdoSplittingOptionChanged();
     }));
 }
 if(bReload == "1" || !Utils.isDefined(me.getLoBpaRole())) {
-  defereds.push(BoFactory.loadListAsync(LO_BPAROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadListAsync(LO_BPAROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (loBpaRoleJson) {
       me.setLoBpaRole(loBpaRoleJson);
     }));
 }
 if(bReload == "1" || !Utils.isDefined(me.getBoStoreRole())) {
-  defereds.push(BoFactory.loadObjectByParamsAsync(BO_STOREROLE, me.getQueryBy("customerPKey", me.getPKey())).then(
+  defereds.push(BoFactory.loadObjectByParamsAsync(BO_STOREROLE, {
+    params: [
+      {
+        field: "customerPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (boStoreRole) {
       me.setBoStoreRole(boStoreRole);
     }));

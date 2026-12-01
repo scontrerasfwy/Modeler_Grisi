@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -54,9 +53,6 @@ function afterLoadAsync(result, context){
 var newParams;
 if (Utils.isDefined(context.jsonQuery)) {
   newParams = context.jsonQuery;
-  if (Utils.isOldParamsFormat(newParams)) {
-    newParams = Utils.convertDsParamsOldToNew(newParams);
-  }
 }
 var promise = Facade.getObjectAsync(BO_SYSRELEASEPROCESS, context.jsonQuery).then(
   function(selfJson) {
@@ -68,7 +64,15 @@ var promise = Facade.getObjectAsync(BO_SYSRELEASEPROCESS, context.jsonQuery).the
     if (me.afterInitialize) {
       me.afterInitialize.apply(me, [context]);
     }
-    return BoFactory.loadListAsync(LO_SYSRELEASEPROCESSSTEP, me.getQueryBy("sysReleaseProcessPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_SYSRELEASEPROCESSSTEP, {
+      params: [
+        {
+          field: "sysReleaseProcessPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function(loSysReleaseProcessStepJson) {
     if (Utils.isDefined(loSysReleaseProcessStepJson)) {
@@ -85,14 +89,10 @@ var promise = Facade.getObjectAsync(BO_SYSRELEASEPROCESS, context.jsonQuery).the
 
     if(Utils.isDefined(newParams.phaseFilter) && !Utils.isEmptyString(newParams.phaseFilter)) {
 
-      if (Utils.isSfBackend()) {
-        var additionalCondition = " AND ReferenceObjectPhase = #phaseFilter# " ;
-        signatureBlobParams.push({"field" : "phaseFilter", "value" : newParams.phaseFilter});
-        signatureBlobParams.push({"field": "additionalCondition", "value": additionalCondition});
-      }
-      else {
-        signatureBlobParams.push({"field": "additionalCondition", "value": "AND ReferenceObjectPhase='" + newParams.phaseFilter + "'" });
-      }
+      var additionalCondition = " AND ReferenceObjectPhase = #phaseFilter# " ;
+      signatureBlobParams.push({"field" : "phaseFilter", "value" : newParams.phaseFilter});
+      signatureBlobParams.push({"field": "additionalCondition", "value": additionalCondition});
+
     }
     signatureBlobQuery.params = signatureBlobParams;
     return BoFactory.loadListAsync(LO_SYSSIGNATUREBLOB, signatureBlobQuery);
@@ -126,26 +126,14 @@ var promise = Facade.getObjectAsync(BO_SYSRELEASEPROCESS, context.jsonQuery).the
     var signatureAttributeQuery = {};
     var referencePKey = "";
 
-    if (!Utils.isSfBackend()) {
-      referencePKey = newParams.referenceObject.getPKey();
-    }
-    else {
-      if (Utils.isDefined(me.getLoSysSignatureBlob())) {
-        var signatureBlobItems = me.getLoSysSignatureBlob().getAllItems();
-        if(signatureBlobItems.length > 0) {
-          referencePKey = signatureBlobItems[0].getSignaturePKey();
-        }
+    if (Utils.isDefined(me.getLoSysSignatureBlob())) {
+      var signatureBlobItems = me.getLoSysSignatureBlob().getAllItems();
+      if(signatureBlobItems.length > 0) {
+        referencePKey = signatureBlobItems[0].getSignaturePKey();
       }
     }
 
     signatureAttributeParams.push({"field": "referencePKey", "value": referencePKey});
-
-    //Reference object phase is part of signature object in CGCloud.
-    if (!Utils.isSfBackend()) {
-      if(Utils.isDefined(newParams.phaseFilter) && !Utils.isEmptyString(newParams.phaseFilter)) {
-        signatureAttributeParams.push({"field": "additionalCondition", "value": "AND ReferenceObjectPhase='" + newParams.phaseFilter + "'"});
-      }
-    }
 
     signatureAttributeQuery.params = signatureAttributeParams;
     return BoFactory.loadListAsync(LO_SYSSIGNATUREATTRIBUTE, signatureAttributeQuery);

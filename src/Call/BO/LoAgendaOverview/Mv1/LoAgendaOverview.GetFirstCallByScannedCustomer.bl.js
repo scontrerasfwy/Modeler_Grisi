@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getFirstCallByScannedCustomer
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {String} customerPKey
+ * @description Returns the first callPKey matching the filters - bpaMainPKey, dateFrom and clbStatus
  * @returns promise
  */
 function getFirstCallByScannedCustomer(customerPKey){
@@ -53,7 +53,7 @@ function getFirstCallByScannedCustomer(customerPKey){
 var promise;
 var callPKey = "";
 
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
+/* if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
    Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus') === "Running")
 {
   promise = BoFactory.loadObjectByParamsAsync("LoTourRelatedCalls", {"TmgMainPKey" : ApplicationContext.get('currentTourPKey')})
@@ -81,8 +81,8 @@ else
   if(me.getAllItems().length > 0)
   {
     //Filter on Current Date
-    var dToday = Utils.isSfBackend() ? Utils.createAnsiDateToday() : Utils.createAnsiDateTimeToday();
-    me.setFilterArray([ {"bpaMainPKey" : customerPKey, "op" : "EQ"}, {"dateFrom" : dToday, "op" : "EQ"}, {"clbStatus" : "Planned", "op": "EQ"} ]);
+    var dToday = Utils.createAnsiDateToday();
+    me.setFilterArray([ {"bpaMainPKey" : customerPKey, "op" : "EQ"}, {"dateFrom" : dToday, "op" : "EQ"}, {"clbStatus" : BLConstants.VISIT.STATUS_PLANNED, "op": "EQ"} ]);
 
     if (me.getItemObjects().length > 0) 
     {
@@ -95,7 +95,26 @@ else
   }
 
   promise = when.resolve(callPKey);
+} */
+
+me.orderBy({"dateFrom":"ASC", "timeFrom":"ASC"});
+
+if(me.getAllItems().length > 0)
+{
+  //Filter on Current Date
+  var dToday = Utils.createAnsiDateToday();
+  me.setFilterArray([ {"bpaMainPKey" : customerPKey, "op" : "EQ"}, {"dateFrom" : dToday, "op" : "EQ"}, {"clbStatus" : BLConstants.VISIT.STATUS_PLANNED, "op": "EQ"} ]);
+
+  if (me.getItems().length > 0) {
+    callPKey = me.getItems()[0].getPKey();
+  }
+
+  me.resetFilter("bpaMainPKey");
+  me.resetFilter("dateFrom");
+  me.resetFilter("clbStatus");
 }
+
+promise = when.resolve(callPKey);
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

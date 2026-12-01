@@ -374,12 +374,6 @@
       <Empty value="" />
     </Initializer>
   </Domain>
-  <Domain name="DomCusTipoCliente" baseType="Toggle" length="30">
-    <Initializer>
-      <Default value="' '" />
-      <Empty value="" />
-    </Initializer>
-  </Domain>
   <Domain name="DomBpaCompanyType" baseType="Toggle" length="30">
     <Initializer>
       <Default value="'Retailer'" />
@@ -7856,7 +7850,26 @@
       <Empty value="" />
     </Initializer>
   </Domain>
+  <Domain name="DomBluetoothDevice" baseType="Toggle" length="20">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+  <Domain name="DomTourCheckType" baseType="Toggle" length="20">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+  <Domain name="DomTourCheckUsage" baseType="Toggle" length="20">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
 
+  
   <Domain name="DomCusSex" baseType="String" length="15">
     <Initializer>
       <Default value="' '" />
@@ -8013,5 +8026,75 @@
       <Empty value="" />
     </Initializer>
   </Domain>
+
+   <Domain name="DomCusTipoCliente" baseType="Toggle" length="30">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <!-- Canal de Distribución -->
+  <Domain name="DomCusCanalDistribucion" baseType="Toggle" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <!-- Oficina de Ventas -->
+  <Domain name="DomCusOfficeSales" baseType="Toggle" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <Domain name="DomCusMotivoBajaTask" baseType="String" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <!-- new custom -->
+
+  <Domain name="DomCusActivityResolved" baseType="String" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
   
+  <Domain name="DomCusNonExecutionReasonContest" baseType="String" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+  
+  <Domain name="DomCusNonExecutionReasonOffer" baseType="String" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <Domain name="DomCusReasonNotTakInventory" baseType="String" length="255">
+    <Initializer>
+      <Default value="' '" />
+      <Empty value="" />
+    </Initializer>
+  </Domain>
+
+  <Domain name="DomCusOfferName" baseType="String" length="1300">
+  <Initializer>
+    <Default value="' '" />
+    <Empty value="" />
+  </Initializer>
+  </Domain>
+
+
+  
+    
 </DomainRepository>

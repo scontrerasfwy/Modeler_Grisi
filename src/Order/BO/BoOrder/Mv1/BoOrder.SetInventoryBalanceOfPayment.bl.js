@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setInventoryBalanceOfPayment
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {DomPKey} paymentPKey
+ * @description Checks if an Inventory with the same keys already exists. If it does, retrieves the Inventory ID and balance. If it doesn't, sets the Inventory ID to empty and the balance to zero.
  * @returns promise
  */
 function setInventoryBalanceOfPayment(paymentPKey){
@@ -49,7 +49,7 @@ function setInventoryBalanceOfPayment(paymentPKey){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var promise;
+var promise;
 
 var ivcMetaPKeys = [];
 var usrMainPKeys = [];
@@ -96,34 +96,19 @@ if (Utils.isDefined(paymentPKey)) {
       "field" : "prdMainPKeys",
       "value" : "' '"
     });
-    if (!Utils.isSfBackend()) {
-      jsonParamsForFinding.push({
-        "field" : "tmgTourPKeys",
-        "value" : "'" + tmgTourPKeys.join("','") + "'"
-      });
-      jsonParamsForFinding.push({
-        "field" : "etpVehiclePKeys",
-        "value" : "'" + etpVehiclePKeys.join("','") + "'"
-      });
-      jsonParamsForFinding.push({
-        "field" : "addCond_Currency",
-        "value" : " AND IvcMain.Currency = '" + liOrderPayment.getCurrency() + "' "
-      });
-    }      
-    else {
-      jsonParamsForFinding.push({
-        "field" : "addCond_Tour",
-        "value" : " AND Inventory__c.Tour__c = ' ' "
-      });
-      jsonParamsForFinding.push({
-        "field" : "addCond_Vehicle",
-        "value" : " AND Inventory__c.Vehicle__c = ' ' "
-      });
-     jsonParamsForFinding.push({
-        "field" : "addCond_OrderCurrency",
-        "value" : " AND Inventory__c.Currency__c = '" + me.getCurrency() + "' "
-      });
-    }
+    jsonParamsForFinding.push({
+      field: "tmgTourPKeys",
+      value: "'" + tmgTourPKeys.join("','") + "'",
+    });
+    jsonParamsForFinding.push({
+      field: "etpVehiclePKeys",
+      value: "'" + etpVehiclePKeys.join("','") + "'",
+    });
+    jsonParamsForFinding.push({
+      "field" : "addCond_OrderCurrency",
+      "value" : " AND Inventory__c.Currency__c = '" + me.getCurrency() + "' "
+    });
+    
 
     jsonQueryForFinding.params = jsonParamsForFinding;
 

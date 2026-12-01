@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getMEParamsForProposalList
+ * @deprecated
  * @this LoOrderItems
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -49,7 +49,12 @@ function getMEParamsForProposalList(jsonParams, criterionFilterValue){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+
 var mergePropertyFilter = "FILTER";
 var mergePropertyExclude = "EXCLUDE";
 var mergePropertyNone = "NONE";
@@ -239,27 +244,6 @@ if ((!((phase == BLConstants.Order.PHASE_RELEASED) || (phase == BLConstants.Orde
     mergeEngineParams.push(me.getDSForPromotion(mergePropertyNone, customerPKey, commitDate));
   }
 
-  //Customer Assortment is not implemented for CGCloud
-  if (!(Utils.isSfBackend())) {
-
-    //Customer Selling Assortment
-    if (useBpaAssortment == 1 ||filterByBpaAssortment == 1) {
-      var dsForCustomerAssortment;
-      var prdProposalItemMetaPosition = mainItemTemplate.getPrdProposalItemMetaPosition();
-      var useAssortmentSdoItem = mainItemTemplate.getUseAssortmentSdoItem();
-
-      if (filterByBpaAssortment == 1) {
-        dsForCustomerAssortment = me.getDSForCustomerAssortment(mergePropertyFilter, customerPKey, prdProposalItemMetaPosition, useAssortmentSdoItem);
-      }
-      else {
-        dsForCustomerAssortment = me.getDSForCustomerAssortment(mergePropertyNone, customerPKey, prdProposalItemMetaPosition, useAssortmentSdoItem);
-      }
-
-
-      //add to ME-Params
-      mergeEngineParams.push(dsForCustomerAssortment);
-    }
-  }
   //Sales Document Assortment
   if (useSalesDocAssortment == 1 || filterBySdoAssortment == 1) {
     var dsForSdoAssortment;

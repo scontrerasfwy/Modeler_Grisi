@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getScannedProducts
@@ -44,6 +43,7 @@
  * @param {String} uoMScanDefaultUnit
  * @param {String} processType
  * @returns promise
+ * @description This function gets the scanned products based on the EAN, uoMScanBehavior, uoMScanDefaultUnit, and processType.
  */
 function getScannedProducts(eAN, uoMScanBehavior, uoMScanDefaultUnit, processType){
     var me = this;
@@ -61,21 +61,12 @@ jsonQuery.eAN = eAN;
 jsonQuery.additionalCondition = "";
 
 if (uoMScanBehavior === "Current"){
-  if (Utils.isSfBackend()) {
-    jsonQuery.additionalCondition = " AND Unit_of_Measure__c.Unit_Type__c = #uoMScanDefaultUnit# ";
-  }
-  else {
-    jsonQuery.additionalCondition = " AND PrdLogistic.UnitType = #uoMScanDefaultUnit# ";
-  }
+  jsonQuery.additionalCondition = " AND Unit_of_Measure__c.Unit_Type__c = #uoMScanDefaultUnit# ";
   jsonParams.push({"field" : "uoMScanDefaultUnit", "value" : uoMScanDefaultUnit});
 }
 else if (uoMScanBehavior === "Standard"){
-  if (Utils.isSfBackend()) {
-    jsonQuery.additionalCondition = " AND Unit_of_Measure__c.Is_Order_Unit__c = #isOrderUnit# ";    
-  }
-  else {
-    jsonQuery.additionalCondition = " AND PrdLogistic.IsOrderUnit = #isOrderUnit# ";
-  }
+  jsonQuery.additionalCondition = " AND Unit_of_Measure__c.Is_Order_Unit__c = #isOrderUnit# ";    
+
   jsonParams.push({"field" : "isOrderUnit", "value" : '1'});
 }
 

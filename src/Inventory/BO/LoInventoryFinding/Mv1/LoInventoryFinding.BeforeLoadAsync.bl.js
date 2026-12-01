@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -54,14 +53,21 @@ var newParams;
 
 if (Utils.isDefined(context.jsonQuery)) {
   newParams = context.jsonQuery;
-  if (Utils.isOldParamsFormat(newParams)) {
-    newParams = Utils.convertDsParamsOldToNew(newParams);
-  }
 }
 
 //check if product list is defined
 if(Utils.isDefined(newParams) && Utils.isDefined(newParams.prdMainPKeys)) {
   newParams.addCond_PrdMainPKeys = 'AND IvcMain.PrdMainPKey IN (' + newParams.prdMainPKeys +')';
+}
+
+//check if tour list is defined
+if(Utils.isDefined(newParams) && Utils.isDefined(newParams.tmgTourPKeys)) {
+  newParams.addCond_Tour = 'AND Inventory__c.Tour__c IN (' + newParams.tmgTourPKeys +')';
+}
+
+//check if vehicle list is defined
+if(Utils.isDefined(newParams) && Utils.isDefined(newParams.etpVehiclePKeys)) {
+  newParams.addCond_Vehicle = 'AND Inventory__c.Vehicle__c IN (' + newParams.etpVehiclePKeys +')';
 }
 
 context.jsonQuery = newParams;

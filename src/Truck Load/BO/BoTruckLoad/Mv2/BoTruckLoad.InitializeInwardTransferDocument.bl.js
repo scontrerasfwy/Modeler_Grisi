@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function initializeInwardTransferDocument
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} outwardDocumentBO
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function initializeInwardTransferDocument(outwardDocumentBO){
     var me = this;
@@ -60,15 +60,15 @@ var etpWarehousePKey = "";
 var jsonParams = [];
 var jsonQuery = {};
 
-if (
+/* if (
   Utils.isDefined(ApplicationContext.get("currentTourPKey")) &&
   !Utils.isEmptyString(ApplicationContext.get("currentTourPKey"))
 ) {
   tourPKey = ApplicationContext.get("currentTourPKey");
-}
+} */
 
-if (Utils.isDefined(ApplicationContext.get("currentTour"))) {
-  etpWarehousePKey = ApplicationContext.get("currentTour").getStartEtpWarehousePKey();
+if (Utils.isDefined(ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR))) {
+  etpWarehousePKey = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getStartEtpWarehousePKey();
 }
 
 jsonParams.push({ field: "tmgMainPKey", value: tourPKey });
@@ -114,7 +114,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "BoWorkflow",
-      me.getQueryBy("pKey", me.getWfeWorkflowPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getWfeWorkflowPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (boWorkflow) {
@@ -129,7 +137,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       BO_ORDERMETA,
-      me.getQueryBy("pKey", me.getSdoMetaPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getSdoMetaPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (boOrderMeta) {

@@ -31,9 +31,9 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
+ * @description Loads and configures context menu items (Cancel, Delete, Copy) for issue overview based on user permissions and issue state
  * @function beforeLoadAsync
  * @this LoIssueOverViewContextMenu
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
@@ -80,22 +80,19 @@ var menuEntry2 = {
   "actionEnabled" : "0"
 };
 
-if (Utils.isOldParamsFormat(context.jsonQuery)) {
-  newParams = Utils.convertDsParamsOldToNew(context.jsonQuery);
-  context.jsonQuery = newParams;
-}
 
-var promise = BoFactory.loadObjectByParamsAsync("BoWorkflow", me.getQueryBy("pKey", context.jsonQuery.wfeWorkflowPKey)).then(
+var promise = BoFactory.loadObjectByParamsAsync("BoWorkflow", {
+  params: [
+    {
+      field: "pKey",
+      value: context.jsonQuery.wfeWorkflowPKey,
+      operator: "EQ"
+    }
+  ]
+}).then( 
   function (object) {
     var nextStates = object.getNextStatesByStateType(context.jsonQuery.actualStatePKey, "Cancelled");
     var user = ApplicationContext.get('user');
-    if (Utils.isCasBackend()) {
-      var activeBySubstitution = false;
-
-      if (context.jsonQuery.substitutionStatus === "Active_Substitute" || context.jsonQuery.substitutionStatus === "Active_Substituted") {
-        activeBySubstitution = true;
-      }
-    }
 
     var jsonQuery = context.jsonQuery;
     var phase = jsonQuery.issuePhase.getText().toLowerCase();

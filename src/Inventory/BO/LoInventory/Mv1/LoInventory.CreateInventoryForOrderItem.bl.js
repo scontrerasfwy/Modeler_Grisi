@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createInventoryForOrderItem
@@ -54,6 +53,7 @@ function createInventoryForOrderItem(orderItem, ivcInformation, recordTypeId){
 var ivcMetaByItemMeta;
 var ivcMainPKey;
 var jsonIvcData = {};
+var productId = me.fetchProductId(orderItem);
 
 ivcMetaByItemMeta = ivcInformation.ivcMetaByItemMeta;
 
@@ -70,7 +70,7 @@ if(Utils.isDefined(ivcMetaByItemMeta)) {
       if(currentInventoryItem.getIvcMetaPKey() === ivcMetaByItemMeta.getIvcMetaPKey() &&
          currentInventoryItem.getUsrMainPKey() === ivcMetaByItemMeta.getUsrMainPKey() &&
          currentInventoryItem.getBpaMainPKey() === ivcMetaByItemMeta.getBpaMainPKey() &&
-         currentInventoryItem.getPrdMainPKey() === orderItem.getPrdMainPKey() &&
+         currentInventoryItem.getPrdMainPKey() === productId &&
          currentInventoryItem.getTmgTourPKey() === ivcMetaByItemMeta.getTmgTourPKey() &&
          currentInventoryItem.getEtpVehiclePKey() === ivcMetaByItemMeta.getEtpVehiclePKey()) {
         ivcMainPKey = currentInventoryItem.getPKey();
@@ -86,9 +86,9 @@ if(Utils.isDefined(ivcMetaByItemMeta)) {
       jsonIvcData.ivcMetaPKey = ivcMetaByItemMeta.getIvcMetaPKey();
       jsonIvcData.usrMainPKey = ivcMetaByItemMeta.getUsrMainPKey();
       jsonIvcData.bpaMainPKey = ivcMetaByItemMeta.getBpaMainPKey();
-      jsonIvcData.prdMainPKey = orderItem.getPrdMainPKey();
+      jsonIvcData.prdMainPKey = productId;
       jsonIvcData.phase = "Active";
-      jsonIvcData.validFrom = Utils.createAnsiDateToday();
+      jsonIvcData.validFrom = Utils.addDays2AnsiDate(Utils.createAnsiDateToday(), -1);
       jsonIvcData.validThru = Utils.getMaxDate();
       jsonIvcData.invalid = "0";
       jsonIvcData.salesOrg = ApplicationContext.get('user').getBoUserSales().getSalesOrg();

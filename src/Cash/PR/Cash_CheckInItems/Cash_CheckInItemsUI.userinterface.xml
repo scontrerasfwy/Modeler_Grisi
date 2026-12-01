@@ -46,47 +46,9 @@
                   <Col width="8.7em" layoutType="itemImportantValue" bindingId="ActualAmount" />
                   <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
                 </Default>
-                <Android>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="HierarchyIcon" />
-                  <Col width="6em">
-                    <Row layoutType="itemValue" bindingId="Type" />
-                    <Row layoutType="itemSecondary" bindingId="ExpenseType" />
-                    <Row layoutType="itemSecondary" bindingId="CustomerName" />
-                    <Row layoutType="itemSecondary" bindingId="InvoiceId" />
-                  </Col>
-                  <Col width="5.5em" layoutType="itemImportantValueSmall itemRight" bindingId="ExpectedAmount" />
-                  <Col width="8.7em" layoutType="itemImportantValue" bindingId="ActualAmount" />
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                </Android>
-                <Apple>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="HierarchyIcon" />
-                  <Col width="6em">
-                    <Row layoutType="itemValue" bindingId="Type" />
-                    <Row layoutType="itemSecondary" bindingId="ExpenseType" />
-                    <Row layoutType="itemSecondary" bindingId="CustomerName" />
-                    <Row layoutType="itemSecondary" bindingId="InvoiceId" />
-                  </Col>
-                  <Col width="5.5em" layoutType="itemImportantValueSmall itemRight" bindingId="ExpectedAmount" />
-                  <Col width="8.7em" layoutType="itemImportantValue" bindingId="ActualAmount" />
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="0.5em" height="1.7em" layoutType="Image" bindingId="HierarchyIcon" />
-                  <Col width="6em">
-                    <Row layoutType="itemValueSmall" bindingId="Type" />
-                    <Row layoutType="itemSecondary" bindingId="ExpenseType" />
-                    <Row layoutType="itemSecondarySmall" bindingId="CustomerName" />
-                    <Row layoutType="itemSecondarySmall" bindingId="InvoiceId" />
-                  </Col>
-                  <Col width="9em">
-                    <Row layoutType="itemRight itemImportantValueSmall" bindingId="ActualAmount" />
-                    <Row layoutType="itemRight itemImportantValueSmall" bindingId="ExpectedAmount" />
-                  </Col>
-                  <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                </Default>
-                <Apple>
                   <Col width="0.5em" height="1.7em" layoutType="Image" bindingId="HierarchyIcon" />
                   <Col width="4.5em">
                     <Row layoutType="itemValueSmall" bindingId="Type" />
@@ -99,7 +61,7 @@
                     <Row layoutType="itemRight itemImportantValueSmall" bindingId="ExpectedAmount" />
                   </Col>
                   <Col width="1em" height="1.7em" layoutType="Image" bindingId="ModReasonEntered" />
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
           </Items>

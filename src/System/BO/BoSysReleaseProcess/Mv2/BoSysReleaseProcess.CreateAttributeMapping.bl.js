@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAttributeMapping
@@ -59,23 +58,23 @@ if(me.getReadOnlyMode() != "1"){
       attrList = me.createAttrMappingTourStartEnd();
       break;
 
-    case "ProductCheckOut":
+    case BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT:
       attrList = me.createAttrMappingProductCheckOut();
       break;
 
-    case "ProductCheckIn":
+    case BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_IN:
       attrList = me.createAttrMappingProductCheckIn();
       break;
 
-    case "TruckAudit":
+    case BLConstants.Order.DOCUMENT_TYPE_TRUCK_AUDIT:
       attrList = me.createAttrMappingTruckAudit();
       break;
 
-    case "CashCheckOut":
+    case BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_OUT:
       attrList = me.createAttrMappingCashCheckOut();
       break;
 
-    case "CashCheckIn":
+    case BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_IN :
       attrList = me.createAttrMappingCashCheckIn();
       break;
 
@@ -108,10 +107,6 @@ if(me.getReadOnlyMode() != "1"){
       var toggleItem = keys[i];
       var value = attrList.get(toggleItem);
       var referencePKey = "";
-
-      if (!Utils.isSfBackend()){
-        referencePKey = newParams.referenceObject.getPKey();
-      }
 
       var referenceObjectPhase=" ";
       if(Utils.isDefined(me.getReferenceObject().getPhase)){

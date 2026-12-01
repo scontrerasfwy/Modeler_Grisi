@@ -31,10 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateMandatoryQuestions
+ * @description Ensures all mandatory questions are answered during call completion.  Loads, evaluates, and validates questions from job definitions, collecting errors if any are missing.  
+ * Also handles job list demagnetization for detached jobs before validating mandatory surveys.  
  * @this BoCall
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -54,8 +55,7 @@ var newError;
 var promise;
 var storeQuestions = []; 
 var posQuestions = [];
-
-if (me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed") {
+if (me.isCallCompletion()) {
   promise = me.getBoJobManager().loadAndSetPrerequisites("Questions")
     .then(function() {
     var liJobDef;
@@ -111,7 +111,6 @@ if (me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed") 
 
     // Store existing job list jobs count in dictionary
     var prevQuestionCountDict = Utils.createDictionary();
-
     existingJobListJobsItems.forEach(function(jobListJob) {
       if(!prevQuestionCountDict.containsKey(jobListJob.getJobDefinitionPKey())) {
         prevQuestionCountDict.add(jobListJob.getJobDefinitionPKey(), 1);
@@ -129,7 +128,6 @@ if (me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed") 
 
         questionsCount = questionCountDict.containsKey(liJobDef.getJobDefinitionPKey()) ? questionCountDict.get(liJobDef.getJobDefinitionPKey()) : 0;
         previousQuestionsCount = prevQuestionCountDict.containsKey(liJobDef.getJobDefinitionPKey()) ? prevQuestionCountDict.get(liJobDef.getJobDefinitionPKey()) : 0;
-
         if(Utils.isEmptyString(liJobDef.getPosType()) && Utils.isEmptyString(liJobDef.getPosMetaPKey()) && liJobDef.getPOS() == "1") {
           // When question is present in all pos
           expectedQuestionCount = posCount;
@@ -178,6 +176,7 @@ if (me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed") 
                   "messageID": "CasClbNotAllMandatoryStoreQuestionsAnswered",
                   "messageParams":{"questions":"\n" + storeQuestions.join("\n") + "\n"}};
       messageCollector.add(newError);
+      boJobManager.getLoPOS().setCurrent(undefined); 
     }
     if (posQuestions.length > 0) {
       newError = {"level": "error", 
@@ -186,6 +185,7 @@ if (me.getClbStatus()==="Completed" && me.getOriginalClbStatus()!=="Completed") 
                   "messageID": "CasClbNotAllMandatoryPOSQuestionsAnswered",
                   "messageParams":{"questions":"\n" + posQuestions.join("\n") + "\n"}};
       messageCollector.add(newError);
+      boJobManager.getLoPOS().setCurrent(undefined); 
     }
     return me.validateMandatorySurveys();
   }).then(function(surveyMessageCollector) {

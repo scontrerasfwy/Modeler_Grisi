@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -59,22 +58,11 @@ function beforeSaveAsync(context){
 
 var promise;
 
-// SF/CASDIF: General Dif
-if (Utils.isSfBackend()) {
-  promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
-    function (helper) {
-      return helper.saveTrackedObject(me, [{name: "text", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getText()}]);
-    });
-}
-else {
-  if (Utils.isDefined(me.getDueDate()) && Utils.getMinDateAnsi() == me.getDueDate()) {
-    me.setDueDate(Utils.convertDateTime2Ansi(Utils.convertAnsiDate2Date(me.dueDate)));
-  }
-  promise = Facade.saveObjectAsync(me).then(
-    function () {
-      return when.resolve(true);
-    });
-}
+promise = BoFactory.createObjectAsync("BoSfHelper", {}).then(
+  function (helper) {
+    return helper.saveTrackedObject(me, [{name: "text", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getText()}]);
+});
+
 
 //Resolve all promisises - Workaround for TQ Save.
 promise = promise.then(
@@ -88,17 +76,6 @@ promise = promise.then(
 
       if (Utils.isDefined(me.getLoIssueAttachments())) {
         promises.push(me.getLoIssueAttachments().saveAsync());
-      }
-
-      //Recent state and Atm Attachment not supported
-      if (!Utils.isSfBackend()) {
-        if (Utils.isDefined(me.getLoRecentState())) {
-          promises.push(me.getLoRecentState().saveAsync());
-        }
-
-        if (Utils.isDefined(me.getLoAtmAttachment())) {
-          promises.push(me.getLoAtmAttachment().saveAsync());
-        }
       }
     }
 

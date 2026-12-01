@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function resetMergeEngineInvalidated
@@ -41,6 +40,12 @@
  * @namespace CORE
  * @param {String} addProductCriterionAttribute
  * @returns promise
+ * @description This method is called only for non-Initial orders,
+ * since in this case temp table returns missing information for those persisted reward 
+ * products which are not part of tactic.
+ * Hence, we will set the missing information of such products in this function.
+ * 
+ * This function receives Criterion Attribute as an input which is used to load product information.
  */
 function resetMergeEngineInvalidated(addProductCriterionAttribute){
     var me = this;
@@ -49,28 +54,15 @@ function resetMergeEngineInvalidated(addProductCriterionAttribute){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-/* This method is called only for non-Initial orders,
-since in this case temp table returns missing information for those persisted reward products which are not part of tactic.
-Hence, we will set the missing information of such products in this function.
-
-This function receives Criterion Attribute as an input which is used to load product information. */
 
 var promise = when.resolve();
 var jsonParams = [];
 var jsonQuery = {};
-var columnName = "";
 
-if(Utils.isSfBackend()){
-  columnName = "Order_Item__c.Id";
-}
-else{
-  columnName = "SdoItem.PKey";
-}
 
 var invalidItems = me.getAllItems().filter(function(item){return item.mergeEngine_invalidated == '1';});
 var invalidItemPKeys = invalidItems.map(function(item){return item.getPKey();});
-var addCondSdoItemPKeys = columnName + " IN ('" + invalidItemPKeys.toString() + "') ";
+  var addCondSdoItemPKeys = "Order_Item__c.Id IN ('" + invalidItemPKeys.toString() + "') ";
 
 jsonParams.push({
   "field" : "addCondSdoItemPKeys",

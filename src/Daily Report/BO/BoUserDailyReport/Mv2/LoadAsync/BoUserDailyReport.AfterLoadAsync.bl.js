@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -65,7 +64,15 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
     //##########################
     //### Load User Doc Meta ###
     //##########################
-    return BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, me.getQueryBy("pKey", me.getUsrDocMetaPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_USERDOCMETA, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getUsrDocMetaPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boUserDocMeta) {
     me.setBoUserDocMeta(boUserDocMeta);
@@ -87,7 +94,15 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
     //#############################
     //### Load Responsible Name ###
     //#############################
-    return BoFactory.loadObjectByParamsAsync(LU_USER, me.getQueryBy("pKey", me.getResponsiblePKey()));
+    return BoFactory.loadObjectByParamsAsync(LU_USER, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getResponsiblePKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (luUser){
     me.setResponsible(luUser.getName());
@@ -96,7 +111,15 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
     //##########################
     //### Load UsrAnnotation ###
     //########################## 
-    return BoFactory.loadObjectByParamsAsync(BO_USERDRANNOTATION,  me.getQueryBy("usrDocPKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_USERDRANNOTATION, {
+      params: [
+        {
+          field: "usrDocPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boUserAnnotation) {
 
@@ -114,7 +137,15 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
     //#############################
     //### Load UsrDocActivities ###
     //############################# 
-    return BoFactory.loadListAsync(LO_USRDRACTIVITY,  me.getQueryBy("usrDocPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_USRDRACTIVITY, {
+      params: [
+        {
+          field: "usrDocPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loUserDocActivity) {
     me.setLoUsrDRActivity(loUserDocActivity);
@@ -129,12 +160,28 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
 
     me.setLoUserDRRecentState(loUserDRRecentState);
 
-    return BoFactory.loadListAsync(LO_USRTIMEENTRYBYVISITTYPE,  me.getQueryBy("UsrDailyReportPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_USRTIMEENTRYBYVISITTYPE, {
+      params: [
+        {
+          field: "UsrDailyReportPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loUsrTimeEntryByVisitType) {
 
     me.setLoUsrTimeEntryByVisitType(loUsrTimeEntryByVisitType);                
-    return BoFactory.loadListAsync(LO_USRTIMEENTRY,  me.getQueryBy("usrDailyReportPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_USRTIMEENTRY, {
+      params: [
+        {
+          field: "usrDailyReportPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loUsrTimeEntry){                        
     me.setLoUsrTimeEntry(loUsrTimeEntry);
@@ -145,7 +192,15 @@ var promise = Facade.getObjectAsync(BO_USERDAILYREPORT, context.jsonQuery).then(
 
     //Lookup for Owner only if Owner <> Repsonsible
     if(me.getResponsiblePKey() !== me.getOwnerUsrMainPKey()){
-      return BoFactory.loadObjectByParamsAsync(LU_USER, me.getQueryBy("pKey", me.getOwnerUsrMainPKey())).then(
+      return BoFactory.loadObjectByParamsAsync(LU_USER, {
+        params: [
+          {
+            field: "pKey",
+            value: me.getOwnerUsrMainPKey(),
+            operator: "EQ"
+          }
+        ]
+      }).then(
         function (luUser){
           me.setUser(luUser.getName());
 

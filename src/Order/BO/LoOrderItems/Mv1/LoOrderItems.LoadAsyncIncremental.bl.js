@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsyncIncremental
@@ -42,6 +41,7 @@
  * @param {Object} jsonParams
  * @param {DomString} criterionFilterValue
  * @returns promise
+ * @description Function is used to load order items incrementally if not all items are loaded yet.
  */
 function loadAsyncIncremental(jsonParams, criterionFilterValue){
     var me = this;
@@ -54,15 +54,7 @@ function loadAsyncIncremental(jsonParams, criterionFilterValue){
 var orderItems;
 var loadPromise;
 
-if (Utils.isCasBackend() || !jsonParams.useMergeEngine){
-  loadPromise = Facade.getListAsync("LoOrderItemsPrepopulation", jsonParams);
-}
-else{
-  // Get merge engine parameters
-  var mergeEngineParams = me.getMEParamsForProposalList(jsonParams, criterionFilterValue);
-  // Call merge engine
-  loadPromise = Facade.getMergedListAsync(mergeEngineParams);
-}
+loadPromise = Facade.getListAsync("LoOrderItemsPrepopulation", jsonParams);
 
 var promise = loadPromise.then(
   function (items) {

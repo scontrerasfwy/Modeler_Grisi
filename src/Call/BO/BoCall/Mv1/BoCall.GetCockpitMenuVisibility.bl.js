@@ -31,13 +31,12 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCockpitMenuVisibility
  * @this BoCall
  * @kind businessobject
- * @namespace CORE
+ * @namespace CUSTOM
  * @param {String} token
  * @returns visible
  */
@@ -49,30 +48,56 @@ function getCockpitMenuVisibility(token){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var visible = "0";
-var userGuidance = me.getLuCallMeta().getMobilityUserGuidance();
-var salesCall = (userGuidance == "Sales");
-var merchandizingCall = (userGuidance == "Merchandizing");
+      var visible = "0";
+      var userGuidance = me.getLuCallMeta().getMobilityUserGuidance();
+      var salesCall = (userGuidance == "Sales");
+      var merchandizingCall = (userGuidance == "Merchandizing");
 
-switch (token) {
-  case "PromotionCalendarMenuItem":
-  case "PromotionsMenuItem":
-  case "SalesFolderMenuItem":
-  case "OrdersMenuItem":
-    visible = salesCall ? "1" : "0";
-    break;
+      switch (token) {
+        case "PromotionCalendarMenuItem":
+        case "PromotionsMenuItem":
+        case "SalesFolderMenuItem":
+        case "OrdersMenuItem":
+          visible = salesCall ? "1" : "0";
+          break;
 
-  case "StoreCheckMenuItem":
-  case "SurveyMenuItem":
-  case "AttachmentMenuItem":
-  case "NotesMenuItem":
-  case "CustomerMenuItem":
-  case "AssetsMenuItem":
-  case "CustomerTasksMenuItem":
-  case "CompleteMenuItem":
-    visible = (salesCall || merchandizingCall) ? "1" : "0";
-    break;
-}
+        case "StoreCheckMenuItem":
+        case "SurveyMenuItem":
+        case "AttachmentMenuItem":
+        case "NotesMenuItem":
+        case "CustomerMenuItem":
+        case "AssetsMenuItem":
+        case "CustomerTasksMenuItem":
+        case "CreateCustomerTaskButton":
+        case "CompleteMenuItem":
+          visible = (salesCall || merchandizingCall) ? "1" : "0";
+          break;
+      }
+      
+      
+      var salesOrg = null;
+
+        try {
+          salesOrg = ApplicationContext.get('user')
+            .getBoUserSales()
+            .getSalesOrg();
+        } catch (e) {
+          salesOrg = null;
+        }
+
+        if (
+          salesOrg == "0003" &&
+          (
+            token == "OrdersMenuItem" ||
+            token == "AssetsMenuItem" ||
+            token == "SurveyMenuItem" ||
+            token == "PromotionCalendarMenuItem" ||
+            token == "PromotionsMenuItem"||
+            token == "CreateCustomerTaskButton"
+          )
+        ) {
+          visible = "0";
+        }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

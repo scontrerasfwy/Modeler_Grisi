@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function onOrderItemChanged
@@ -204,8 +203,15 @@ for (var j = 0; j < bufferedEvents.length; j++) {
       case "pricingInfo8":
       case "pricingInfo9":
       case "pricingInfo10":
-        //perf fix
-        if (mainItem.getQuantity() > 0) {
+            
+        // if the item is already available or added to the pricing engine the pricingInfo update
+        // must be handed over to the pricing engine so that the next calculation (which relies on pricingInfo fields) is correct
+        // Note: switching the quantity to a value > 0 does not necessarily mean that pricingInfo fields will also change. 
+        // PricingInfo fields are linked with hurdles and rewards!
+        if (
+            mainItem.getQuantity() > 0 || 
+            (CP.PricingHandler.getInstance().hasOrderItem(mainItem.getPKey()))
+          ) {
           orderUnitItem = me.getLoItems().getFirstOrderUnitItemForMainItem(mainItem);
           pricingTriggerObject = {
             mainItem: mainItem,
@@ -215,10 +221,12 @@ for (var j = 0; j < bufferedEvents.length; j++) {
           calculationProcessTriggers.push(pricingTriggerObject);
           isUpdateRequired = true;
         }
+
         break;
-    }
-  }
-}
+
+    } //end of switch
+  } //end of for
+} //end of for
 
 /***************************************************************************************************************/
 /*                       Handling the different processes that are needed                                      */
@@ -229,7 +237,8 @@ if (isUpdateRequired) {
   //defining the handler functions
   var qtyChangedHandler = function(x) {
     var mainItem = x.mainItem;
-    orderUnitItem = x.orderUnitItem;
+    // orderUnitItem = x.orderUnitItem;
+    var orderUnitItem = x.orderUnitItem;
     var oldValue = x.oldValue;
     var newValue = x.newValue;
     var messagePromise = when.resolve();
@@ -247,33 +256,46 @@ if (isUpdateRequired) {
       isFreeItem = true;
     }
 
-    if ((me.getBoOrderMeta().getConsiderQuantitySuggestion() === "PQty" || isFreeItem || mainItem.getSpecialPromoted() =="1") &&
-        (mainItem.getMergeEngine_invalidated() === "0") && mainItem.getEdited() !== "0") {
+    var documentType = me.getBoOrderMeta().getSdoSubType();
+    var isDocumentTypeDelivery = documentType === BLConstants.Order.DOCUMENT_TYPE_DELIVERY;
+
+    if (isDocumentTypeDelivery || ((me.getBoOrderMeta().getConsiderQuantitySuggestion() === "PQty" || isFreeItem || mainItem.getSpecialPromoted() =="1") &&
+        (mainItem.getMergeEngine_invalidated() === "0") && mainItem.getEdited() !== "0")) {
       var modifyPresetQuantityOption = " ";
-      if (!Utils.isEmptyString(me.getLuDeliveryRecipient().getPKey()) && !Utils.isEmptyString(me.getLuDeliveryRecipient().getSdoModifyPresetQuantity())) {
+      if (isDocumentTypeDelivery && Utils.isDefined(sdoItemMeta)) {
+        modifyPresetQuantityOption = sdoItemMeta.getModifyPresetQuantity();
+      } else if (!Utils.isEmptyString(me.getLuDeliveryRecipient().getPKey()) && !Utils.isEmptyString(me.getLuDeliveryRecipient().getSdoModifyPresetQuantity())) {
         modifyPresetQuantityOption= me.getLuDeliveryRecipient().getSdoModifyPresetQuantity();
-      }
-      else if (Utils.isDefined(sdoItemMeta)) {
+      } else if (Utils.isDefined(sdoItemMeta)) {
         modifyPresetQuantityOption= sdoItemMeta.getModifyPresetQuantity();
       }
       var setPresetQuantity = function(item, modifyPresetQtyOption, presetValue){
+        // We must ensure to not trigger ChangedHandler again, detaching events
+        me.getLoItems().suspendListRefresh();
         if (modifyPresetQtyOption === "No") {
-          me.getLoItems().suspendListRefresh();
           item.setQuantity(presetValue);
-          me.getLoItems().resumeListRefresh(true);
         }
         else {
-          item.setQuantity(item.getSuggestedQuantity());
+          const resetQuantity  = isDocumentTypeDelivery ? item.getTargetQuantity() : item.getSuggestedQuantity();
+          item.setQuantity(resetQuantity);
         }
+        me.getLoItems().resumeListRefresh(true);
         item.setEdited("0");
         return when.resolve();
       };
 
-      if (mainItem.getDeletedFreeItem() === "0" && (
-        (modifyPresetQuantityOption === "ODec" && newValue > mainItem.getSuggestedQuantity()) ||
-        (modifyPresetQuantityOption === "OInc" && newValue < mainItem.getSuggestedQuantity()) ||
+      var quantityToCompare = isDocumentTypeDelivery ? mainItem.getTargetQuantity() : mainItem.getSuggestedQuantity();
+      if ((isDocumentTypeDelivery || mainItem.getDeletedFreeItem() === "0") && (
+        (modifyPresetQuantityOption === "ODec" && newValue > quantityToCompare) ||
+        (modifyPresetQuantityOption === "OInc" && newValue < quantityToCompare) ||
         (modifyPresetQuantityOption === "No" && newValue != oldValue))) {
-        return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("QtyEditNotAllowed"), buttonValues).then(function(){
+          var validationMessageId = "QtyEditNotAllowed";
+          if (modifyPresetQuantityOption === "ODec") {
+            validationMessageId = "QtyEditIncNotAllowed";
+          } else if (modifyPresetQuantityOption === "OInc") {
+            validationMessageId = "QtyEditDecNotAllowed";
+          }
+        return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Attention"), Localization.resolve(validationMessageId), buttonValues).then(function(){
           return when(setPresetQuantity(mainItem,modifyPresetQuantityOption,oldValue));
         }).then(function(){
           me.getLoItems().suspendListRefresh();

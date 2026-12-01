@@ -61,6 +61,7 @@
     <SimpleProperty name="targetQuantity" type="DomDecimal" storable="true" dataSourceProperty="targetQuantity" />
     <SimpleProperty name="modReason" type="DomSdoModReason" storable="true" dataSourceProperty="modReason" />
     <SimpleProperty name="modReasonEntered" type="DomString" storable="false" />
+    <SimpleProperty name="modReasonIconMainList" type="DomString" storable="false" />
     <SimpleProperty name="oQtyString" type="DomString" storable="false" />
     <SimpleProperty name="refPKey" type="DomText" dataSourceProperty="refPKey" />
     <!--Attributes for handling of nested Items and displaying-->
@@ -106,6 +107,5 @@
     <SimpleProperty name="maxValue" type="DomDecimal" />
     <SimpleProperty name="percentDiscount" type="DomDecimal" />
     <SimpleProperty name="showInBasket" type="DomBool" />
-    <SimpleProperty name="stockCustom" type="DomDecimal" dataSourceProperty="stockCustom" />
   </SimpleProperties>
 </ListItem>

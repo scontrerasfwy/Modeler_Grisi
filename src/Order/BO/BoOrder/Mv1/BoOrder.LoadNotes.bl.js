@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadNotes
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description Asynchronously loads order notes and sets them in the object. Ensures notes have a persisted status.
  * @returns promise
  */
 function loadNotes(){
@@ -49,7 +49,15 @@ function loadNotes(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise = BoFactory.loadObjectByParamsAsync(LO_ORDERNOTES, me.getQueryBy("sdoMainPKey", me.getPKey())).then(
+var promise = BoFactory.loadObjectByParamsAsync(LO_ORDERNOTES, {
+  params: [
+    {
+      field: "sdoMainPKey",
+      value: me.getPKey(),
+      operator: "EQ"
+    }
+  ]
+}).then(
   function (loNotes) {
     me.setLoNotes(loNotes);
     var items = loNotes.getItemObjects();

@@ -43,7 +43,6 @@
         <!-- Card: Reporting - Survey Exceptions -->
         <Declaration name="CardReportingSurveyExceptions_DataLoaded" type="DomBool" />
         <Declaration name="SurveyExceptions" type="Object" />
-        <Declaration name="IsSfBackend" type="String" />
         <!-- Card: Pictures -->
         <Declaration name="CardLatestPicture_PictureList" type="LoCallAttachments" />
         <Declaration name="CardLatestPicture_DataLoaded" type="DomBool" />
@@ -89,6 +88,7 @@
         <!--Declaration for call complete-->
         <Declaration name="Completed" type="String" />
         <Declaration name="isReadOnly" type="DomBool" />
+        <Declaration name="isNoteReadOnly" type="DomBool" />
       </Declarations>
       <Parameters>
         <Input name="MainBO" type="BoCall" />
@@ -131,10 +131,6 @@
       <Action name="CardTasks_GetOrderHistoryList" actionType="CREATE" type="LoOrderOverview">
         <Return name="ProcessContext::CardOrderHistory_OrderList" />
       </Action>
-      <!-- Is SFBackend -->
-      <Action name="SetIsSfBackend" actionType="LOGIC" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>
       <Action name="CreateCallReportsBo" actionType="CREATE" type="BoCallReports">
         <Return name="ProcessContext::boCallReports" />
       </Action>
@@ -166,6 +162,10 @@
       <Action name="IsCallReadOnly" actionType="LOGIC" call="ProcessContext::MainBO.isReadOnly">
         <Return name="ProcessContext::isReadOnly" />
       </Action>
+      <!-- Note readonly check-->
+      <Action name="IsNoteReadOnly" actionType="LOGIC" call="ProcessContext::MainBO.isNoteReadOnly">
+        <Return name="ProcessContext::isNoteReadOnly" />
+      </Action>
     </EntryActions>
   </Entry>
   <Body>
@@ -178,9 +178,10 @@
           <Event name="cardHeader_showDetails" action="CardHeader_showDetail" />
           <Event name="mailPressed" action="StartMail" />
           <Event name="completeCall" action="CheckForEmptyDateFields" />
+          <Event name="StartCall" action="ProcessValidationInProgressAction" />
           <Event name="StartPhoneCall" action="StartPhoneCall" />
           <!-- Card: Sell-In's-->
-          <Event name="CardSellIns_loadData" action="CardSellIns_LoadSellIns_Decision" />
+          <Event name="CardSellIns_loadData" action="CardSellIns_LoadSellIns_SF" />
           <Event name="CardSellIns_itemSelected" action="CardSellIns_LoadSellIn" />
           <Event name="CardSellIns_showPromotionCalendar" action="StartPromotionCalendarProcess" />
           <Event name="CardSellIns_showPromotions" action="StartPromotionReviewProcess" />
@@ -365,7 +366,7 @@
         <TransitionTo action="EndDecision" />
       </Action>
       <!-- Card: Header -->
-      <Action actionType="Logic" name="StartPhoneCall" call="ProcessContext::CustomerDetail.processPhoneCall">
+      <Action actionType="LOGIC" name="StartPhoneCall" call="ProcessContext::CustomerDetail.processPhoneCall">
         <Parameters>
           <Input name="phoneNumber" value="Event.phoneNumber" />
         </Parameters>
@@ -405,7 +406,7 @@
         </ReturnValues>
         <TransitionTo action="ReloadCustomer" />
       </Action>
-      <Action name="ReloadCustomer" actionType="Logic" call="ProcessContext::MainBO.updateCustomerInfo">
+      <Action name="ReloadCustomer" actionType="LOGIC" call="ProcessContext::MainBO.updateCustomerInfo">
         <Parameters>
           <Input name="customerObjectStatus" value="ProcessContext::CustomerObjectStatus" />
           <Input name="saveFlag" value="ProcessContext::SaveFlag" />
@@ -448,11 +449,35 @@
         <CaseElse action="ShowCockpit" />
       </Action>
       <!-- END - Complete Call Check -->
-      <!-- Card: Sell-In's-->
-      <Action name="CardSellIns_LoadSellIns_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="CardSellIns_LoadSellIns_SF" />
-        <CaseElse action="CardSellIns_LoadSellIns" />
+      <!-- START - Start Call -->
+      <Action name="ProcessValidationInProgressAction" actionType="LOGIC" call="ProcessContext::MainBO.checkForInProgressVisit">
+        <Return name="ProcessContext::ValidationInProgressResult" />
+        <TransitionTo action="ValidateInProgressBeforeStart_Decision" />
       </Action>
+      <Action name="ValidateInProgressBeforeStart_Decision" actionType="DECISION" parameter="ProcessContext::ValidationInProgressResult">
+        <Case value="false" action="ProcessValidationGeoLocationAction" />
+        <CaseElse action="ShowCockpit" />
+      </Action>
+      <Action name="ProcessValidationGeoLocationAction" actionType="LOGIC" call="ProcessContext::MainBO.validGeoLocationVisit">
+        <Return name="ProcessContext::ValidationLocationResult" />
+        <TransitionTo action="ValidateLocationBeforeStart_Decision" />
+      </Action>
+      <Action name="ValidateLocationBeforeStart_Decision" actionType="DECISION" parameter="ProcessContext::ValidationLocationResult">
+        <Case value="valid" action="ProcessStartAction" />
+        <CaseElse action="ShowCockpit" />
+      </Action>
+      <Action name="ProcessStartAction" actionType="LOGIC" call="ProcessContext::MainBO.ProcessStartAction">
+        <Parameters>
+          <Input name="isCallFromDSD" value="false" type="Literal" />
+        </Parameters>
+        <TransitionTo action="ReloadIsCallReadOnly" />
+      </Action>
+      <Action name="ReloadIsCallReadOnly" actionType="LOGIC" call="ProcessContext::MainBO.isReadOnly">
+        <Return name="ProcessContext::isReadOnly" />
+        <TransitionTo action="CardActivities_Load" />
+      </Action>
+      <!-- END - Start Call -->
+      <!-- Card: Sell-In's-->
       <Action actionType="LOGIC" name="CardSellIns_LoadSellIns_SF" call="ProcessContext::CardSellIns_List.getSellInsForCard">
         <Parameters>
           <Input name="numberOfListItems" value="ProcessContext::CardController.numberOfListItems" />
@@ -505,6 +530,7 @@
         <Parameters>
           <Input name="CallStatus" value="ProcessContext::MainBO.clbStatus" />
           <Input name="mobilityUserGuidance" value="ProcessContext::MobilityUserGuidance" />
+          <Input name="isReadOnly" value="ProcessContext::isReadOnly" />
         </Parameters>
         <Return name="ProcessContext::CardActivities_List" />
         <TransitionTo action="setCardActivitiesLoadData" />
@@ -654,6 +680,7 @@
           <Input name="svcMetaPKey" value="Event.svcMetaPKey" />
           <Input name="isManagedCustomer" value="ProcessContext::IsManagedCustomer" />
           <Input name="substitutionStatus" value="Event.substitutionStatus" />
+          <Input name="isVisitReadOnly" value="ProcessContext::isReadOnly" />
         </Parameters>
         <Return name="ProcessContext::CardCustomerTasks_ContextMenuList" />
       </Action>
@@ -834,6 +861,7 @@
           <Input name="responsiblePKey" value="Event.responsiblePKey" />
           <Input name="pKey" value="Event.pKey" />
           <Input name="syncStatus" value="Event.syncStatus" />
+          <Input name="isVisitReadOnly" value="ProcessContext::isReadOnly" />
         </Parameters>
         <Return name="ProcessContext::CardOrderHistory_ContextMenuList" />
       </Action>
@@ -1151,7 +1179,7 @@
         <Parameters>
           <Input name="NoteDetail" value="ProcessContext::NoteDetail" />
           <Input name="clbMainPKey" value="ProcessContext::MainBO.pKey" />
-          <Input name="isReadOnly" value="ProcessContext::isReadOnly" />
+          <Input name="isReadOnly" value="ProcessContext::isNoteReadOnly" />
         </Parameters>
         <TransitionTo action="CardNotes_UpdateDecision" />
         <ReturnValues>
@@ -1321,6 +1349,7 @@
           <Input name="pKey" value="Event.pKey" />
           <Input name="clbStatus" value="Event.clbStatus" />
           <Input name="deleteAllowed" value="Event.deleteAllowed" />
+          <Input name="isStartVisitRqrToCheckIn" value="Event.isStartVisitRqrToCheckIn" />
           <Input name="referenceUserPKey" value="ProcessContext::CurrentUser" />
           <Input name="responsiblePKey" value="Event.responsiblePKey" />
           <Input name="referenceDate" value="Event.dateFrom" />
@@ -1388,6 +1417,17 @@
         <Case value="validateBack" action="StartCompleteProcess" />
         <CaseElse action="End" />
       </Action>
+      <!-- Agentforce custom event action -->
+      <Action actionType="LOGIC" name="launchAgentforce" call="ProcessContext::CardController.launchAgentforce">
+        <Parameters>
+          <Input name="objectName" type="Literal" value="Account" />
+          <Input name="recordId" value="ProcessContext::MainBO.bpaMainPKey" />
+          <Input name="accountName" value="ProcessContext::MainBO.luCustomer.name" />
+        </Parameters>
+      </Action>
     </Actions>
   </Body>
+  <ExternalEvents>
+    <Event name="agentforceLaunchEvent" action="launchAgentforce" />
+  </ExternalEvents>
 </Process>

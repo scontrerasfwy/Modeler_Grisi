@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -50,18 +49,46 @@ function beforeLoadAsync(context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var phase = Utils.isDefined(context.jsonQuery.phase) ? Utils.getToggleText("DomUsrDocPhase", context.jsonQuery.phase).toLowerCase() : "";
+// var phase = Utils.isDefined(context.jsonQuery.phase) ? Utils.getToggleText("DomUsrDocPhase", context.jsonQuery.phase).toLowerCase() : "";
+var phase = "";
 
-me.addItems([
-  {
-    "id": "0000001",
-    "actionImg": "TrashcanDarkGrey24",
-    "actionId": "Delete",
-    "processEvent": "Delete",
-    "actionVisible" : "1",
-    "actionEnabled" : context.jsonQuery.uiGroup !== "TimeCard" && (phase === "initial" || phase === "correction") ? "1" : "0"
-  }
-]);
+if (Utils.isDefined(context.jsonQuery.phase)) {
+
+    var phaseValue = context.jsonQuery.phase;
+    var phaseText = Utils.getToggleText("DomUsrDocPhase", phaseValue);
+
+    phase = String(phaseText || phaseValue || "").trim().toLowerCase();
+}
+
+window['console']['log'](
+    "[GRISI][DAILY REPORT][CONTEXT MENU] Phase: " + phase
+);
+
+    var showMenu = ApplicationContext.get('user').getShowDailyReportContextMenu();
+
+    if (showMenu) {
+      me.addItems([
+        {
+          "id": "0000001",
+          "actionImg": "TrashcanDarkGrey24",
+          "actionId": "Delete",
+          "processEvent": "Delete",
+          "actionVisible": "1",
+          "actionEnabled": context.jsonQuery.uiGroup !== "TimeCard" && (phase === "initial" || phase === "correction") ? "1" : "0"
+        }
+      ]);
+    }
+// Si showMenu es false, la lista queda vacía: el supervisor no recibe ninguna acción.
+// me.addItems([
+//   {
+//     "id": "0000001",
+//     "actionImg": "TrashcanDarkGrey24",
+//     "actionId": "Delete",
+//     "processEvent": "Delete",
+//     "actionVisible" : "1",
+//     "actionEnabled" : context.jsonQuery.uiGroup !== "TimeCard" && (phase === "initial" || phase === "correction") ? "1" : "0"
+//   }
+// ]);
 
 var promise = when.resolve();
 

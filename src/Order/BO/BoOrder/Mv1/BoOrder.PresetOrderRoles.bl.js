@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function presetOrderRoles
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {DomPKey} pKey
  * @returns promise
+ * @description Function is setting the roles for the order document
  */
 function presetOrderRoles(pKey){
     var me = this;
@@ -58,7 +58,7 @@ var customerDetailPresent;
 
 var jsonParams = JSON.parse('[{"objectClass": "LuCustomerIsMainDeliveryRecipient", "pKey": "' + pKey + '", "reference": "luCustomerIsMainDeliveryRecipient"},{"objectClass": "LuCustomerIsMainPayer", "pKey": "' + pKey + '", "reference": "luCustomerIsMainPayer"},{"objectClass": "LuCustomerIsMainBillRecipient", "pKey": "' + pKey + '", "reference": "luCustomerIsMainBillRecipient"},{"objectClass": "LuCustomerIsMainBroker", "pKey": "' + pKey + '", "reference": "luCustomerIsMainBroker"}]');
 
-var promise = Facade.loadLookupsAsync(jsonParams)
+var promise = me.loadLookupsAsync(jsonParams)
 .then(function (lookups) {
 
   mainDelivRecPKey = lookups.luCustomerIsMainDeliveryRecipient.getFromPKey();
@@ -93,9 +93,6 @@ var promise = Facade.loadLookupsAsync(jsonParams)
       //First Found Main Wholesaler or fall back to alphabetically first found wholesaler.
       me.setBrokerCustomerPKey(mainBrokerPKey);
     }
-    else{
-      me.setBrokerCustomerPKey(" ");
-    }
   }
 
   customerDetailPresent = !Utils.isEmptyString(mainDelivRecPKey) && !Utils.isEmptyString(mainPayerPKey) && !Utils.isEmptyString(mainBillRecPKey);
@@ -111,7 +108,16 @@ var promise = Facade.loadLookupsAsync(jsonParams)
     return undefined;
   }
   else{
-    return BoFactory.loadObjectByParamsAsync("LoBpaRole",me.getQueryBy("customerPKey", me.getOrdererPKey()));
+    return BoFactory.loadObjectByParamsAsync("LoBpaRole",
+      { 
+        "params": [
+          { "field": "customerPKey", 
+            "value":  me.getOrdererPKey(), 
+            "operator": "EQ" 
+          }
+        ] 
+      } 
+    );
   }
 
 })
@@ -148,7 +154,7 @@ var promise = Facade.loadLookupsAsync(jsonParams)
 
   var jsonParams = JSON.parse('[{"objectClass": "LuDeliveryRecipient", "pKey": "' + me.getDeliveryRecipientPKey() + '", "reference": "luDeliveryRecipient"}, {"objectClass": "LuCustomer", "pKey": "' + me.getBrokerCustomerPKey() + '", "reference": "luBrokerCustomer"}]');
 
-  return Facade.loadLookupsAsync(jsonParams);
+  return me.loadLookupsAsync(jsonParams);
 })
 .then(function (lookups) {
   me.setLuDeliveryRecipient(lookups.luDeliveryRecipient);

@@ -20,6 +20,9 @@
     <SimpleProperty name="listing" type="DomString" storable="false" dataSourceProperty="listing" />
     <SimpleProperty name="listingWithModules" type="DomString" storable="false" dataSourceProperty="listingWithModules" />
     <SimpleProperty name="allowForeignProducts" type="DomBool" storable="false" dataSourceProperty="allowForeignProducts" />
+    <SimpleProperty name="canPurchaseNumberUpdateAllowed" type="DomBool" storable="false" dataSourceProperty="canPurchaseNumberUpdateAllowed" />
+    <SimpleProperty name="allowHeaderDiscount" type="DomBool" storable="false" dataSourceProperty="allowHeaderDiscount" />
+    <SimpleProperty name="isPartialPaymentAllowed" type="DomBool" storable="false" dataSourceProperty="isPartialPaymentAllowed" />
     <SimpleProperty name="deliveryDatePolicy" type="DomString" storable="false" dataSourceProperty="deliveryDatePolicy" />
     <SimpleProperty name="considerSunday" type="DomBool" storable="false" dataSourceProperty="considerSunday" />
     <SimpleProperty name="considerSaturday" type="DomBool" storable="false" dataSourceProperty="considerSaturday" />
@@ -86,6 +89,8 @@
     <SimpleProperty name="generateRewardsLog" type="DomSdoGenerateRewardsLog" storable="false" dataSourceProperty="generateRewardsLog" />
     <SimpleProperty name="cashFloatRecordTypeId" type="DomPKey" storable="false" />
     <SimpleProperty name="productInventoryRecordTypeId" type="DomPKey" storable="false" />
+    <SimpleProperty name="checkOutType" type="DomText" dataSourceProperty="checkOutType" />
+    <SimpleProperty name="invoiceNumberDefinitionId" type="DomPKey" storable="false" dataSourceProperty="invoiceNumberDefinitionId" />
   </SimpleProperties>
   <ListObjects>
     <ListObject name="loOrderItemMetas" objectClass="LoOrderItemMetas" dataSourceProperty="pKey" listProperty="sdoMetaPKey" loadMode="LoadImmediate" />

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterSaveAsync
@@ -42,6 +41,7 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Tour Management' module no longer used (see 'Tour' module for DSD features)
  */
 function afterSaveAsync(result, context){
     var me = this;
@@ -66,7 +66,7 @@ if(me.getTmgStatus()==="Running") {
     "defaultEtpVehicleTruckPKey": me.getDefaultEtpVehicleTruckPKey(),
     "driverName":me.getLuDriver().getName()
   });
-  ApplicationContext.set('currentTour', lu);
+  ApplicationContext.set(BLConstants.APPCTX.DSD.CURRENT_TOUR, lu);
 }
 
 var deferreds = [];
@@ -76,62 +76,16 @@ if (Utils.isDefined(me.getLoTourChecks()) && me.getLoTourChecks().getObjectStatu
   deferreds.push(Facade.saveListAsync(me.getLoTourChecks()));
 }
 
-if (!Utils.isSfBackend()) {
-  // Save TimeCard
-  if (Utils.isDefined(me.getBoUserDailyReport()) && Utils.isDefined(me.getBoUserDailyReport().getPKey()) && !Utils.isEmptyString(me.getBoUserDailyReport().getPKey())) {        
-    deferreds.push(me.getBoUserDailyReport().saveAsync());
+
+me.traverse(function(node) {
+  node.setObjectStatus(STATE.PERSISTED);
+  if(node.isList) {
+    node.getAllItems().forEach(function(item) {
+      item.setObjectStatus(STATE.PERSISTED);
+    });
   }
-
-  if (Utils.isDefined(me.getLoSysSignatureAttribute())) {
-    deferreds.push(me.getLoSysSignatureAttribute().saveAsync());
-  }
-
-  if (Utils.isDefined(me.getLoSysSignatureBlob())) {
-    deferreds.push(me.getLoSysSignatureBlob().saveAsync());
-  }
-
-  if (Utils.isDefined(me.getLoGeoLocation())) {
-    deferreds.push(Facade.saveListAsync(me.getLoGeoLocation()));
-  }
-
-  promise = when.all(deferreds).then(
-    function () {
-
-      var syncOptions = me.getBoTourMeta().getSyncOptions();
-      var onTourEndStart = syncOptions === "OnTourEndStart";
-      var tmgStatus = me.getTmgStatus();
-
-      if(tmgStatus === "Running" && (syncOptions === "OnTourStart" || onTourEndStart)) {
-        Facade.startBackgroundReplication();
-      }
-      else if(tmgStatus === "Completed"  && (syncOptions === "OnTourEnd" || onTourEndStart)) {
-        Facade.startBackgroundReplication();
-      }
-
-      //Reset object status for all to prevent multiple saves
-      me.traverse(function(node) {
-        node.setObjectStatus(STATE.PERSISTED);
-        if(node.isList) {
-          node.getAllItems().forEach(function(item) {
-            item.setObjectStatus(STATE.PERSISTED);
-          });
-        }
-      },function (a, b, c){});
-    }
-  );
-}
-else {
-  me.traverse(function(node) {
-    node.setObjectStatus(STATE.PERSISTED);
-    if(node.isList) {
-      node.getAllItems().forEach(function(item) {
-        item.setObjectStatus(STATE.PERSISTED);
-      });
-    }
-  },function (a, b, c){});
-
-  promise = when.resolve();
-}
+},function (a, b, c){});
+promise = when.resolve();
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function saveAsync
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Function is saving BoOrder if editable. It is also saving all related objects if available.
  */
 function saveAsync(){
     var me = this;
@@ -48,19 +48,18 @@ function saveAsync(){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var promise = when.resolve();
+var promise = when.resolve();
 
 if (me.isEditable()) {
 
   var deliveryDateSetterResult;
-  //Setting null value to default date
-  if (!Utils.isDefined(me.getDeliveryDate()) || Utils.isEmptyString(me.getDeliveryDate())) {
-    deliveryDateSetterResult = me.setDeliveryDate(Utils.getMinDate()); //the asynchronous eventhandler makes this setter asynchronous
+  if (Utils.isEmptyString(me.getDeliveryDate())) {
+    //the asynchronous eventhandler makes this setter asynchronous
+    deliveryDateSetterResult = me.setDeliveryDate(Utils.getMinDate()); 
   }
 
   promise = when(deliveryDateSetterResult)
     .then(function (){
-    if (Utils.isSfBackend()) {
       return BoFactory.createObjectAsync("BoSfHelper", {})
         .then(function (helper){
         var invoiceNote ="";
@@ -92,12 +91,7 @@ if (me.isEditable()) {
           { name: "deliveryNotes", dsColumn: "Delivery_Note__c", value: deliveryNote }];
 
         return helper.saveTrackedObject(me, additionalMappings);
-      });
-    } 
-    else {
-      return Facade.saveObjectAsync(me).then(
-        function () { return true; });
-    }
+    });
   })
     .then(function() {
 
@@ -105,12 +99,6 @@ if (me.isEditable()) {
 
     if (Utils.isDefined(me.getLoItems())) {
       deferreds.push(me.getLoItems().saveAsync());
-    }
-
-    if (!Utils.isSfBackend()){
-      if (Utils.isDefined(me.getLoNotes())) {
-        deferreds.push(me.getLoNotes().saveAsync());
-      }
     }
 
     //In CGCloud SplittingParentSdoMainPKey is a derived attribute and will always be an empty string.
@@ -130,14 +118,6 @@ if (me.isEditable()) {
       deferreds.push(me.getLoOrderAttachment().saveAsync());
     }
 
-    //No need to save the list in CGCloud case because there exist no DB table for it
-    //The information is saved as JSON in order/orderItem field
-    if(!Utils.isSfBackend()){
-      if (Utils.isDefined(me.getLoSdoConditions())) {
-        deferreds.push(me.getLoSdoConditions().saveAsync());
-      }
-    }
-
     if (Utils.isDefined(me.getLoPayments())) {
       deferreds.push(me.getLoPayments().saveAsync());
     }
@@ -150,31 +130,10 @@ if (me.isEditable()) {
       deferreds.push(me.getLoSysSignatureBlob().saveAsync());
     }
 
-    if(!Utils.isSfBackend()){
-      if (Utils.isDefined(me.getLoGeoLocation())) {
-        deferreds.push(Facade.saveListAsync(me.getLoGeoLocation()));
-      }
-    }
-
     return when.all(deferreds)
-      .then(
-      function ()
-      {
-        me.traverse(
-          function(node)
-          {
-            node.setObjectStatus(STATE.PERSISTED);
-            if(node.isList)
-            {
-              node.getAllItems().forEach(
-                function(item)
-                {
-                  item.setObjectStatus(STATE.PERSISTED);
-                });
-            }
-          },
-          function(a, b, c){}
-        );
+      .then(function (){
+        //Reset object status for all to prevent multiple saves
+        me.setObjectStatus(STATE.PERSISTED, true);
       });
   });
 }

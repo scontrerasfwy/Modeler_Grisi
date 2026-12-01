@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getNotesForCard
@@ -43,6 +42,7 @@
  * @param {Object} loNotes
  * @param {String} callDate
  * @returns me
+ * @description this function retrieves, sorts, and formats the list of notes associated with a Visit for the Visit Card.
  */
 function getNotesForCard(numberOfListItems, clbMainPKey, loNotes, callDate){
     var me = this;
@@ -67,7 +67,6 @@ else {
 }
 //Refresh notes card logic starts
 var currentNoteExists = false;
-var counter = 0;
 var notesList = [];
 var notes = loNotes.getAllItems();
 var loCallnote = BoFactory.instantiate("LoCallNotes");
@@ -94,12 +93,12 @@ notesList = loCallnote.getAllItems();
 notesList.sort(function(a,b){return (a.noteDate === b.noteDate) ? 0 : ((a.noteDate > b.noteDate) ? -1 : 1);});
 if(currentNoteExists) {
   me.cardItemCount = notesList.length-1;
-  numberOfListItems += 1;
+  numberVisibleCalls += 1;
 }
 else {
   me.cardItemCount = notesList.length;
 }
-notesList = notesList.splice(0, numberOfListItems);
+notesList = notesList.splice(0, numberVisibleCalls);
 
 for(i=0;i<notesList.length;i++) {
   if(!Utils.isPhone()) {
@@ -130,7 +129,7 @@ for(i=0;i<notesList.length;i++) {
   }
 
   if(ApplicationContext.get('user').getPKey() == notesList[i].responsiblePKey) {
-    notesList[i].noteSubText = notesList[i].noteSubText + " - You";
+    notesList[i].noteSubText = notesList[i].noteSubText + " - " + Localization.resolve("CardVisitNotes_You");
   }
   else {
     notesList[i].noteSubText = notesList[i].noteSubText + " - " + notesList[i].responsibleName;

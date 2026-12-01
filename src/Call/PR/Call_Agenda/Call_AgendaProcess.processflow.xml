@@ -28,7 +28,7 @@
         <Declaration name="IsManagedCustomer" type="DomBool" />
         <Declaration name="IsSubstituted" type="DomBool" />
         <Declaration name="UserSettings" type="LoUserSetting" />
-        <Declaration name="SidebarData_Customers" type="LoMyCustomerOverview2" />
+        <Declaration name="SidebarData_Customers" type="LoCustomerOverview" />
         <Declaration name="SidebarData_JobLists" type="LoOpenJobLists" />
         <Declaration name="SidebarData_TripLists" type="LoTripList" />
         <Declaration name="newSidebarID" type="String" />
@@ -61,12 +61,12 @@
         <Declaration name="UserName" type="String" />
         <!-- On Demand Data check  -->
         <Declaration name="CurrentCustomerPKey" type="String" />
-        <!-- SF/CASDIF -->
+
         <Declaration name="SfReplicationCallbacks" type="BoSfReplicationCallbacks" />
         <!-- Map Based Planning -->
         <Declaration name="ShowAdditionalDatasource" type="DomBool" />
         <Declaration name="ShowMapDetails" type="DomBool" />
-        <Declaration name="CustomerList" type="LoMyCustomerOverview2" />
+        <Declaration name="CustomerList" type="LoCustomerOverview" />
         <Declaration name="MapDetail" type="LuMapDetail" />
         <Declaration name="CurrentLocation" type="LuCurrentAddress" />
         <Declaration name="CallDate" type="String" />
@@ -140,15 +140,13 @@
       <Action name="InitializeDisplayRouteWithUserSetting" actionType="LOGIC" call="ApplicationContext::User.boUserSettings.getClbDisplayRouteInMapMobility">
         <Return name="ProcessContext::DisplayRoute" />
       </Action>
-      <!-- SF/CASDIF Start-->
       <Action name="CreateReplicationCallBacksBo" actionType="CREATE" type="BoSfReplicationCallbacks">
         <Return name="ProcessContext::SfReplicationCallbacks" />
       </Action>
-      <!-- SF/CASDIF End-->
       <Action name="InitializeCWWithUserSetting" actionType="LOGIC" call="ApplicationContext::User.boUserSettings.getClbShowCalendarWeekMobility">
         <Return name="ProcessContext::DisplayCalendarWeek" />
       </Action>
-      <Action name="GetCustomerList" actionType="LOAD" type="LoMyCustomerOverview2">
+      <Action name="GetCustomerList" actionType="LOAD" type="LoCustomerOverview">
         <Parameters>
           <Input name="asoName" value="AsoFindCustomers" type="Literal" />
           <Input name="referenceUserPKey" value="ProcessContext::CurrentResponsiblePKey" />
@@ -309,7 +307,7 @@
           <Event name="HideRoute" action="HideRoute" />
           <Event name="CancelAllCalls" action="CancelAllCalls" />
           <Event name="ChangeCallPlanningTemplate" action="OpenCallPlanningCallMetaLookup" />
-          <Event name="scanCustomer" action="ShowLoadMaskAndScanCustomer" />
+          <Event name="scanCustomer" action="ScanCustomer" />
         </Events>
       </Action>
       <Action name="ShowAgendaDailyView" actionType="VIEW">
@@ -336,7 +334,7 @@
           <Event name="HideRoute" action="HideRoute" />
           <Event name="CancelAllCalls" action="CancelAllCalls" />
           <Event name="ChangeCallPlanningTemplate" action="OpenCallPlanningCallMetaLookup" />
-          <Event name="scanCustomer" action="ShowLoadMaskAndScanCustomer" />
+          <Event name="scanCustomer" action="ScanCustomer" />
           <Event name="tabSelected" action="ShowAgendaDailyView" />
           <Event name="loadGoogleMapDetails" action="PrepareMapDetail" />
           <Event name="createCallViaMap" action="SetDetailInvisibile" />
@@ -515,7 +513,7 @@
           <Event name="itemResize" action="RescheduleVisitSilently" />
           <Event name="DateRangeChanged" action="AssignWeeklyViewStartDate" />
           <Event name="showSidebar" action="AssignNewSidebar" />
-          <Event name="scanCustomer" action="ShowLoadMaskAndScanCustomer" />
+          <Event name="scanCustomer" action="ScanCustomer" />
           <Event name="automaticCallPlanning" action="ShowAutomaticCallPlanning" />
           <Event name="createTripList" action="SetCreateTripListMode" />
           <Event name="updateTripList" action="SetUpdateTripListMode" />
@@ -528,6 +526,7 @@
           <Input name="pKey" value="Event.pKey" />
           <Input name="clbStatus" value="Event.clbStatus" />
           <Input name="deleteAllowed" value="Event.deleteAllowed" />
+          <Input name="isStartVisitRqrToCheckIn" value="Event.isStartVisitRqrToCheckIn" />
           <Input name="referenceUserPKey" value="ProcessContext::CurrentResponsiblePKey" />
           <Input name="responsiblePKey" value="Event.responsiblePKey" />
           <Input name="referenceDate" value="Event.dateFrom" />
@@ -551,6 +550,8 @@
         <Case value="Re-Schedule" action="RescheduleVisit" />
         <Case value="Info" action="VisitInfo" />
         <Case value="NavigateToCustomer" action="NavigateToCustomer" />
+        <Case value="Open" action="LoadCall_Decision" />
+        <Case value="Start" action="LoadCall_Decision" />
         <CaseElse action="ShowCalendarView_Decision" />
       </Action>
       <Action name="LoadCall_Decision" actionType="DECISION" parameter="Event.customerOnDevice">
@@ -575,7 +576,7 @@
       <Action name="CallDataCheck_Decision" actionType="DECISION" parameter="ProcessContext::CallDataAvailable">
         <Case value="1" action="LoadCallFinal" />
         <Case value="2" action="LoadingCallData" />
-        <CaseElse action="LoadCallFinal" />
+        <CaseElse action="AskForDataRequest" />
       </Action>
       <Action name="AskForDataRequest" actionType="CONFIRM" confirmType="YesNo">
         <Message messageId="CasConfirmLoadCallOnDemandData" />
@@ -601,6 +602,7 @@
         <Parameters>
           <Input name="CallPKey" value="Event.pKey" />
           <Input name="ResponsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
+          <Input name="ActionName" value="Event.selected" />
         </Parameters>
         <TransitionTo action="RefreshCurrentViewByView_Decision" />
       </Action>
@@ -690,6 +692,7 @@
       <Action name="LoadMainBO" actionType="LOAD" type="BoCall">
         <Parameters>
           <Input name="pKey" value="Event.pKey" />
+          <Input name="referenceUserPKey" value="ProcessContext::CurrentResponsiblePKey" />
         </Parameters>
         <Return name="ProcessContext::MainBO" />
         <TransitionTo action="ValidateBeforeComplete_SaveStatus" />
@@ -702,7 +705,21 @@
         <Parameters>
           <Input name="targetClbStatus" value="Completed" type="Literal" />
         </Parameters>
-        <TransitionTo action="ValidateBeforeComplete" />
+        <TransitionTo action="ValidateLocationBeforeComplete" />
+      </Action>
+      <Action actionType="LOGIC" name="ValidateLocationBeforeComplete" call="ProcessContext::MainBO.validGeoLocationVisit">
+        <Return name="ProcessContext::ValidationLocationResult" />
+        <TransitionTo action="ValidateLocationBeforeComplete_Decision" />
+      </Action>
+      <Action name="ValidateLocationBeforeComplete_Decision" actionType="DECISION" parameter="ProcessContext::ValidationLocationResult">
+        <Case value="valid" action="ValidateBeforeComplete" />
+        <CaseElse action="ValidateLocationBeforeComplete_ResetStatus" />
+      </Action>
+      <Action actionType="LOGIC" name="ValidateLocationBeforeComplete_ResetStatus" call="ProcessContext::MainBO.setClbStatus">
+        <Parameters>
+          <Input name="targetClbStatus" value="ProcessContext::SaveClbStatus" />
+        </Parameters>
+        <TransitionTo action="ShowCalendarView_Decision_From_InputParam" />                
       </Action>
       <Action actionType="LOGIC" name="ValidateBeforeComplete" call="ProcessContext::MainBO.validateMandatoryQuestions">
         <Return name="ProcessContext::ValidationResult" />
@@ -716,13 +733,20 @@
         <Parameters>
           <Input name="targetClbStatus" value="ProcessContext::SaveClbStatus" />
         </Parameters>
-        <TransitionTo action="ShowCalendarView_Decision_From_InputParam" />
+        <TransitionTo action="ResetVisitCompletedOutsideRange" />
+      </Action>
+      <Action name="ResetVisitCompletedOutsideRange" actionType="LOGIC" call="ProcessContext::MainBO.setIsVstCmplOsidRange">
+        <Parameters>
+          <Input name="isVstCmplOsidRange" value="0" type="Literal" />
+        </Parameters>
+        <TransitionTo action="ShowCalendarView_Decision_From_InputParam" />                
       </Action>
       <Action name="CompleteVisit" actionType="PROCESS" process="Call::ChangeStatusWizardProcess">
         <Parameters>
           <Input name="MainPKey" value="Event.pKey" />
           <Input name="targetClbStatus" value="Completed" type="Literal" />
           <Input name="ResponsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
+          <Input name="IsVstCmplOsidRange" value="ProcessContext::MainBO.IsVstCmplOsidRange" />
         </Parameters>
         <ReturnValues>
           <Return name="ProcessContext::RefreshRequired" value="refreshRequired" />
@@ -992,7 +1016,6 @@
           <Input name="timeFrom" value="ProcessContext::TimeFrom" />
           <Input name="allDay" value="ProcessContext::AllDay" />
           <Input name="responsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
-          <!-- SF/CASDIF -->
           <Input name="boSfReplicationCallbacks" value="ProcessContext::SfReplicationCallbacks" />
         </Parameters>
         <TransitionTo action="RefreshCurrentView_Decision" />
@@ -1008,7 +1031,6 @@
           <Input name="responsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
           <Input name="isManagedCustomer" value="ProcessContext::IsManagedCustomer" />
           <Input name="isSubstituted" value="ProcessContext::IsSubstituted" />
-          <!-- SF/CASDIF -->
           <Input name="boSfReplicationCallbacks" value="ProcessContext::SfReplicationCallbacks" />
         </Parameters>
         <TransitionTo action="RefreshCurrentView_Decision" />
@@ -1138,7 +1160,7 @@
         <Return name="ProcessContext::currentDateTitle" />
         <TransitionTo action="LoadChosenUserData" />
       </Action>
-      <Action name="LoadChosenUserData" actionType="LOAD" type="LoMyCustomerOverview2">
+      <Action name="LoadChosenUserData" actionType="LOAD" type="LoCustomerOverview">
         <TransitionTo action="RefreshCurrentView_Decision" />
         <Parameters>
           <Input name="asoName" value="AsoFindCustomers" type="Literal" />
@@ -1230,7 +1252,7 @@
         <Case value="0" action="LoadTripListSidebarData" />
         <CaseElse action="ShowCalendarView_Decision" />
       </Action>
-      <Action name="LoadCustomerSidebarData" actionType="LOAD" type="LoMyCustomerOverview2">
+      <Action name="LoadCustomerSidebarData" actionType="LOAD" type="LoCustomerOverview">
         <Return name="ProcessContext::SidebarData_Customers" />
         <TransitionTo action="AssignCurrentSidebarReferenceDate" />
         <Parameters>
@@ -1284,7 +1306,6 @@
           <Input name="responsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
           <Input name="allDay" value="ProcessContext::DragAndDropEventParams.isAllDay" />
           <Input name="Mode" type="Literal" value="JobListPlanning" />
-          <!-- SF/CASDIF -->
           <Input name="boSfReplicationCallbacks" value="ProcessContext::SfReplicationCallbacks" />
         </Parameters>
         <TransitionTo action="RefreshCurrentView_Decision" />
@@ -1319,7 +1340,6 @@
           <Input name="substitutedUsrPKey" value="ProcessContext::DragAndDropEventParams.substitutedUsrPKey" />
           <Input name="isManagedCustomer" value="ProcessContext::DragAndDropEventParams.isManagedCustomer" />
           <Input name="Mode" type="Literal" value="CustomerPlanning" />
-          <!-- SF/CASDIF -->
           <Input name="boSfReplicationCallbacks" value="ProcessContext::SfReplicationCallbacks" />
         </Parameters>
         <TransitionTo action="RefreshCurrentView_Decision" />
@@ -1381,9 +1401,6 @@
         </Parameters>
       </Action>
       <Action name="ExecuteBreak" actionType="PROCESS" process="DailyReport::ExecuteBreakProcess"></Action>
-      <Action name="ShowLoadMaskAndScanCustomer_External" actionType="LOGIC" call="Utils.addLoadMask">
-        <TransitionTo action="ScanCustomer_External" />
-      </Action>
       <Action name="ScanCustomer_External" actionType="PROCESS" process="Customer::ScanCustomerProcess">
         <TransitionTo action="ScanCustomer_Result_Decision" />
         <Parameters>
@@ -1394,9 +1411,6 @@
           <Return name="ProcessContext::ScanCustomer_CustomerId" value="CustomerId" />
           <Return name="ProcessContext::ScanCustomer_Success" value="Success" />
         </ReturnValues>
-      </Action>
-      <Action name="ShowLoadMaskAndScanCustomer" actionType="LOGIC" call="Utils.addLoadMask">
-        <TransitionTo action="ScanCustomer" />
       </Action>
       <Action name="ScanCustomer" actionType="PROCESS" process="Customer::ScanCustomerProcess">
         <TransitionTo action="ScanCustomer_Result_Decision" />
@@ -1490,7 +1504,6 @@
           <Input name="responsiblePKey" value="ProcessContext::CurrentResponsiblePKey" />
           <Input name="isManagedCustomer" value="ProcessContext::IsManagedCustomer" />
           <Input name="isSubstituted" value="ProcessContext::IsSubstituted" />
-          <!-- SF/CASDIF -->
           <Input name="boSfReplicationCallbacks" value="ProcessContext::SfReplicationCallbacks" />
         </Parameters>
         <TransitionTo action="LoadCallAfterScan" />
@@ -1556,6 +1569,6 @@
     </Actions>
   </Body>
   <ExternalEvents>
-    <Event name="barcodeEvent" action="ShowLoadMaskAndScanCustomer_External" />
+    <Event name="barcodeEvent" action="ScanCustomer_External" />
   </ExternalEvents>
 </Process>

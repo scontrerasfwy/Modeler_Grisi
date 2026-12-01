@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function trimBarcode
@@ -40,6 +39,7 @@
  * @namespace CORE
  * @param {String} input
  * @returns result
+ * @description This function trims whitespace from the beginning and end of the input string.
  */
 function trimBarcode(input){
     var me = this;
@@ -48,8 +48,11 @@ function trimBarcode(input){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-var result = input.trim();
+
+    if (Utils.isEmptyString(input)) {
+        return "";
+    }
+    var result = input.trim();
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

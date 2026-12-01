@@ -31,13 +31,12 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function isCardVisible
  * @this BoStoreCockpitHelper
  * @kind businessobject
- * @namespace CORE
+ * @namespace CUSTOM
  * @param {String} cardName
  * @returns visible
  */
@@ -49,38 +48,60 @@ function isCardVisible(cardName){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var visible = false;
+      var visible = false;
 
-switch (cardName) {
+      switch (cardName) {
 
-  case 'CardHeader':
-  case 'CardReportingSurveyExceptions':
-  case 'CardActivities':
-  case 'CardCustomerTasks':
-  case 'CardPicture':
-  case 'CardCallNotes':
-  case 'CardActivityPerformance':
-  case 'CardAccountReceivables':
-  case 'VisitTasks':
-  case 'VisitDetails':
-  case 'RetailStoreCockpit_CardOrderHistory':
-    visible = true;
-    break;
-    
-  case 'CardFollowUpVisits':
-    visible = Utils.isSfBackend() && (me.mobilityUserGuidance === 'Merchandizing' || me.mobilityUserGuidance === 'Sales');
-    break;
+        case 'CardHeader':
+        case 'CardReportingSurveyExceptions':
+        case 'CardActivities':
+        case 'CardCustomerTasks':
+        case 'CardPicture':
+        case 'CardCallNotes':
+        case 'CardActivityPerformance':
+        case 'CardAccountReceivables':
+        case 'VisitTasks':
+        case 'VisitDetails':
+        case 'RetailStoreCockpit_CardOrderHistory':
+          visible = true;
+          break;
+          
+        case 'CardFollowUpVisits':
+          visible = me.mobilityUserGuidance === 'Merchandizing' || me.mobilityUserGuidance === 'Sales';
+          break;
 
-  case 'CardSellIns':
-  case 'CardOrderHistory':
-    visible = me.mobilityUserGuidance == 'Sales';
-    break;
+        case 'CardSellIns':
+        case 'CardOrderHistory':
+          visible = me.mobilityUserGuidance == 'Sales';
+          break;
 
-  case 'CardMobileLinks':
-  case 'CardQuickAccess':
-    visible = Utils.isSfBackend();
-    break;
-}
+        case 'CardMobileLinks':
+        case 'CardQuickAccess':
+          visible = true;
+          break;
+      }
+
+      var salesOrg = null;
+
+      try {
+        salesOrg = ApplicationContext.get('user')
+          .getBoUserSales()
+          .getSalesOrg();
+      } catch (e) {
+        salesOrg = null;
+      }
+
+      if (
+        salesOrg == "0003" &&
+        (
+          cardName == "CardActivityPerformance" ||
+          cardName == "CardMobileLinks" ||
+          cardName == "CardReportingSurveyExceptions" ||
+          cardName == "CardOrderHistory"
+        )
+      ) {
+        visible = false;
+      }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

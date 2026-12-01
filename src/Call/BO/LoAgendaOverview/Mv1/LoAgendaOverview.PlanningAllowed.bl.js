@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function planningAllowed
@@ -39,6 +38,7 @@
  * @kind listobject
  * @namespace CORE
  * @returns allowed
+ * @description this functions determines if planning is allowed based on form factor and creation allowed
  */
 function planningAllowed(){
     var me = this;
@@ -48,7 +48,7 @@ function planningAllowed(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var allowed = !(Utils.isPhone() || this.creationAllowed() !== "1");
+var allowed = !(Utils.isPhone() || me.creationAllowed() !== "1");
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

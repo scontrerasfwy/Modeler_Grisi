@@ -31,10 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function preparePrint
+ * @description Prepares the print data for an order by building and setting SDO conditions, handling payment details, and calculating the balance.
+ * It also ensures that relevant conditions are included for printing and creates dummy conditions if necessary.
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -124,9 +125,7 @@ if (me.getValidateForRelease() == "1") {
 }
 
 if (Utils.isDefined(this.getLoSdoConditions())) {
-  if(Utils.isSfBackend()) {
     this.getLoSdoConditions().removeAllItems();
-  }
 }
 
 // Set balance after calculating total value in receipt and the value amount paid
@@ -152,55 +151,47 @@ if ((me.getBoOrderMeta().getComputePrice() == BLConstants.Order.BUTTON_MODE) || 
     // In CGCloud case no SdoCondition records are stored in DB
     // The info is directly stored in Order/OrderItem (Pricing_Information__c)
     //Load pricing information from Order/OrderItem and create SdoConditions out of it
-    if (Utils.isSfBackend()) {
-      if (!Utils.isEmptyString(me.getPricingInformation())) {
-        var pricingInfoJson = [];
-        pricingInfoJson = JSON.parse(me.getPricingInformation());
-
-        var orderConditions = [];
-        if (Utils.isDefined(pricingInfoJson)) {
-          orderConditions = buildSdoConditions(pricingInfoJson);  
-          loSdoCondition.addItems(orderConditions);
-        }
-
-        var orderItems = me.getLoItems().getAllItems();
-        for(var j = 0; j < orderItems.length; j++) {
-          var currentItem = orderItems[j];
-          if (!Utils.isEmptyString(currentItem.getPricingInformation())) {
-            pricingInfoJson = JSON.parse(currentItem.getPricingInformation());
-            var orderItemConditions = [];
-            orderItemConditions = buildSdoConditions(pricingInfoJson, currentItem);
-            loSdoCondition.addItems(orderItemConditions);
-          }
+    if (!Utils.isEmptyString(me.getPricingInformation())) {
+      var pricingInfoJson = [];
+      pricingInfoJson = JSON.parse(me.getPricingInformation());
+      var orderConditions = [];
+      if (Utils.isDefined(pricingInfoJson)) {
+        orderConditions = buildSdoConditions(pricingInfoJson);  
+        loSdoCondition.addItems(orderConditions);
+      }
+      var orderItems = me.getLoItems().getAllItems();
+      for(var j = 0; j < orderItems.length; j++) {
+        var currentItem = orderItems[j];
+        if (!Utils.isEmptyString(currentItem.getPricingInformation())) {
+          pricingInfoJson = JSON.parse(currentItem.getPricingInformation());
+          var orderItemConditions = [];
+          orderItemConditions = buildSdoConditions(pricingInfoJson, currentItem);
+          loSdoCondition.addItems(orderItemConditions);
         }
       }
-
-      // Create dummy condition if no conditions exist
-      if (loSdoCondition.getAllItemsCount() === 0) {
-
-        var liSdoCondition = {
-          "cpIsPrintRelevant" : "1",
-          "sdoItemPKey" : PKey.next()
-        };
-        loSdoCondition.addListItems([liSdoCondition]);
-      }
-      me.setLoSdoConditions(loSdoCondition);
-
-      //set total amount of empties
-      var loHeaderConditionAmountOfEmpties = loSdoCondition.getItemsByParamArray([{
-        "cndCpMetaPKey" : cndCpMetaPKeyForEmpties,
-        "op" : "EQ"
-      }]);
-
-      if (loHeaderConditionAmountOfEmpties.length > 0) {
-        me.setEmptiesTotalText(loHeaderConditionAmountOfEmpties[0].getText1());
-        me.setEmptiesTotalAmount(parseFloat(loHeaderConditionAmountOfEmpties[0].getConditionResult()).toFixed(2).toString());
-        me.setEmptiesTotalCurrency(me.getData().currency.getShortText());
-      } else {
-        me.setEmptiesTotalText("");
-        me.setEmptiesTotalAmount("");
-        me.setEmptiesTotalCurrency("");
-      }
+    }
+    // Create dummy condition if no conditions exist
+    if (loSdoCondition.getAllItemsCount() === 0) {
+      var liSdoCondition = {
+        "cpIsPrintRelevant" : "1",
+        "sdoItemPKey" : PKey.next()
+      };
+      loSdoCondition.addListItems([liSdoCondition]);
+    }
+    me.setLoSdoConditions(loSdoCondition);
+    //set total amount of empties
+    var loHeaderConditionAmountOfEmpties = loSdoCondition.getItemsByParamArray([{
+      "cndCpMetaPKey" : cndCpMetaPKeyForEmpties,
+      "op" : "EQ"
+    }]);
+    if (loHeaderConditionAmountOfEmpties.length > 0) {
+      me.setEmptiesTotalText(loHeaderConditionAmountOfEmpties[0].getText1());
+      me.setEmptiesTotalAmount(parseFloat(loHeaderConditionAmountOfEmpties[0].getConditionResult()).toFixed(2).toString());
+      me.setEmptiesTotalCurrency(me.getData().currency.getShortText());
+    } else {
+      me.setEmptiesTotalText("");
+      me.setEmptiesTotalAmount("");
+      me.setEmptiesTotalCurrency("");
     }
   });
 } 

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function onTruckLoadItemChanged
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} handlerParams
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function onTruckLoadItemChanged(handlerParams){
     var me = this;
@@ -176,7 +176,7 @@ if(isUpdateRequired === true) {
 
       if ((modifyPresetQuantityOption === "ODec" && newValue > mainItem.getSuggestedQuantity()) || (modifyPresetQuantityOption === "OInc" && newValue < mainItem.getSuggestedQuantity()) || (modifyPresetQuantityOption === "No" && newValue != mainItem.getSuggestedQuantity())) {
 
-        qtyChangedDeferreds.push(Framework.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("QtyEditNotAllowed"), buttonValues).then(
+        qtyChangedDeferreds.push(MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("QtyEditNotAllowed"), buttonValues).then(
           function () {
             if(modifyPresetQuantityOption === "No") {
               newValue = oldValue;

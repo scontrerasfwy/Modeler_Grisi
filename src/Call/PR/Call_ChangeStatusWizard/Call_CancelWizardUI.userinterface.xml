@@ -2,7 +2,7 @@
   <Page pagePattern="SingleSectionDialogPage" onBackDiscard="true">
     <PageHeader>
       <Bindings>
-        <Resource target="title" type="Label" id="CallCancelTitleId" defaultLabel="Cancel Call" />
+        <Resource target="title" type="Label" id="CallCancelReasonSelectionTitleId" defaultLabel="Select the cancellation reason" />
       </Bindings>
     </PageHeader>
     <Section sectionName="masterSection" sectionPattern="SingleAreaSection">

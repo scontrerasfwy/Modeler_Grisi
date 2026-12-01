@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function updateJobListMagnetization
@@ -39,6 +38,7 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
+ * @description Updates the job list magnetization based on call date changes and job conditions. Determines whether to magnetize, remagnetize, or invalidate jobs, and updates their status accordingly.
  * @returns promise
  */
 function updateJobListMagnetization(){
@@ -62,7 +62,6 @@ var promise = me.getBoJobManager().loadAndSetPrerequisites(loadType).then(
     var liMagnetizedJobList;
     var invalid = false;
     var jobInfoUpdated = false;
-    var callCompletion = me.getClbStatus() === "Completed" && me.getOriginalClbStatus() !== "Completed" ? "1" : "0";
 
     for (idxJobList = 0; idxJobList < loMagnetizedJobLists.length; idxJobList++) {
       liMagnetizedJobList = loMagnetizedJobLists[idxJobList];
@@ -81,8 +80,8 @@ var promise = me.getBoJobManager().loadAndSetPrerequisites(loadType).then(
       }
       if (liMagnetizedJobList.getDemagnetizeOnSave() == "1" || invalid) {
         liMagnetizedJobList.setClbMainPKey(" ");
-      } else if (liMagnetizedJobList.getMagnetizeOnSave() == "1" || callCompletion == "1") {
-        liMagnetizedJobList.setDone(callCompletion);
+      } else if (liMagnetizedJobList.getMagnetizeOnSave() == "1" || me.isCallCompletion()) {
+        liMagnetizedJobList.setDone(me.isCallCompletion() ? "1" : "0");
         liMagnetizedJobList.setClbMainPKey(me.getPKey());
       } else {
         liMagnetizedJobList.setObjectStatus(STATE.PERSISTED);

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getQuestions
@@ -50,18 +49,19 @@ function getQuestions(posId, ignoreCallState){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 //for the specified POS collect all the answered questions and create the questions which have not been answered
-//all the relevant data for questions and survey has already been loaded cnetrally on call level
+//all the relevant data for questions and survey has already been loaded centrally on call level
 var liCurrentPOS = me.getLoPOS().getItemsByParam({"posId": posId})[0];
 
-faultyJobDefs = me.getLoJobDefinitions().getItemsByParam({
+let faultyJobDefs = me.getLoJobDefinitions().getItemsByParam({
                 "dataType": "Toggle",
                 "toggleId": " ",
               });
-for (idxFaultyJobDefs = 0; idxFaultyJobDefs < faultyJobDefs.length; idxFaultyJobDefs++) {
+for (let idxFaultyJobDefs = 0; idxFaultyJobDefs < faultyJobDefs.length; idxFaultyJobDefs++) {
   AppLog.error("A question/survey was defined as Toggle, but the Name of the used Data Type doesn't start with 'Dom'. This will lead to an exception when this question has to be shown in UI. Id of corresponding Job Definition Template: '" + faultyJobDefs[idxFaultyJobDefs].jobDefinitionMetaPKey + "'");
 }
 
-if (Utils.isDefined(liCurrentPOS) && liCurrentPOS.getQuestionsInitialized()!=="1" && (me.getClbStatus() == "Planned" || ignoreCallState)) {
+if (Utils.isDefined(liCurrentPOS) && liCurrentPOS.getQuestionsInitialized()!=="1" && (me.getClbStatus() == BLConstants.VISIT.STATUS_PLANNED || me.getClbStatus() == BLConstants.VISIT.STATUS_INPROGRESS
+ || ignoreCallState )) {
   var jobDefs = me.getLoJobDefinitions().getItemsByParam({"jobMetaId":"Question", "pOS": liCurrentPOS.getIsPOS()});
   var dicExistingJobs = {};
   var existingJobsOfThisCall = me.getLoQuestions().getAllItems();
@@ -189,7 +189,7 @@ if (Utils.isDefined(liCurrentPOS) && liCurrentPOS.getQuestionsInitialized()!=="1
           if (answeredQuestionJobDefinitionPKey === jobDefinitionPKey && answeredQuestionJobListPKey === jobListPKey) {
             answeredQuestion.setJobDefinitionListText(questionJobDef.getJobDefinitionListText());
           }
-          if (answeredQuestion.getDataType() === 'Date' && Utils.isEmptyString(answeredQuestion.getValue)) {
+          if (answeredQuestion.getDataType() === 'Date' && Utils.isEmptyString(answeredQuestion.getValue())) {
             answeredQuestion.setValue(Utils.getMinDate());
           }
           me.getLoQuestions().resumeListRefresh(true);
@@ -213,6 +213,10 @@ if (Utils.isDefined(liCurrentPOS) && liCurrentPOS.getQuestionsInitialized()!=="1
   */
   
   me.setQuestionsInitialized("1");
+}
+
+if (Utils.isDefined(liCurrentPOS)) {
+  me.getLoPOS().setCurrent(liCurrentPOS);
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function checkLocationCapturing
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description This function captures the location and sets the release geolocation latitude and longitude.
  */
 function checkLocationCapturing(){
     var me = this;
@@ -55,28 +55,10 @@ if (me.getCaptureLocation() == "1") {
     if (!Utils.isDefined(position)) {
       position = { longitude: 0, latitude: 0 };
     }
-    if (Utils.isSfBackend()) {
-      me.getReferenceObject().setReleaseGeolocationLatitude(position.latitude);
-      me.getReferenceObject().setReleaseGeolocationLongitude(
-        position.longitude
-      );
-    } else {
-      var loGeoLoc = BoFactory.instantiate("LoCallLocation");
-      var liGeoLoc = {
-        pKey: PKey.next(),
-        logDate: Utils.createAnsiDateTimeNow(),
-        locationStatus: "Ok",
-        signalDate: Utils.createAnsiDateTimeNow(),
-        latitude: position.latitude,
-        longitude: position.longitude,
-        referencePKey: me.getReferenceObject().getPKey(),
-        usage: "SysRelease",
-        referenceObjectPhase: "Released",
-        objectStatus: STATE.NEW | STATE.DIRTY,
-      };
-      loGeoLoc.addListItems([liGeoLoc]);
-      me.getReferenceObject().setLoGeoLocation(loGeoLoc);
-    }
+    me.getReferenceObject().setReleaseGeolocationLatitude(position.latitude);
+    me.getReferenceObject().setReleaseGeolocationLongitude(
+      position.longitude
+    );
   });
 }
 

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARight
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @namespace CORE
  * @param {DomSdoBarcodeScanBehavior} barcodeScanBehavior
+ * @description Sets Visibility of scan increment and item template lookup
  */
 function setEARight(barcodeScanBehavior){
     var me = this;
@@ -50,13 +50,30 @@ function setEARight(barcodeScanBehavior){
     
 var acl = me.getACL();
 
-if((barcodeScanBehavior.isToggle && barcodeScanBehavior === "SelectIncrease") || barcodeScanBehavior === "SelectIncrease") {
+
+//###############################
+//###  Barcode Scan Behavior  ###
+//###############################
+if (me.getBarcodeScanBehavior() === "SelectIncrease") {
   acl.addRight(AclObjectType.PROPERTY, "currentScanIncrementQuantity", AclPermission.VISIBLE);
 }
 else {
   acl.removeRight(AclObjectType.PROPERTY, "currentScanIncrementQuantity", AclPermission.VISIBLE);
 }
-BindingUtils.refreshEARights();
+
+//##############################
+//###  Item Template Lookup  ###
+//##############################
+if(Utils.isDefined(me.getLuOrderItemMeta())){
+  let aclLuOrderItemMeta = me.getLuOrderItemMeta().getACL();
+  if (!Utils.isEmptyString(me.getCurrentItemMeta())) {
+    aclLuOrderItemMeta.addRight(AclObjectType.OBJECT, "luOrderItemMeta", AclPermission.VISIBLE);
+  }
+  else {
+    aclLuOrderItemMeta.removeRight(AclObjectType.OBJECT, "luOrderItemMeta", AclPermission.VISIBLE);
+  }  
+}
+
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAndSetPrerequisites
@@ -143,57 +142,7 @@ if ((((bLoadPOS && !Utils.isDefined(me.getLoPOS()) || bLoPosInvalidated) && me.g
 
       if (listItems.length > 0) {
         lastItem = listItems[0];
-
-        //This if case is only needed in onPrem
-        //In CGCloud is no POS-Check table. No need for creating POS-Checks
-        if (listItems.length === 1 && !Utils.isSfBackend()) {
-
-          if (lastItem.getIsPOSCheck() === "0") {
-            lastItem.setObjectStatus(STATE.NEW | STATE.DIRTY);
-            lastItem.setPKey(PKey.next());
-            lastItem.setPosId(lastItem.getPKey());
-            POSlist.push(lastItem);
-          }
-        } else if (!Utils.isSfBackend()) {
-          lastItem = listItems[0];
-
-          for (idx = 1; idx < listItems.length; idx++) {
-            currentItem = listItems[idx];
-
-            if (currentItem.getBpaMainPKey() === lastItem.getBpaMainPKey()) {
-
-              if ((currentItem.getIsPOSCheck() == "1") && (lastItem.getIsPOSCheck() === "0")) {
-                currentItem.setObjectStatus(STATE.DIRTY);
-                POSlist.push(currentItem);
-                bPosCheck = true;
-
-              } else if ((lastItem.getIsPOSCheck() == "1") && (currentItem.getIsPOSCheck() === "0")) {
-                lastItem.setObjectStatus(STATE.DIRTY);
-                POSlist.push(lastItem);
-                bPosCheck = true;
-              }
-            } else {
-              if ((bPosCheck === false) && (lastItem.getIsPOSCheck() === "0")) {
-                lastItem.setObjectStatus(STATE.NEW | STATE.DIRTY);
-                lastItem.setPKey(PKey.next());
-                lastItem.setPosId(lastItem.getPKey());
-                POSlist.push(lastItem);
-              }
-              if ((idx === listItems.length - 1) && (currentItem.getIsPOSCheck() === "0")) {
-                currentItem.setObjectStatus(STATE.NEW | STATE.DIRTY);
-                currentItem.setPKey(PKey.next());
-                currentItem.setPosId(currentItem.getPKey());
-                POSlist.push(currentItem);
-              }
-
-              bPosCheck = false;
-            }
-
-            lastItem = currentItem;
-          }
-        } else {
-          POSlist = POSlist.concat(listItems);
-        }
+        POSlist = POSlist.concat(listItems);
       }
 
       if (bLoPosInvalidated) {
@@ -255,7 +204,7 @@ var magnetizationUpdateRequired = false;
 
 if (bLoadJobDefs && (!Utils.isDefined(me.getLoJobDefinitions()) || loadType === "Remagnetization")) {
 
-  deferreds.push(BoFactory.loadLightweightListAsync("LoJobDefinitions", jsonQuery).then(
+  deferreds.push(BoFactory.loadListAsync("LoJobDefinitions", jsonQuery).then(
     function (list) {
       list.setObjectStatus(STATE.PERSISTED);
       list.setObjectStatusFrozen(true);
@@ -266,7 +215,7 @@ if (bLoadJobDefs && (!Utils.isDefined(me.getLoJobDefinitions()) || loadType === 
   /* ---------------------------------------------------------------- */
   /* Determine already magnetized JobList infos */
   /* ---------------------------------------------------------------- */
-  deferreds.push(BoFactory.loadLightweightListAsync("LoMagnetizedJobList", jsonQuery).then(
+  deferreds.push(BoFactory.loadListAsync("LoMagnetizedJobList", jsonQuery).then(
     function (list) {
       me.setLoMagnetizedJobList(list);
     }
@@ -287,7 +236,7 @@ if (bLoadJobDefs && (!Utils.isDefined(me.getLoJobDefinitions()) || loadType === 
 }
 
 if (bJobRelevant && !Utils.isDefined(me.getLoExistingJobListJobs())) {
-  deferreds.push(BoFactory.loadLightweightListAsync("LoJobListJobs", jsonQuery).then(
+  deferreds.push(BoFactory.loadListAsync("LoJobListJobs", jsonQuery).then(
     function (list) {
       me.setLoExistingJobListJobs(list);
     }
@@ -332,7 +281,9 @@ var promise = when.all(deferreds).then(
         var NonStandardJobList = me.getLoJobDefinitions().getItemsByParamArray([{ "standardJobs": "0" }], [{ "jobListPKey": "ASC" }]);
 
         if (NonStandardJobList.length > 0) {
-          var bMagnetizeJobLists = (me.getClbStatus() === "Planned" || me.getClbStatus() === "Completed");
+          var bMagnetizeJobLists = (me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED || 
+                                    me.getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS || 
+                                    me.getClbStatus() === BLConstants.VISIT.STATUS_COMPLETED);
           var lastJobListPKey = "";
           var magnetizedJobList = [];
           var liMagnetizedJobList;
@@ -401,14 +352,14 @@ var promise = when.all(deferreds).then(
         "value": me.getConsiderPOSCheck()
       });
 
-      deferreds2.push(BoFactory.loadLightweightListAsync("LoQuestions", jsonQuery).then(
+      deferreds2.push(BoFactory.loadListAsync("LoQuestions", jsonQuery).then(
         function (list) {
           list.setObjectStatus(STATE.PERSISTED);
           me.setLoQuestions(list);
           me.getLoQuestions().orderBy({
             "sort": "ASC"
           });
-          me.addItemChangedEventListener('loQuestions', me.onQuestionChanged);
+          me.get('loQuestions').addItemChangedEventListener(me.onQuestionChanged, me, 'loQuestions');
         }
       ));
     }
@@ -431,7 +382,7 @@ var promise = when.all(deferreds).then(
         "value": sLoadType === "ExceptionCard"
       });
 
-      deferreds2.push(BoFactory.loadLightweightListAsync("LoSurveys", jsonQuery).then(
+      deferreds2.push(BoFactory.loadListAsync("LoSurveys", jsonQuery).then(
         function (list) {
           me.setLoCurrentSurveys(list);
         }

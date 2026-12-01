@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterLoadAsync
@@ -42,6 +41,7 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Tour Management' module no longer used (see 'Tour' module for DSD features)
  */
 function afterLoadAsync(result, context){
     var me = this;
@@ -99,14 +99,30 @@ if (
 
 var promise = BoFactory.loadObjectByParamsAsync(
   BO_TOURMETA,
-  me.getQueryBy("pKey", me.getTmgMetaPKey())
+  {
+    params: [
+      {
+        field: "pKey",
+        value: me.getTmgMetaPKey(),
+        operator: "EQ"
+      }
+    ]
+  }
 )
   .then(function (boTourMeta) {
     me.setBoTourMeta(boTourMeta);
 
     return BoFactory.loadListAsync(
       "LuTourTemplate",
-      me.getQueryBy("pKey", me.getTmgMetaPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getTmgMetaPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luTemplate) {
@@ -114,7 +130,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTourRelatedCalls",
-      me.getQueryBy("tmgMainPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgMainPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTourRelatedCalls) {
@@ -122,7 +146,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTmgTourObjectRelations",
-      me.getQueryBy("tmgMainPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgMainPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTmgTourObjectRelations) {
@@ -130,7 +162,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoSysSignatureAttribute",
-      me.getQueryBy("referencePKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "referencePKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loSysSignatureAttribute) {
@@ -138,7 +178,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoSysSignatureBlob",
-      me.getQueryBy("referencePKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "referencePKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loSysSignatureBlob) {
@@ -146,7 +194,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoCallLocation",
-      me.getQueryBy("tmgMainPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgMainPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loGeoLocation) {
@@ -154,7 +210,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTourDescription",
-      me.getQueryBy("tmgTourPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgTourPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTourDescription) {
@@ -162,7 +226,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTmgMetaCheckRel",
-      me.getQueryBy("tmgMetaPKey", me.getTmgMetaPKey())
+      {
+        params: [
+          {
+            field: "tmgMetaPKey",
+            value: me.getTmgMetaPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTmgMetaCheckRel) {
@@ -170,7 +242,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTmgTourCheckRelations",
-      me.getQueryBy("tmgMainPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgMainPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTmgTourCheckRelations) {
@@ -178,7 +258,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadListAsync(
       "LoTourChecks",
-      me.getQueryBy("tmgMainPKey", me.getPKey())
+      {
+        params: [
+          {
+            field: "tmgMainPKey",
+            value: me.getPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (loTourChecks) {
@@ -226,7 +314,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuUser",
-      me.getQueryBy("pKey", me.getCoDriverUsrMainPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getCoDriverUsrMainPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luuCoDriverLookUp) {
@@ -234,7 +330,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuEtpWarehouse",
-      me.getQueryBy("pKey", me.getStartEtpWarehousePKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getStartEtpWarehousePKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luEtpWarehouseLookUp) {
@@ -242,7 +346,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuEtpWarehouse",
-      me.getQueryBy("pKey", me.getEndEtpWarehousePKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getEndEtpWarehousePKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luEndEtpWarehouseLookUp) {
@@ -250,7 +362,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuEtpVehicle",
-      me.getQueryBy("pKey", me.getEtpVehicleTruckPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getEtpVehicleTruckPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luTruckLookUp) {
@@ -258,7 +378,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuEtpVehicle",
-      me.getQueryBy("pKey", me.getEtpVehicleTrailer1PKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getEtpVehicleTrailer1PKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luTrailer1LookUp) {
@@ -266,7 +394,15 @@ var promise = BoFactory.loadObjectByParamsAsync(
 
     return BoFactory.loadObjectByParamsAsync(
       "LuEtpVehicle",
-      me.getQueryBy("pKey", me.getEtpVehicleTrailer2PKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getEtpVehicleTrailer2PKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luTrailer2LookUp) {

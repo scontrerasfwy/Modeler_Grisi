@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCallsByDate
@@ -83,7 +82,7 @@ else {
 var currentTourPKey = ApplicationContext.get('currentTourPKey');
 var currentTourPKeyDefined = Utils.isDefined(currentTourPKey) && !Utils.isEmptyString(currentTourPKey);
 var currentTourStatus = ApplicationContext.get('currentTourStatus');
-  if(currentTourPKeyDefined && Utils.isDefined(currentTourStatus) && currentTourStatus === "Running") {
+/*   if(currentTourPKeyDefined && Utils.isDefined(currentTourStatus) && currentTourStatus === "Running") {
 
     dateDefer = BoFactory.loadObjectByParamsAsync("LoTourRelatedCalls", {"TmgMainPKey" : currentTourPKey})
       .then(function(loTourRelCalls){
@@ -109,7 +108,9 @@ var currentTourStatus = ApplicationContext.get('currentTourStatus');
   else {
     dDateFromStart = Utils.convertAnsiDate2Date(currentDateStart);
     dDateFromEnd = Utils.convertAnsiDate2Date(currentDateEnd);
-  }
+  } */
+    dDateFromStart = Utils.convertAnsiDate2Date(currentDateStart);
+    dDateFromEnd = Utils.convertAnsiDate2Date(currentDateEnd);
 }
 
 var currentDate;
@@ -120,11 +121,12 @@ var promise = dateDefer.then(
 
     currentDate = dDateFromStart;
 
+    var statuses = `${BLConstants.VISIT.STATUS_PLANNED},${BLConstants.VISIT.STATUS_INPROGRESS}`;
     if (filterCalls !== "All") {
       jsonParams.push({
         "field" : "ClbStatus",
         "operator" : "EQ",
-        "value" : (filterCalls == "Open") ? "Planned" : filterCalls
+        "value" : (filterCalls == "Open") ? statuses : filterCalls
       });
     }
 
@@ -180,7 +182,8 @@ var promise = dateDefer.then(
   me.orderBy({"dateFrom": "ASC", "timeFrom": "ASC"});
 
   me.forEach(function(call) {
-    if (!Utils.isEmptyString(call.getBpaMainPKey()) && call.getClbStatus() === "Planned" && call.getCompanyRequired() !== "Not required" && call.getClbMetaType() !== "Phone") {
+    if (!Utils.isEmptyString(call.getBpaMainPKey()) && (call.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED || call.getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS)
+       && call.getCompanyRequired() !== "Not required" && call.getClbMetaType() !== "Phone") {
       if (markerIdx > 23) {
         call.setMapPinImage("BlueGoogleMarkerEmpty");
       } else {

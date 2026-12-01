@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function login
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Loads Google Maps license key from system settings and sets it to application context
  */
 function login(){
     var me = this;
@@ -52,13 +52,12 @@ function login(){
 var jsonQuerySysSetting = {};
 jsonQuerySysSetting.iD = "ClbGoogleMapProviderLicense";
 
-var promise = BoFactory.loadObjectByParamsAsync("LuSysSettingById", jsonQuerySysSetting).then(
+var promise = BoFactory.loadObjectByParamsAsync(LU_SYSSETTINGBYID, jsonQuerySysSetting).then(
   function(luSysSettingById){
-    var value = luSysSettingById.getValue();
-    ApplicationContext.setOnGroup("mapSettings", "client", value);
-    if(!Utils.isEmptyString(value)) {
-      ApplicationContext.setOnGroup("mapSettings", "key", value);        
+    if(Utils.isDefined(luSysSettingById) && !Utils.isEmptyString(luSysSettingById.getValue())){
+      ApplicationContext.setOnGroup("mapSettings", "key", luSysSettingById.getValue());        
     }
+    //Note: Framework is logging an error if API key is not set. No need to log it here.
   }
 );
 

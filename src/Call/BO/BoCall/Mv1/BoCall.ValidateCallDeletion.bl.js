@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateCallDeletion
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @async
  * @namespace CORE
+ * @description Validates whether a BoCall object can be deleted. If the call has referenced orders, an error message is displayed, and deletion is prevented. Otherwise, the call is marked as valid for deletion.
  * @returns promise
  */
 function validateCallDeletion(){
@@ -49,7 +49,15 @@ function validateCallDeletion(){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise = BoFactory.loadObjectByParamsAsync("LuHasReferencedOrder", me.getQueryBy('clbMainPKey', me.getPKey()))
+var promise = BoFactory.loadObjectByParamsAsync("LuHasReferencedOrder", {
+  params: [
+    {
+      field: "clbMainPKey",
+      value: me.getPKey(),
+      operator: "EQ"
+    }
+  ]
+})
 .then(function(hasReferencedOrder){
 
   if(hasReferencedOrder.referencedOrderCount > 0){

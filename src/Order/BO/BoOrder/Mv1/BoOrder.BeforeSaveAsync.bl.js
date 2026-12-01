@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -40,6 +39,8 @@
  * @async
  * @namespace CORE
  * @param {Object} context
+ * @description Handles before-save logic for BoOrder, managing phase transitions, rewards, pricing logs, and audit trails. It updates order states, assigns responsibilities, and resets special rewards. 
+ * Also processes workflow actions and deletes conditions for non-valuated delivery notes if needed.
  * @returns promise
  */
 function beforeSaveAsync(context){
@@ -56,9 +57,9 @@ function beforeSaveAsync(context){
 var tmgMainPKey = "";
 var isOrderPhaseChangeInProgress = me.getSetPhaseInBeforeSave() == "1";
 
-if (Utils.isDefined(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') === "Running") {
+/* if (Utils.isDefined(ApplicationContext.get('currentTourPKey')) && ApplicationContext.get('currentTourStatus') === "Running") {
   tmgMainPKey = ApplicationContext.get('currentTourPKey');
-}
+} */
 if (me.getDocumentType() == 'Replenishment') {
   me.setTmgMainPKey(tmgMainPKey);
 }
@@ -70,7 +71,7 @@ if (Utils.isDefined(me.getHurdleEvaluationHelper())) {
 }
 
 var auditTrailPromise = when.resolve();
-if (Utils.isSfBackend() && me.getBoOrderMeta().getGenerateRewardsLog() == "Yes" && me.getBoOrderMeta().getConsiderSelectablePromotion() == "1" && 
+if (me.getBoOrderMeta().getGenerateRewardsLog() == "Yes" && me.getBoOrderMeta().getConsiderSelectablePromotion() == "1" && 
     me.getPhase() !== "Canceled" && me.getOrderStatus() !== "copy" && me.getOrderStatus() !== "delete") {
   auditTrailPromise = me.createAuditTrailJSON();
 }
@@ -89,7 +90,7 @@ var userExitPromise = pricingJsonPromise.then(
     var isOrderPhaseInitial = !isOrderPhaseChangeInProgress && me.getPhase() === "Initial" &&
         me.getOrderStatus() !== "copy" && me.getOrderStatus() !== "delete";
 
-    if (Utils.isSfBackend() && isOrderPhaseInitial && me.getBoOrderMeta().getConsiderSelectablePromotion() == "1") {
+    if (isOrderPhaseInitial && me.getBoOrderMeta().getConsiderSelectablePromotion() == "1") {
       var deferreds = [];
       var specialRewards = me.getHurdleEvaluationHelper().getLoRewards().getItemsByParamArray([{"rewardType" : "Special"}, {"isApplicable" : "1"}, {"selected" : "1"}]);
       specialRewards.forEach(function(item) {
@@ -129,11 +130,8 @@ var promise = userExitPromise.then(
             me.setActualStatePKey(actualStatePKey_afterTransition);
             me.setNextStatePKey(nextStatePKey_afterTransition);
             me.setPhase(phase_afterTransition);
-
-            if (Utils.isSfBackend()) {
-              //<!-- SF/CASDIF  needed for Workflow handling in the SF backend (via approval processes)-->
-              me.setSf_mobilityRelease("1");
-            }
+            me.setSf_mobilityRelease("1");
+          
 
             if (me.getBoWorkflow().getRecentStatePolicy() == "1") {
               return BoFactory.createListAsync(LO_ORDERRECENTSTATE, {});
@@ -160,12 +158,20 @@ var promise = userExitPromise.then(
 
           if (me.getDocTaType() === "NonValuatedDeliveryNote") {
             if (Utils.isDefined(me.getLoSdoConditions())) {
-              me.getLoSdoConditions().delete();
+              me.getLoSdoConditions().remove();
             } else {
-              return BoFactory.loadObjectByParamsAsync(LO_SDOCONDITIONS, me.getQueryBy("sdoMainPKey", me.getPKey())).then(
+              return BoFactory.loadObjectByParamsAsync(LO_SDOCONDITIONS, {"params":
+                [
+                  {
+                    "field": "sdoMainPKey",
+                    "value": me.getPKey(),
+                    "operator": "EQ"
+                  }  
+                ]
+                }).then(
                 function (lo) {
                   me.setLoSdoConditions(lo);
-                  me.getLoSdoConditions().delete();
+                  me.getLoSdoConditions().remove();
                 });
             }
           }

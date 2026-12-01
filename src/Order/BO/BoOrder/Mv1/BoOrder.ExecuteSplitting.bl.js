@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function executeSplitting
@@ -40,6 +39,9 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Splits an order into multiple orders if splitting is enabled. 
+ *  Creates new order documents for each splitting group, copying relevant data, adjusting attributes, and processing inventories
+ *  Cancels the parent order if any splits were created.
  */
 function executeSplitting(){
     var me = this;
@@ -62,7 +64,7 @@ if (me.isSplittingEnabled()) {
   var createSplittingDoc = function (splittingGroup) {
 
     //Commented header discount and payment reason - <TBD>
-    var splittingDoc = BoFactory.instantiate("BoOrder", {
+    var splittingDoc = BoFactory.instantiate(BO_ORDER, {
       "asn" : me.getAsn(),
       "billToCustomerPKey": me.getBillToCustomerPKey(),
       "brokerCustomerPKey" :  me.getBrokerCustomerPKey(),
@@ -144,7 +146,7 @@ if (me.isSplittingEnabled()) {
         //Before Release set phase to inital and next available phase to be released
         var wfeInitialStateJson = splittingDoc.getBoWorkflow().getInitialState();
         if (Utils.isDefined(wfeInitialStateJson)) {
-          splittingDoc.setPhase('Initial');
+          splittingDoc.setPhase(BLConstants.Order.PHASE_INITIAL);
           splittingDoc.setActualStatePKey(wfeInitialStateJson.toStatePKey);
           splittingDoc.setNextStatePKey(splittingDoc.getActualStatePKey());
           splittingDoc.setSetPhaseInBeforeSave("1");
@@ -216,7 +218,7 @@ if (me.isSplittingEnabled()) {
       return when.all(deferreds);
     })
     .then(function () {
-      return Facade.commitTransaction();
+      return Facade.commitTransactionAsync();
     });
 } else {
   promise = when.resolve();

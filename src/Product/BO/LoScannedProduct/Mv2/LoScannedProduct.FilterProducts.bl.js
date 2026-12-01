@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function filterProducts
@@ -41,6 +40,7 @@
  * @param {String} fieldStateFilter
  * @param {String} allowForeignProducts
  * @returns scannedProductResult
+ * @description This function filters products based on the fieldStateFilter and allowForeignProducts parameters.
  */
 function filterProducts(fieldStateFilter, allowForeignProducts){
     var me = this;
@@ -65,7 +65,7 @@ else{
   if (fieldStateFilter == "1"){
     me.setFilter("fieldStateValid", "1");
 
-    if (me.getItemObjects().length === 0){
+    if (me.getItems().length === 0){
       bIsInvalidProduct = true;
     }
 
@@ -76,7 +76,7 @@ else{
   if (allowForeignProducts === "0"){
     me.setFilter("foreignProduct", "0");
 
-    if (me.getItemObjects().length === 0){
+    if (me.getItems().length === 0){
       bIsForeignProduct = true;
     }
 
@@ -93,7 +93,7 @@ else{
   }
 
   // Check for multiple products
-  var items = me.getItemObjects();
+  var items = me.getItems();
 
   if (items.length > 1){
     var products = [];
@@ -105,7 +105,7 @@ else{
         products.push(productId);
 
         me.setFilter("productId", productId, "EQ");
-        maxLength = Math.max(maxLength, me.getItemObjects().length);
+        maxLength = Math.max(maxLength, me.getItems().length);
         me.resetFilter("productId");
       }
     }

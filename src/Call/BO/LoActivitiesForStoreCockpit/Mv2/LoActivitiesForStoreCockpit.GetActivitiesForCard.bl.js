@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getActivitiesForCard
@@ -40,52 +39,74 @@
  * @namespace CORE
  * @param {String} CallStatus
  * @param {String} mobilityUserGuidance
+ * @param {DomBool} isReadOnly
  * @returns me
+ * @description Determines which Action are visible in the "Your Activities For Today" card in Visit Cockpit
  */
-function getActivitiesForCard(CallStatus, mobilityUserGuidance){
+function getActivitiesForCard(CallStatus, mobilityUserGuidance, isReadOnly){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var contextMenuItemList = [];
+  var contextMenuItemList = [];
+  var isCallReadOnly = isReadOnly;
 
-me.removeAllItems();
+  //fallback if isReadOnly flag is not handed over
+  if (!Utils.isDefined(isCallReadOnly)) {
+    isCallReadOnly = CallStatus != BLConstants.VISIT.STATUS_COMPLETED && CallStatus != BLConstants.VISIT.STATUS_ABANDONED;
+  }
 
-var menuEntry0 = {
-  "id" : "Promotion",
-  "text" : Localization.resolve("CardActivities_StoreCheck"),
-  "image" : "TaskList_Today"
-};
+  me.removeAllItems();
 
-var menuEntry1 = {
-  "id" : "Survey",
-  "text" : Localization.resolve("CardActivities_CaptureSurvey"),
-  "image" : "Survey_Today"
-};
-
-contextMenuItemList.push(menuEntry0);
-contextMenuItemList.push(menuEntry1);
-
-if (CallStatus != "Completed" && CallStatus != "Canceled" && mobilityUserGuidance == "Sales"){
-  var menuEntry2 = {
-    "id" : "CreateOrder",
-    "text" : Localization.resolve("CardActivities_CreateOrder"),
-    "image" : "Clipboard_Today"
+  var menuEntry0 = {
+    "id": "Promotion",
+    "text": Localization.resolve("CardActivities_StoreCheck"),
+    "image": "TaskList_Today"
   };
-  contextMenuItemList.push(menuEntry2);
-}
-if (mobilityUserGuidance == "Merchandizing" || mobilityUserGuidance == "Sales"){
-  var menuEntry3 = {
-    "id" : "TrackAssets",
-    "text" : Localization.resolve("CardActivities_TrackAssets"),
-    "image" : "Fridge_Today"
-  };
-  contextMenuItemList.push(menuEntry3);
-}
 
-me.addItems(contextMenuItemList);
+  var menuEntry1 = {
+    "id": "Survey",
+    "text": Localization.resolve("CardActivities_CaptureSurvey"),
+    "image": "Survey_Today"
+  };
+
+  contextMenuItemList.push(menuEntry0);
+  contextMenuItemList.push(menuEntry1);
+
+  var salesOrg = null;
+
+    try {
+      salesOrg = ApplicationContext.get("user")
+        .getBoUserSales()
+        .getSalesOrg();
+    } catch (e) {
+      salesOrg = null;
+    }
+
+    window["console"]["log"]( "SC LOG ACTIVITIES SALES ORG:",salesOrg);
+
+    if (  !isCallReadOnly && mobilityUserGuidance == "Sales" && salesOrg != "0003" ) {
+      var menuEntry2 = {
+        "id": "CreateOrder",
+        "text": Localization.resolve("CardActivities_CreateOrder"),
+        "image": "Clipboard_Today"
+      };
+
+      contextMenuItemList.push(menuEntry2);
+    }
+
+  if (mobilityUserGuidance == "Merchandizing" || mobilityUserGuidance == "Sales" || ApplicationContext.get(BLConstants.APPCTX.HYBRID.HYBRIDMODE)) {
+    var menuEntry3 = {
+      "id": "TrackAssets",
+      "text": Localization.resolve("CardActivities_TrackAssets"),
+      "image": "Fridge_Today"
+    };
+    contextMenuItemList.push(menuEntry3);
+  }
+
+  me.addItems(contextMenuItemList);
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

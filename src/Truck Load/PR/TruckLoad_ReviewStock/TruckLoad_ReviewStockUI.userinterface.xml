@@ -54,40 +54,6 @@
                     <Row layoutType="itemValueVerySmall" bindingId="UnitInfoForFreeItem" />
                   </Col>
                 </Default>
-                <Apple>
-                  <Col flex="1">
-                    <Row layoutType="itemTitle" bindingId="ProductName" />
-                  </Col>
-                  <Col flex="1">
-                    <Row layoutType="itemIdentifier itemPaddingTop" bindingId="OQty" />
-                    <Row layoutType="itemSecondary" bindingId="OrderUnitInfo" />
-                    <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                  </Col>
-                  <Col flex="1">
-                    <Row layoutType="itemIdentifier itemPaddingTop" bindingId="FreeQty" />
-                    <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfoForFreeItem" />
-                    <Row layoutType="itemValueVerySmall" bindingId="UnitInfoForFreeItem" />
-                  </Col>
-                </Apple>
-                <Android>
-                  <Col>
-                    <Row>
-                      <Col flex="1">
-                        <Row layoutType="itemTitle" bindingId="ProductName" />
-                      </Col>
-                      <Col flex="1">
-                        <Row layoutType="itemIdentifier itemPaddingTop" bindingId="OQty" />
-                        <Row layoutType="itemSecondary" bindingId="OrderUnitInfo" />
-                        <Row layoutType="itemValueVerySmall" bindingId="UnitInfo" />
-                      </Col>
-                      <Col flex="1">
-                        <Row layoutType="itemIdentifier itemPaddingTop" bindingId="FreeQty" />
-                        <Row layoutType="itemSecondary itemPaddingTop" bindingId="OrderUnitInfoForFreeItem" />
-                        <Row layoutType="itemValueVerySmall" bindingId="UnitInfoForFreeItem" />
-                      </Col>
-                    </Row>
-                  </Col>
-                </Android>
               </Tablet>
             </ItemListLayout>
             <Bindings>

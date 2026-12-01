@@ -310,23 +310,6 @@
                     <Col width="2em" layoutType="itemValue" bindingId="CndCpWeight" />
                     <Col flex="1" layoutType="itemValue" bindingId="PiecesPerParentUnit" />
                   </Default>
-                  <Apple>
-                    <Header>
-                      <Col bindingId="UnitTypeGTINLabel" align="left" />
-                      <Col bindingId="CndCpWeightLabel" align="left" />
-                      <Col bindingId="PiecesPerParentUnitLabel" align="left" />
-                    </Header>
-                    <Col width="7em">
-                      <Row>
-                        <Col width="7em" layoutType="itemIdentifier" bindingId="EAN" />
-                      </Row>
-                      <Row>
-                        <Col width="7em" layoutType="itemSecondary" bindingId="UnitType" />
-                      </Row>
-                    </Col>
-                    <Col width="2em" layoutType="itemValue" bindingId="CndCpWeight" />
-                    <Col flex="1" layoutType="itemValue" bindingId="PiecesPerParentUnit" />
-                  </Apple>
                 </Tablet>
                 <Phone>
                   <Default>
@@ -342,32 +325,6 @@
                     <Col width="1.7em" layoutType="itemValue" bindingId="CndCpWeight" />
                     <Col flex="1" layoutType="itemValue" bindingId="PiecesPerParentUnit" />
                   </Default>
-                  <Android>
-                    <Header>
-                      <Col bindingId="UnitTypeGTINLabel" align="left" />
-                      <Col bindingId="CndCpWeightLabel" align="left" />
-                      <Col bindingId="PiecesPerParentUnitLabel" align="left" />
-                    </Header>
-                    <Col width="7em">
-                      <Row layoutType="itemIdentifier" bindingId="EAN" />
-                      <Row layoutType="itemSecondary" bindingId="UnitType" />
-                    </Col>
-                    <Col width="1.7em" layoutType="itemValue" bindingId="CndCpWeight" />
-                    <Col flex="1" layoutType="itemValue" bindingId="PiecesPerParentUnit" />
-                  </Android>
-                  <Apple>
-                    <Header>
-                      <Col bindingId="UnitTypeGTINLabel" align="left" />
-                      <Col bindingId="CndCpWeightLabel" align="left" />
-                      <Col bindingId="PiecesPerParentUnitLabel" align="left" />
-                    </Header>
-                    <Col width="7em">
-                      <Row layoutType="itemIdentifier" bindingId="EAN" />
-                      <Row layoutType="itemSecondary" bindingId="UnitType" />
-                    </Col>
-                    <Col width="1.7em" layoutType="itemValue" bindingId="CndCpWeight" />
-                    <Col flex="1" layoutType="itemValue" bindingId="PiecesPerParentUnit" />
-                  </Apple>
                 </Phone>
               </ItemListLayout>
             </Items>
@@ -465,108 +422,9 @@
                       <Row layoutType="itemValue" bindingId="Thru" />
                     </Col>
                   </Default>
-                  <Apple>
-                    <Header>
-                      <Col bindingId="ProductNumberGTINLabel" align="left" />
-                      <Col bindingId="Text1Label" align="left" />
-                      <Col bindingId="QtyLabel" align="left" />
-                      <Col bindingId="Spacer" align="left" />
-                      <Col bindingId="ValidityLabel" align="left" />
-                    </Header>
-                    <Col width="6em">
-                      <Row layoutType="itemIdentifier" bindingId="ProductNumber" />
-                      <Row layoutType="itemSecondary" bindingId="EAN" />
-                    </Col>
-                    <Col width="6em">
-                      <Row layoutType="itemValue" bindingId="Text1" />
-                      <Row>
-                        <Col width="2em">
-                          <Row layoutType="itemLabel" bindingId="PrdType" />
-                        </Col>
-                        <Col width="5em">
-                          <Row layoutType="itemImportantValue" bindingId="ProductType" />
-                        </Col>
-                      </Row>
-                    </Col>
-                    <Col width="1.2em" layoutType="itemValueVerySmall" bindingId="Quantity" />
-                    <Col width="1.3em">
-                      <Row layoutType="itemLabel" bindingId="FromLabel" />
-                      <Row layoutType="itemLabel" bindingId="ThruLabel" />
-                    </Col>
-                    <Col width="4em">
-                      <Row layoutType="itemValue" bindingId="From" />
-                      <Row layoutType="itemValue" bindingId="Thru" />
-                    </Col>
-                  </Apple>
                 </Tablet>
                 <Phone>
                   <Default>
-                    <Header>
-                      <Col bindingId="ProductNumberGTINLabel" align="left" />
-                      <Col bindingId="Text1Label" align="left" />
-                      <Col bindingId="QtyLabel" align="left" />
-                      <Col width="0.5em" bindingId="Spacer" align="left" />
-                      <Col bindingId="ValidityLabel" align="left" />
-                    </Header>
-                    <Col width="5.2em">
-                      <Row layoutType="itemIdentifier" bindingId="ProductNumber" />
-                      <Row layoutType="itemSecondary" bindingId="EAN" />
-                    </Col>
-                    <Col width="4.4em">
-                      <Row layoutType="itemValue" bindingId="Text1" />
-                      <Row>
-                        <Col width="2em">
-                          <Row layoutType="itemLabel" bindingId="PrdType" />
-                        </Col>
-                        <Col width="2.4em">
-                          <Row layoutType="itemImportantValue" bindingId="ProductType" />
-                        </Col>
-                      </Row>
-                    </Col>
-                    <Col width="1.3em" layoutType="itemValueVerySmall" bindingId="Quantity" />
-                    <Col width="1.7em">
-                      <Row layoutType="itemLabel" bindingId="FromLabel" />
-                      <Row layoutType="itemLabel" bindingId="ThruLabel" />
-                    </Col>
-                    <Col flex="1">
-                      <Row layoutType="itemValue" bindingId="From" />
-                      <Row layoutType="itemValue" bindingId="Thru" />
-                    </Col>
-                  </Default>
-                  <Android>
-                    <Header>
-                      <Col bindingId="ProductNumberGTINLabel" align="left" />
-                      <Col bindingId="Text1Label" align="left" />
-                      <Col bindingId="QtyLabel" align="left" />
-                      <Col width="0.5em" bindingId="Spacer" align="left" />
-                      <Col bindingId="ValidityLabel" align="left" />
-                    </Header>
-                    <Col width="5.2em">
-                      <Row layoutType="itemIdentifier" bindingId="ProductNumber" />
-                      <Row layoutType="itemSecondary" bindingId="EAN" />
-                    </Col>
-                    <Col width="4.4em">
-                      <Row layoutType="itemValue" bindingId="Text1" />
-                      <Row>
-                        <Col width="2em">
-                          <Row layoutType="itemLabel" bindingId="PrdType" />
-                        </Col>
-                        <Col width="2.4em">
-                          <Row layoutType="itemImportantValue" bindingId="ProductType" />
-                        </Col>
-                      </Row>
-                    </Col>
-                    <Col width="1.3em" layoutType="itemValueVerySmall" bindingId="Quantity" />
-                    <Col width="1.7em">
-                      <Row layoutType="itemLabel" bindingId="FromLabel" />
-                      <Row layoutType="itemLabel" bindingId="ThruLabel" />
-                    </Col>
-                    <Col flex="1">
-                      <Row layoutType="itemValue" bindingId="From" />
-                      <Row layoutType="itemValue" bindingId="Thru" />
-                    </Col>
-                  </Android>
-                  <Apple>
                     <Header>
                       <Col bindingId="ProductNumberGTINLabel" align="left" />
                       <Col bindingId="Text1Label" align="left" />
@@ -595,7 +453,7 @@
                       <Row layoutType="itemValue" bindingId="From" />
                       <Row layoutType="itemValue" bindingId="Thru" />
                     </Col>
-                  </Apple>
+                  </Default>
                 </Phone>
               </ItemListLayout>
             </Items>

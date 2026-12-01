@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cpAttachDebugJSON
@@ -40,6 +39,8 @@
  * @async
  * @namespace CORE
  * @param {Object} DebugJSON
+ * @description It is responsible for attaching a debug JSON file as a compressed ZIP to an order's attachments. It ensures that the file is stored with a unique timestamped name and updates
+ * or creates an attachment entry accordingly. The function follows an asynchronous flow using Promises.
  * @returns promise
  */
 function cpAttachDebugJSON(DebugJSON){
@@ -53,20 +54,22 @@ function cpAttachDebugJSON(DebugJSON){
 var promise = when.resolve(me);
 
 if(Utils.isDefined(DebugJSON)) {
-  var fileType = 'json';
-  var compressed = false;
-
-  if (Utils.isSfBackend()) {
-    compressed = true;
-    fileType = 'zip';
-  }
+  var fileType = 'zip';
+  var compressed = true;
 
   var curDate = Utils.createDateNow();
   var dateExtension = "_" + (curDate.getUTCMonth() + 1) + "_" + curDate.getUTCDate() + "_" + curDate.getUTCFullYear();
   var loadLoAttachmentsPromise = when.resolve();
 
   if (!Utils.isDefined(me.getLoOrderAttachment())) {
-    loadLoAttachmentsPromise = BoFactory.loadObjectByParamsAsync(LO_ORDERATTACHMENT, me.getQueryBy("sdoMainPKey", me.getPKey()))
+    loadLoAttachmentsPromise = BoFactory.loadObjectByParamsAsync(LO_ORDERATTACHMENT, { params:
+     [
+      {
+        "field" : "sdoMainPKey",
+        "value" : me.getPKey()
+      }
+     ] 
+    })
       .then(function (loAttachments) {
       me.setLoOrderAttachment(loAttachments);
     });

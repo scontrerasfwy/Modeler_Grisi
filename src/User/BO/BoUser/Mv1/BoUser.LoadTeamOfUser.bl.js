@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadTeamOfUser
@@ -39,8 +38,9 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
- * @param {String} includeCurrentUser
+ * @param {String} includeCurrentUser - "1" to include, "0" to exclude
  * @returns promise
+ * @description Loads team members for current user (supervisor) and optionally includes current user
  */
 function loadTeamOfUser(includeCurrentUser){
     var me = this;
@@ -68,8 +68,8 @@ var promise = BoFactory.loadListAsync(LO_TEAMOFSUPERVISOR, jsonQuery).then(
       var firstEntry = true;
 
       for (var idxUsers = 0; idxUsers < users.length; idxUsers++) {
-        //filter our current user
-        if (includeCurrentUser === "0" && users[idxUsers].getUsrPKey() === me.getPKey()) {
+        //filter out current user
+        if (includeCurrentUser == "0" && users[idxUsers].getUsrPKey() === me.getPKey()) {
           continue;
         }
 
@@ -87,10 +87,10 @@ var promise = BoFactory.loadListAsync(LO_TEAMOFSUPERVISOR, jsonQuery).then(
     //#####################
     if (includeCurrentUser == "1") {
       if (Utils.isEmptyString(listTeamOfSupervisor)) {
-        listTeamOfSupervisor += "'" + me.getPKey() + "' ";
+        listTeamOfSupervisor += "'" + me.getPKey() + "'";
       }
       else {
-        if (!Utils.isEmptyString(me.getPKey())) {
+        if (!Utils.isEmptyString(me.getPKey()) && !listTeamOfSupervisor.includes(me.getPKey())) {
           listTeamOfSupervisor += ", '" + me.getPKey() + "'";
         }
       }

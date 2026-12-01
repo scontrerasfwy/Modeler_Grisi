@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function filterSurveysByProduct
  * @this BoJobManager
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
+ * @description Function is loading survey and survey products and sets filters, like promotion and discrepancies, based on the arguments.
  * @param {String} prdMainPKey
  * @param {String} posId
  * @param {String} isPromotionFilterSet
@@ -78,9 +78,8 @@ if (Utils.isDefined(this.getLoPOS().getCurrent()) && Utils.isDefined(this.getLoP
     loSurveyProducts.setFilterArray(filterArray);
   }
 
-  loSurveys.refreshUI();
   this.setLoCurrentSurveys(loSurveys);
-  this.addItemChangedEventListener('loCurrentSurveys', this.onSurveyChanged);
+  this.get('loCurrentSurveys').addItemChangedEventListener(this.onSurveyChanged, this, 'loCurrentSurveys');
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

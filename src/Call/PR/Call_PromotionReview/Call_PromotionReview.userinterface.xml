@@ -225,22 +225,6 @@
                     </Row>
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="Image" />
-                  <Col>
-                    <Row layoutType="itemName" bindingId="Product" />
-                    <Row layoutType="itemPaddingTopSmall">
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="DiscountLabel" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="QuantityLabel" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="SpecialPriceLabel" />
-                    </Row>
-                    <Row layoutType="itemPaddingTopSmall">
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Discount" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Quantity" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Price" />
-                    </Row>
-                  </Col>
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
@@ -263,26 +247,6 @@
                     </Row>
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="Image" />
-                  <Col>
-                    <Row layoutType="itemName" bindingId="Product" />
-                    <Row layoutType="itemPaddingTopSmall">
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="DiscountLabel" />
-                      <Col width="0.75em" layoutType="itemSecondary" bindingId="Spacer" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="QuantityLabel" />
-                      <Col width="0.75em" layoutType="itemSecondary" bindingId="Spacer" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="SpecialPriceLabel" />
-                    </Row>
-                    <Row layoutType="itemPaddingTopSmall">
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Discount" />
-                      <Col width="0.75em" layoutType="itemSecondary" bindingId="Spacer" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Quantity" />
-                      <Col width="0.75em" layoutType="itemSecondary" bindingId="Spacer" />
-                      <Col width="5em" layoutType="itemNameSecondary" bindingId="Price" />
-                    </Row>
-                  </Col>
-                </Apple>
               </Phone>
             </ItemListLayout>
           </Items>
@@ -412,28 +376,6 @@
                     </Row>
                   </Col>
                 </Default>
-                <Android>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="16em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row>
-                      <Col width="5.5em" layoutType="itemSecondary" bindingId="DateFrom" />
-                      <Col width="0.8em" layoutType="itemSecondary" bindingId="Hyphen" />
-                      <Col width="6em" layoutType="itemSecondary" bindingId="DateThru" />
-                    </Row>
-                  </Col>
-                </Android>
-                <Apple>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="16em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row>
-                      <Col width="5.5em" layoutType="itemSecondary" bindingId="DateFrom" />
-                      <Col width="0.8em" layoutType="itemSecondary" bindingId="Hyphen" />
-                      <Col width="6em" layoutType="itemSecondary" bindingId="DateThru" />
-                    </Row>
-                  </Col>
-                </Apple>
               </Tablet>
               <Phone>
                 <Default>
@@ -447,28 +389,6 @@
                     </Row>
                   </Col>
                 </Default>
-                <Android>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="10.8em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row>
-                      <Col width="5.1em" layoutType="itemSecondary" bindingId="DateFrom" />
-                      <Col width="0.5em" layoutType="itemSecondary" bindingId="Hyphen" />
-                      <Col width="5.1em" layoutType="itemSecondary" bindingId="DateThru" />
-                    </Row>
-                  </Col>
-                </Android>
-                <Apple>
-                  <Col width="2em" height="2em" layoutType="Image" bindingId="MediaPath" />
-                  <Col width="10.8em">
-                    <Row layoutType="itemIdentifier" bindingId="SloganText" />
-                    <Row>
-                      <Col width="5.1em" layoutType="itemSecondary" bindingId="DateFrom" />
-                      <Col width="0.5em" layoutType="itemSecondary" bindingId="Hyphen" />
-                      <Col width="5.1em" layoutType="itemSecondary" bindingId="DateThru" />
-                    </Row>
-                  </Col>
-                </Apple>
               </Phone>
             </ItemListLayout>
             <Bindings>

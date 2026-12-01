@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function updateLastCallDate
@@ -51,7 +50,7 @@ function updateLastCallDate(customerPKey, clbMetaPKey, lastCallDate){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 
-	var lValidCallSettings = this.getItemsByParamArray([{"validFrom": lastCallDate, "op":"LE"}, {"validThru": lastCallDate, "op":"GE"}]);
+	var lValidCallSettings = me.getItemsByParamArray([{"validFrom": lastCallDate, "op":"LE"}, {"validThru": lastCallDate, "op":"GE"}]);
 
 	if (lValidCallSettings.length > 0)
 	{
@@ -72,7 +71,7 @@ function updateLastCallDate(customerPKey, clbMetaPKey, lastCallDate){
 			
 		};
 
-		var lFutureCallSettings = this.getItemsByParamArray([{"validFrom": lastCallDate, "op":"GE"}]);
+		var lFutureCallSettings = me.getItemsByParamArray([{"validFrom": lastCallDate, "op":"GE"}]);
 		if (lFutureCallSettings.length > 0)
 		{
 			var newValidThru = Utils.convertAnsiDate2Date(lFutureCallSettings[0].getValidFrom());
@@ -81,10 +80,10 @@ function updateLastCallDate(customerPKey, clbMetaPKey, lastCallDate){
 		}
 		
 
-		this.addListItems([liNewCallSetting]);
+		me.addListItems([liNewCallSetting]);
 	}
 
-	this.saveAsync();
+	me.saveAsync();
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

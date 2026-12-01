@@ -13,10 +13,10 @@
     <Attribute name="useIvcRefPKey5" table="Inventory_Transaction_Template__c" column="Use_Inventory_Reference_5__c" />
     <Attribute name="usrPolicy" table="Inventory_Control_Template__c" column="User_Policy__c" />
     <Attribute name="ivcMeasure" table="Inventory_Control_Template__c" column="Inventory_Control_Measure__c" />
+    <Attribute name="tmgPolicy" table="Inventory_Control_Template__c" column="Tour_Policy__c" />
+    <Attribute name="vehiclePolicy" table="Inventory_Control_Template__c" column="Vehicle_Policy__c" />
     <DerivedAttribute name="bpaPolicy" value="''" />
     <DerivedAttribute name="prdPolicy" value="''" />
-    <DerivedAttribute name="tmgPolicy" value="''" />
-    <DerivedAttribute name="vehiclePolicy" value="''" />
     <DerivedAttribute name="currencyPolicy" value="''" />
   </Attributes>
   <Entities>
@@ -66,9 +66,6 @@
 		AND Order_Payment_Inventory_Transaction__c.Inventory_Transaction_Template__c <> ' ' 
 		AND Inventory_Control_Template__c.Sales_Org__c = '#SalesOrg#'  
 		AND Inventory_Control_Template__c.Active__c = '1' 
-		AND Inventory_Control_Template__c.User_Policy__c = 'One'  
-		AND Inventory_Control_Template__c.Tour_Policy__c = 'None' 
-		AND Inventory_Control_Template__c.Vehicle_Policy__c = 'None'  
 		AND Inventory_Transaction_Template__c.Sales_Org__c = '#SalesOrg#'
 		AND Inventory_Transaction_Template__c.Active__c = '1'
     ]]></QueryCondition>

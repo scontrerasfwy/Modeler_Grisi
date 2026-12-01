@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function processInvalidatedItems
@@ -44,6 +43,14 @@
  * @param {Object} orderItemMetas
  * @param {Object} hurdleEvaluationHelper
  * @returns promise
+ * @description This function is checking if the order items are still valid after re-opening an order.
+ * It executes checks like :
+ *  - is products still valid (Field State, Delivery State ...) 
+ *  - are the unit of measures set uo in the correct way
+ *  - is it still part of the assortment
+ *  - is it still part if the promotion
+ *  - ...
+ * If the product is invalid quantity is set to 0, the item is no longer editable and a validation message is shown
  */
 function processInvalidatedItems(jsonQueryAddProducts, addProductCriterionAttribute, orderItemMetas, hurdleEvaluationHelper){
     var me = this;
@@ -52,8 +59,8 @@ function processInvalidatedItems(jsonQueryAddProducts, addProductCriterionAttrib
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var promise;
-//Check for items that are invalidated by the merge engine (property mergeEngine_invalidated = "1")
+var promise;
+//Check for items that are invalidated  (property mergeEngine_invalidated = "1")
 //and that have no product information (e.g. text...)
 var dictItemMetas= Utils.createDictionary();
 var allItems = me.getAllItems();
@@ -141,21 +148,15 @@ if (items.length > 0) {
     return BoFactory.loadObjectByParamsAsync("LoProductForAdd", jsonQueryAddProducts);
   }).then(function (loProductsForAdd) {
     var dictValidItems = Utils.createDictionary();
-    var validItems = loProductsForAdd.getItemObjects();
+    var validItems = loProductsForAdd.getItems();
 
     for (var x = 0; x < validItems.length; x++) {
       dictValidItems.add(validItems[x].getPrdMainPKey(), validItems[x].getPrdMainPKey());
     }
 
     //Build SdoItemPKey condition
-    //SF/CASDiff: General Difference
-    var columnName = "";
-    if(Utils.isSfBackend()){
-      columnName = "Order_Item__c.Id";
-    }
-    else{
-      columnName = "SdoItem.PKey";
-    }
+    var columnName = "Order_Item__c.Id";
+
 
     for (var j = 0; j < items.length; j++) {
       var isValidRewardProduct = false;
@@ -237,16 +238,27 @@ if (items.length > 0) {
     var prdInfo;
     var itemText = "";
     var isFirst = true;
+    var orderId = "";
 
     //get only the Items who are still invalid to reset QTY and to appear in the message
-    var invalidItems = items.filter(function(invalidItems){ return invalidItems.mergeEngine_invalidated == "1";});
-    invalidItems.sort(function(a,b) {
-      if (a.prdMainPKey < b.prdMainPKey) {
+    //sort items according to the text1 so that in invalid item message the items appear in alphabetic order
+    var items = me.getAllItems();    var invalidItems = items.filter(function(invalidItems){ return invalidItems.mergeEngine_invalidated == "1";});
+    invalidItems.sort((a, b) => {
+      if (a.text1 < b.text1) {
+        return -1;
+      }
+      if (a.text1 > b.text1) {
         return 1;
       }
       return 0;
     });
     me.resumeListRefresh(true);
+
+    //order id is needed to write warning log
+    if (invalidItems.length > 0) {
+      orderId = invalidItems[0].getSdoMainPKey()
+    }
+
     // Set product information
     for (var i = 0; i < invalidItems.length; i++) {
       item = invalidItems[i];
@@ -275,13 +287,13 @@ if (items.length > 0) {
         }
         else {
           if(productTextsForMessage.indexOf(itemText) == -1) {
-            productTextsForMessage += ", " + itemText;
+            productTextsForMessage +=  itemText;
             promotionTextsForMessage = "";
           }
         }
       }
       if (invalidPromotionPKeys.indexOf(item.getPromotionPKey()) > -1) {
-        var referencedPromotion = promotions.find(function (promotion) { return promotion.PKey == item.getPromotionPKey();});
+        var referencedPromotion = promotions.find(function (promotion) { return promotion.pKey == item.getPromotionPKey();});
         if (promotionTextsForMessage.indexOf(referencedPromotion.slogan) == -1) {
           promotionTextsForMessage += referencedPromotion.slogan;
           productTextsForMessage += " (" + referencedPromotion.slogan + ")";
@@ -289,13 +301,18 @@ if (items.length > 0) {
       }
       // Set quantity of invalid items to zero
       item.setQuantity(0);
+      productTextsForMessage += "<br>";
     }
     if (!Utils.isEmptyString(productTextsForMessage)) {
-      // Display message about removed products
+
+      //Write warning log if there exist invalid items
+      AppLog.warn("Invalid Items for order 'ID: " + orderId + "' - " + productTextsForMessage);
+
+      // Display message about invalid removed products
       var buttonValues = {};
       buttonValues[Localization.resolve("OK")] = "ok";
-      return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Notification"), 
-                                       Localization.resolve("OrderInvalidatedProductsFound") + productTextsForMessage, buttonValues);
+      return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Attention"), 
+                                       Localization.resolve("OrderInvalidatedProductsFound") + '<br>' + productTextsForMessage, buttonValues);
     }
   });
 }

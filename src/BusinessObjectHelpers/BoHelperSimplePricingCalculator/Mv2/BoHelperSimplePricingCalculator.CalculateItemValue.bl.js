@@ -31,12 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function calculateItemValue
  * @this BoHelperSimplePricingCalculator
- * @kind businessobject
+ * @kind businessobjecthelper
  * @namespace CORE
  * @param {Object} mainItem
  * @param {Object} boOrderMeta
@@ -69,7 +68,7 @@ var basePricePerCurrentUnit = 0;
 if (mainItem.getMergeEngine_invalidated() == "0") {
   basePricePerCurrentUnit = basePrice * mainItem.getPiecesPerSmallestUnit() / mainItem.getPiecesPerSmallestUnitForBasePrice();
 }
-var itemMeta = boOrderMeta.getLoOrderItemMetas().getItemsByParam({ "pKey" : mainItem.getSdoItemMetaPKey() });
+var itemMeta = boOrderMeta.getLoOrderItemMetas().getItemsByParam({ "pKey" : me.fetchItemTemplateId(mainItem)});
 if (Utils.isDefined(itemMeta[0]) && (itemMeta[0].getUseSpecialPrice() == "1") && (mainItem.getSpecialPriceReceipt() > 0)) {
   price = mainItem.getSpecialPriceReceipt();
 }

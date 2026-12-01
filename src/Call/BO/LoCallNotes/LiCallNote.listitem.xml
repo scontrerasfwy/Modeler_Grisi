@@ -6,6 +6,7 @@
     <SimpleProperty name="noteDate" type="DomDateTime" storable="true" dataSourceProperty="noteDate" />
     <SimpleProperty name="text" type="DomText" storable="true" dataSourceProperty="text" />
     <SimpleProperty name="shortText" type="DomText" />
+    <SimpleProperty name="responsiblePKey" type="DomPKey" dataSourceProperty="responsiblePKey"/>
     <SimpleProperty name="responsibleName" type="DomString" storable="true" dataSourceProperty="responsibleName" />
     <SimpleProperty name="noteSubText" type="DomText" />
   </SimpleProperties>

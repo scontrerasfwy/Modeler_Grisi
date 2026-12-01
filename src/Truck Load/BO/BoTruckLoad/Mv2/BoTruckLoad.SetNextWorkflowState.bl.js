@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setNextWorkflowState
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {String} actionName
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function setNextWorkflowState(actionName){
     var me = this;
@@ -77,7 +77,7 @@ if(Utils.isDefined(nextStates[0])) {
   me.setNextStatePKey(me.getActualStatePKey());
 
   if(nextStates[0].getStateType() === "Released") {
-    if(me.getDocumentType() === "ProductCheckOut") {
+    if(me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT) {
       me.setActualPrdCheckOutType("SKU");
     }
     me.setPhase("Released");

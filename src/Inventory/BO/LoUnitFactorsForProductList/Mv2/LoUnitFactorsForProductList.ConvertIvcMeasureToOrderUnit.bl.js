@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function convertIvcMeasureToOrderUnit
@@ -126,9 +125,9 @@ if(mode === "ReviewStock"){
 
 /*Example:
 Inventory is hold in consumerUnit
-ConsumerUnit                         1      piece per smalles unit
-SalesUnit		isConsumerUnit       12     pieces oer smalles unit		6 ordered
-Layer			isOrderUnit          144    pieces per smalles unit
+ConsumerUnit                         1      piece per smallest unit
+SalesUnit		isConsumerUnit       12     pieces oer smallest unit		6 ordered
+Layer			isOrderUnit          144    pieces per smallest unit
 Converting 6 SalesUnit (72 pieces per smallest) into orderUnit is not possible because 6 salesUnits are less than 1 consumer unit
 So we have to convert into the inventory unit which is the consumerUnit which is in our case the SalesUnit ;-)
 */

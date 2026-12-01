@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createInventoryForTruckLoadItem
@@ -69,7 +68,7 @@ for (var i = 0; i < itemDetailObject.ivcMetasByItemMeta.length; i++) {
   tmgTourPKeys.push(" ");
 
   if(itemDetailObject.ivcMetasByItemMeta[i].getVehiclePolicy() === "One"){
-    vehiclePKeys.push(ApplicationContext.get('currentTour').getEtpVehicleTruckPKey());
+    vehiclePKeys.push(ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getEtpVehicleTruckPKey());
   }
   vehiclePKeys.push(" ");
 }
@@ -108,7 +107,7 @@ var promise = BoFactory.loadObjectByParamsAsync("LoInventoryFinding", jsonQueryF
     }
 
     if(ivcMetaByItemMeta.getVehiclePolicy() === "One"){
-      params.etpVehiclePKey = ApplicationContext.get('currentTour').getEtpVehicleTruckPKey();
+      params.etpVehiclePKey = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getEtpVehicleTruckPKey();
     }
     else{
       params.etpVehiclePKey = " ";
@@ -182,7 +181,7 @@ var promise = BoFactory.loadObjectByParamsAsync("LoInventoryFinding", jsonQueryF
             }
 
             if(ivcMetaByItemMeta.getVehiclePolicy() === "One"){
-              jsonIvcData.etpVehiclePKey = ApplicationContext.get('currentTour').getEtpVehicleTruckPKey();
+              jsonIvcData.etpVehiclePKey = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR).getEtpVehicleTruckPKey();
             }
             else{
               jsonIvcData.etpVehiclePKey = " ";

@@ -31,11 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadLoOpeningTimeAsync
  * @this BoCustomer
+ * @deprecated
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
@@ -52,23 +52,6 @@ function loadLoOpeningTimeAsync(bReload){
     
 var promise = when.resolve();
 
-/** Account Harmonization: obsolete
-var promise;
-if (bReload == "1" || !Utils.isDefined(me.getLoCustomerOpeningTime())) {
-  promise = BoFactory.loadListAsync(LO_CUSTOMEROPENINGTIME, me.getQueryBy("customerPKey", me.getPKey())).then(
-    function (loCustomerOpeningTimeJson) {
-      loCustomerOpeningTimeJson.orderBy({"timeFrom":"ASC"});
-      //set opening time list and reset object status for save handling 
-      //(make not BoCustomer DIRTY after reloading data via tab click)
-      var objectState = me.getObjectStatus();
-      me.setLoCustomerOpeningTime(loCustomerOpeningTimeJson);
-      me.setObjectStatus(objectState);
-    });	
-}
-else {
-  promise = when.resolve();
-}
-Account Harmonization: obsolete */
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

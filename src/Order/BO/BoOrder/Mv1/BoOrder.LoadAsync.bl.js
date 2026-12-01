@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -41,6 +40,10 @@
  * @namespace CORE
  * @param {Object} jsonQuery
  * @returns promise
+ * @description  Asynchronously loads an order with all its related data including items, payments, promotions, and metadata.
+ *  Handles different loading scenarios (regular, cancellation, deletion) and performs necessary initializations such as pricing calculations, inventory checks, and order validation. 
+ *  Sets up order splitting, payment methods and promotion handling based on order configuration.
+ *  For editable orders, validates items and calculates pricing using either complex or simple pricing engine.
  */
 function loadAsync(jsonQuery){
     var me = this;
@@ -50,9 +53,10 @@ function loadAsync(jsonQuery){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise;
+var promise = when.resolve();
 var phase;
 var checkIfPhaseConditionIsMet;
+
 //Reset stored register and category filters on order load
 ApplicationContext.set("registerFilter", null);
 ApplicationContext.set("categoryFilter", null);
@@ -74,8 +78,6 @@ if (canceling) {
       // Set additional properties that are passed by the process
       // (Add out of stock information that is not already stored on the database from current call)
       var index = 0;
-      var callInContext_clbMainPKey;
-      var callOutOfStockProducts;
 
       for (index in jsonQuery.params) {
         switch (jsonQuery.params[index].field) {
@@ -93,18 +95,22 @@ if (canceling) {
       if (Utils.isEmptyString(me.getCallInContext_clbMainPKey()) && !Utils.isEmptyString(me.getClbMainPKey())) {
         me.setCallInContext_clbMainPKey(me.getClbMainPKey());
       }
+
+      //set DebitCredit
       if (me.getPaidAmount() >= 0) {
         me.setDebitCredit("Debit");
       } else {
         me.setDebitCredit("Credit");
       }
 
+      //load lookups
       var jsonParams = me.prepareLookupsLoadParams(selfJson);
-      return Facade.loadLookupsAsync(jsonParams);
+      return me.loadLookupsAsync(jsonParams);
     }).then(
     function (lookups) {
       me.assignLookups(lookups);
 
+      //load order template
       var orderMetaParams = [];
       var orderMetaQuery = {};
       orderMetaParams.push({field: "pKey", value: me.getSdoMetaPKey()});
@@ -118,16 +124,40 @@ if (canceling) {
     }).then(
     function (boOrderMeta) {
       if (Utils.isDefined(boOrderMeta.getLoOrderItemMetas())) {
-        me.setBoOrderMeta(boOrderMeta);
 
-        //Load list instead of create to use the Merge Engine (shared load and create)
-        //Encapsulated in the function "loadOrderItems"
+        //Set Order template
+        me.setBoOrderMeta(boOrderMeta);
+    
+        //Set inventory search keys
+        me.setIvcRefPKeys();
+
+        //Set inventory search keys for item meta and payment metas
+        me.getBoOrderMeta().setIvcSearchKeysForItemMetas(
+          me.getOrdererPKey(),
+          me.getIvcRef1PKey(),
+          me.getIvcRef2PKey(),
+          me.getIvcRef3PKey(),
+          me.getIvcRef4PKey(),
+          me.getIvcRef5PKey()
+        );
+        me.getBoOrderMeta().setIvcSearchKeysForPaymentMetas(
+          me.getPayerCustomerPKey(),
+          me.getIvcRef1PKey(),
+          me.getIvcRef2PKey(),
+          me.getIvcRef3PKey(),
+          me.getIvcRef4PKey(),
+          me.getIvcRef5PKey()
+        );
+
+        // Load Order Items from temp table
+        // To fill and load from temp table IvcRefPKeys(inventory search keys) are already needed to find correct inventory for inventory filtering
         return me.loadOrderItems().then(
           function (loOrderItemsJson) {
             me.setLoItems(loOrderItemsJson);
             me.getLoItems().addItemChangedEventListener(me.onOrderItemChanged,me,"loItems");
             me.getLoItems().addItemChangedBatchEventListener(me.onOrderItemChanged,me,"loItems");
 
+            //load item filter
             var jsonParams = [];
             var filterQuery = {};
             jsonParams.push({field: "sdoMetaPKey", value: me.getSdoMetaPKey()});
@@ -138,6 +168,7 @@ if (canceling) {
           }).then(
           function (loItemFilter) {
             me.setLoItemFilter(loItemFilter);
+
             //Set item filter counts
             me.setItemFilterCounts();
 
@@ -145,15 +176,19 @@ if (canceling) {
             return me.loadItemTabManager();
           }).then(
           function () {
+
             me.getBoItemTabManager().setBoCallCache(jsonQuery.boCallCache);
+
+            //Selectable Promotion - Load Promotions and initialize HurdleEvaluationHelper
             if (me.getBoOrderMeta().getConsiderSelectablePromotion() == "1") {
-              return BoFactory.loadObjectByParamsAsync("LoSelectablePromotion", {
+              return BoFactory.loadObjectByParamsAsync(LO_SELECTABLEPROMOTION, {
                 currentDate: Utils.createAnsiDateToday(),
                 customer: me.getOrdererPKey(),
-                specialOrderHandling: me.getBoOrderMeta().getSpecialOrderHandling()}).then(
+                specialOrderHandling: me.getBoOrderMeta().getSpecialOrderHandling()
+              }).then(
                 function (selectablePromotions) {
                   me.setLoSelectablePromotion(selectablePromotions);
-                  return BoFactory.createObjectAsync("BoHurdleEvaluationHelper", {selectablePromotions: selectablePromotions, orderCache: me});
+                  return BoFactory.createObjectAsync(BO_HURDLEEVALUATIONHELPER, {selectablePromotions: selectablePromotions, orderCache: me});
                 }).then(
                 function (hurdleEvaluationHelper) {
                   me.setHurdleEvaluationHelper(hurdleEvaluationHelper);
@@ -161,14 +196,19 @@ if (canceling) {
             }
           }).then(
           function () {
+
+            //Order Splitting - determine rules and groups
             if (Utils.isEmptyString(me.getSplittingRule()) && me.isGroupingEnabled()) {
               me.determineSplittingRule();
             }
             me.determineItemSplittingGroups();
 
+            //determine payment methods
             return me.determinePaymentMethods();
           }).then(
           function () {
+
+            //Release Process - determine release process
             if (me.getPhase() === BLConstants.Order.PHASE_RELEASED || me.getSyncStatus() === BLConstants.Order.NOT_SYNCABLE) {
               return me.determineSysReleaseProcessPKey();
             } else {
@@ -176,31 +216,79 @@ if (canceling) {
             }
           }).then(
           function (sysReleaseProcessPKey) {
+
+            //Release Process - load relesae process steps
             if (!Utils.isEmptyString(sysReleaseProcessPKey)) {
-              return BoFactory.loadListAsync("LoSysReleaseProcessStep",  me.getQueryBy("sysReleaseProcessPKey", sysReleaseProcessPKey));
+              return BoFactory.loadListAsync(
+                LO_SYSRELEASEPROCESSSTEP,
+                {
+                  params: [
+                    {
+                      field: 'sysReleaseProcessPKey',
+                      operator: 'EQ',
+                      value: sysReleaseProcessPKey
+                    }
+                  ]
+                }
+              );
             } else {
               return undefined;
             }
           }).then(
           function (loSysReleaseProcessStep) {
+
+            //Release Process - set release process step flag
             me.setSysReleaseProcessStepsExists("0");
+
             if (Utils.isDefined(loSysReleaseProcessStep)) {
               var stepItems = loSysReleaseProcessStep.getAllItems();
               if (stepItems.length > 0) {
                 me.setSysReleaseProcessStepsExists("1");
               }
             }
-            return BoFactory.loadListAsync("LoOrderAttachment", me.getQueryBy("sdoMainPKey", me.getPKey()));
+
+            //Blobs - load attachments
+            return BoFactory.loadListAsync(
+              LO_ORDERATTACHMENT, 
+              {
+                params: [
+                  {
+                    field: 'sdoMainPKey',
+                    operator: 'EQ',
+                    value: me.getPKey()
+                  }
+                ]
+              }
+            );
           }).then(
           function (attachment) {
+
+            //Blobs - set attachments
             if (Utils.isDefined(attachment)) {
               me.setLoOrderAttachment(attachment);
             }
-            return BoFactory.loadObjectByParamsAsync("LoSysSignatureBlob", me.getQueryBy("referencePKey", me.getPKey()));
+
+            //Signature - load signature
+            return BoFactory.loadObjectByParamsAsync(
+              LO_SYSSIGNATUREBLOB, 
+              {
+                params: [
+                  {
+                    field: 'referencePKey',
+                    operator: 'EQ',
+                    value:  me.getPKey()
+                  }
+                ]
+              }
+            );
           })
           .then(function (LoSysSignatureBlob){
+            
+            //Signature - set signature
             if (Utils.isDefined(LoSysSignatureBlob))  {
+
               me.setLoSysSignatureBlob(LoSysSignatureBlob);
+
               var jsonParamsForSignature = [];
               var jsonQueryForSignature = {};
               var signatureBlobs = me.getLoSysSignatureBlob().getItems();
@@ -215,28 +303,48 @@ if (canceling) {
 
               jsonQueryForSignature.params = jsonParamsForSignature;
 
-              return Facade.getListAsync("LoSysSignatureAttribute",jsonQueryForSignature);
+              //Signature - load Signature Attributes
+              return Facade.getListAsync(LO_SYSSIGNATUREATTRIBUTE,jsonQueryForSignature);
             }
           })
           .then(function (LoSysSignatureAttribute){
+
+            //Signature - set signature attributes
             if (Utils.isDefined(LoSysSignatureAttribute))  {
-              me.setLoSysSignatureAttribute(BoFactory.instantiateLightweightList("LoSysSignatureAttribute"));
+              me.setLoSysSignatureAttribute(BoFactory.instantiate(LO_SYSSIGNATUREATTRIBUTE));
               me.getLoSysSignatureAttribute().addItems(LoSysSignatureAttribute);
               me.getLoSysSignatureAttribute().setObjectStatus(STATE.PERSISTED);
             }
 
-            return BoFactory.createListAsync("LoSplittingGroupResult", {});
+            //Order Splitting - Execute Splitting Groups  
+            return BoFactory.createListAsync(LO_SPLITTINGGROUPRESULT, {});
           }).then(
           function (list) {
+
             if (Utils.isDefined(list)) {
               me.setLoSplittingGroups(list);
               me.esDetermineSplittingGroups();
             }
-            return BoFactory.loadObjectByParamsAsync(LO_ORDERNOTES, me.getQueryBy("sdoMainPKey", me.getPKey()));
+
+            //load order notes
+            return BoFactory.loadObjectByParamsAsync(
+              LO_ORDERNOTES, 
+              {
+                params: [
+                  {
+                    field: 'sdoMainPKey',
+                    operator: 'EQ',
+                    value: me.getPKey()
+                  }
+                ]
+              }
+            );
           }).then(
           function (loNotes) {
+
             me.setLoNotes(loNotes);
 
+            //item filter handling
             var filterItems = me.getLoItemFilter().getAllItems();
             var defaultItemFilter;
             var alternativeDefaultItemFilter;
@@ -278,47 +386,28 @@ if (canceling) {
               me.getBoItemTabManager().setCurrentItemFilterId(me.getBoItemTabManager().getDefaultItemFilter().getFilterCode());
             }
 
-            //Set IvcRefPKeys
-            me.setIvcRefPKeys();
-
-            //Set inventory search keys for item meta and payment metas
-            me.getBoOrderMeta().setIvcSearchKeysForItemMetas(
-              me.getOrdererPKey(),
-              me.getIvcRef1PKey(),
-              me.getIvcRef2PKey(),
-              me.getIvcRef3PKey(),
-              me.getIvcRef4PKey(),
-              me.getIvcRef5PKey()
-            );
-
-            me.getBoOrderMeta().setIvcSearchKeysForPaymentMetas(
-              me.getPayerCustomerPKey(),
-              me.getIvcRef1PKey(),
-              me.getIvcRef2PKey(),
-              me.getIvcRef3PKey(),
-              me.getIvcRef4PKey(),
-              me.getIvcRef5PKey()
-            );
-
             //Preserve original value of phase and initialize ValidateForRelease variable
             me.setOrgPhase(me.getPhase());
             me.setValidateForRelease("0");
 
+            //Selectable Promotion - determine and set promotion count
             me.setPromotionCount(0);
-            if (Utils.isSfBackend() && me.boOrderMeta.considerSelectablePromotion == "1") {
+            if (me.boOrderMeta.considerSelectablePromotion == "1") {
               var jsonParams = [];
               var jsonQuery = {};
               jsonParams.push({field: "currentDate", value: Utils.createAnsiDateToday()});
               jsonParams.push({field: "customer", value: me.ordererPKey});
               jsonQuery.params = jsonParams;
 
-              return Facade.getObjectAsync("LuPromotionCount", jsonQuery).then(
+              return Facade.getObjectAsync(LU_PROMOTIONCOUNT, jsonQuery).then(
                 function (luPromotionCount) {
                   me.setPromotionCount(luPromotionCount.promotionCount);
                 });
             }
           }).then(
           function () {
+
+            //Payments - load payments if payment relevant
             var loadPaymentPromise = when.resolve();
             checkIfPhaseConditionIsMet = ![BLConstants.Order.PHASE_RELEASED, BLConstants.Order.PHASE_READY].includes(me.getPhase());
             //set isPaymentCollected flag during order load if order payment exists for order in context
@@ -333,7 +422,7 @@ if (canceling) {
                       me.setIsPaymentCollected("1");
                     } else{
                       //if the payment method changes then delete order payment
-                      me.getLoPayments().delete();
+                      me.getLoPayments().remove();
                     }
                   }
                 });
@@ -341,12 +430,14 @@ if (canceling) {
             return loadPaymentPromise;
           }).then(
           function () {
+
             var checkOutdatedPromise = when.resolve();
             me.setObjectStatus(STATE.PERSISTED);
             phase = me.getPhase();
             checkIfPhaseConditionIsMet = (phase == BLConstants.Order.PHASE_RELEASED || phase == BLConstants.Order.PHASE_CLOSED || phase == BLConstants.Order.PHASE_CANCELED ||
                                           phase == BLConstants.Order.PHASE_READY || phase == BLConstants.Order.PHASE_FEEDBACK || phase == BLConstants.Order.PHASE_VOIDED);
-
+            
+            //set frozen if not editable
             if (checkIfPhaseConditionIsMet ||
                 me.getBoOrderMeta().getMobilityRelevant() == "0" ||
                 me.getResponsiblePKey() != ApplicationContext.get("user").getPKey()
@@ -354,6 +445,7 @@ if (canceling) {
               me.setObjectStatusFrozen(true);
             }
 
+            //if editable check if calculation is outdated
             if (!(checkIfPhaseConditionIsMet ||
                   me.getBoOrderMeta().getMobilityRelevant() == "0" ||
                   me.getResponsiblePKey() != ApplicationContext.get("user").getPKey()
@@ -364,6 +456,7 @@ if (canceling) {
             return checkOutdatedPromise;
           }).then(
           function () {
+
             me.setFirstCalculation("1");
 
             //Read complex pricing configuration (calculation schema)
@@ -372,6 +465,7 @@ if (canceling) {
               (me.getBoOrderMeta().getComputePrice() === BLConstants.Order.BUTTON_MODE || me.getBoOrderMeta().getComputePrice() === BLConstants.Order.EDIT_MODE) &&
               me.getCndCpCalculationSchemaPKey() !== " "
             ) {
+              //PPP - init pricing order
               return CP.PricingHandler.getInstance().initOrder(
                 me.getPKey(),
                 me.getSdoMetaPKey(),
@@ -386,6 +480,7 @@ if (canceling) {
                 me.getBoOrderMeta().getGeneratePricingLog()
               ).then(
                 function () {
+
                   //Push order items with qty > 0 to pricing engine
                   var items = me.createPricingInformationForList();
                   var orderItemsBiggerZero = [];
@@ -404,13 +499,15 @@ if (canceling) {
                       });
                     }
                   }
-
+                  
+                  //add products to PPP engine
                   if (orderItemsBiggerZero.length > 0) {
                     addProductsPromise = CP.PricingHandler.getInstance().addProducts(orderItemsBiggerZero, variantItemAttributes);
                   }
 
                   return addProductsPromise.then(
                     function () {
+
                       phase = me.getPhase();
                       checkIfPhaseConditionIsMet = (phase == BLConstants.Order.PHASE_RELEASED || 
                                                     phase == BLConstants.Order.PHASE_CANCELED || 
@@ -422,6 +519,7 @@ if (canceling) {
                         therefore, IsNotReadyForHurdleEvaluation is used to skip determineSatisfiedRewardGroups when it is triggered from this flow*/
                         me.setIsNotReadyForHurdleEvaluation("1");
 
+                        //Invalidation check - Check if there exist invalid item in order
                         return me.getLoItems().processInvalidatedItems(
                           jsonParamsForProducts,
                           me.getBoItemTabManager().getAddProduct_CriterionAttribute(),
@@ -429,16 +527,21 @@ if (canceling) {
                           me.getHurdleEvaluationHelper()
                         );
                       } else {
+                        //do not invalidate item if order is no longer editable
                         return me.getLoItems().resetMergeEngineInvalidated(me.getBoItemTabManager().getAddProduct_CriterionAttribute());
                       }
                     }).then(
                     function (selfJson) {
+
+                      //set EA-Rights
                       return me.setEARight(selfJson);
                     }).then(
                     function () {
+
                       //reset IsNotReadyForHurdleEvaluation once processInvalidatedItems call is done
                       me.setIsNotReadyForHurdleEvaluation("0");
 
+                      //Selectable Promotion - If editable then restore reward selection and reevaluate hurdles
                       if ((me.getBoOrderMeta().getConsiderSelectablePromotion() == "1" && 
                            ![BLConstants.Order.PHASE_RELEASED, BLConstants.Order.PHASE_READY].includes(me.getPhase())) && me.getSyncStatus() !== BLConstants.Order.NOT_SYNCABLE) {
                         //onRewardChanged has a dependency to the Order object in the Pricing Engine
@@ -453,6 +556,7 @@ if (canceling) {
                       }
                     }).then(
                     function () {
+
                       var isOrderValidForCalculation = ![BLConstants.Order.PHASE_RELEASED, BLConstants.Order.PHASE_READY].includes(me.getPhase()) &&
                           me.getDocTaType() !== "NonValuatedDeliveryNote";
                       var isEditMode = me.getBoOrderMeta().getComputePrice() === BLConstants.Order.EDIT_MODE;
@@ -461,6 +565,8 @@ if (canceling) {
                       var isCalculationRequired = me.getCalculationStatus() === BLConstants.Order.CALCULATION_REQUIRED;
 
                       if (isOrderValidForCalculation && isEditMode && (isCalculationMandatory || isCalculationRequired) && me.getSyncStatus() !== BLConstants.Order.NOT_SYNCABLE) {
+                        
+                        //PPP - calculate order and handle payment
                         if(me.getIsOrderPaymentRelevant() === '1'){
                           var oldPaidAmountReceipt = Utils.round(me.getPaidAmountReceipt(), 2, 1);
                           return me.cpCalculate().then(
@@ -476,27 +582,34 @@ if (canceling) {
                               //compare old and new paid amount receipt, in case of difference, reset payment collected flag and delete order payment
                               if(oldPaidAmountReceipt !== newPaidAmountReceipt){
                                 me.setIsPaymentCollected("0");
-                                me.getLoPayments().delete();
+                                me.getLoPayments().remove();
                               }
-                              return me;
-                            });
+                              return me.setEARight();
+                            }).then(
+                              function () {
+                                return when.resolve(me);
+                              });
                         } else{
+                          //PPP - Only calculate order if not payment relevant
                           return me.cpCalculate().then(
                             function () {
-                              return me;
+                              return when.resolve(me);
                             });
                         }
                       } else if (isOrderValidForCalculation && isButtonMode && isCalculationMandatory && !isCalculationRequired) {
+                        //set calculation required
                         me.setCalculationStatus(BLConstants.Order.CALCULATION_REQUIRED);
-                        return me;
+                        return when.resolve(me);
                       } else {
-                        return me;
+                        return when.resolve(me);
                       }
                     });
                 });
             } else {
+              //Simple Pricing
               return BoFactory.createObjectAsync("BoHelperSimplePricingCalculator", {}).then(
                 function (calculator) {
+
                   me.setSimplePricingCalculator(calculator);
                   phase = me.getPhase();
                   checkIfPhaseConditionIsMet = (phase == BLConstants.Order.PHASE_RELEASED || phase == BLConstants.Order.PHASE_CANCELED || phase == BLConstants.Order.PHASE_READY);
@@ -505,6 +618,7 @@ if (canceling) {
                     var jsonParamsForProducts = me.getJsonQueryForProductForAdd();
                     me.setIsNotReadyForHurdleEvaluation("1");
 
+                    //Invalidation check - Check if there exist invalid item in order
                     return me.getLoItems().processInvalidatedItems(
                       jsonParamsForProducts,
                       me.getBoItemTabManager().getAddProduct_CriterionAttribute(),
@@ -512,15 +626,19 @@ if (canceling) {
                       me.getHurdleEvaluationHelper()
                     );
                   } else {
+                    //do not invalidate item if order is no longer editable
                     return me.getLoItems().resetMergeEngineInvalidated(me.getBoItemTabManager().getAddProduct_CriterionAttribute());
                   }
                 }).then(
                 function (selfJson) {
+
+                  //set EA-Rights
                   return me.setEARight(selfJson);
                 }).then(
                 function () {
-                  me.setIsNotReadyForHurdleEvaluation("0");
 
+                  //Selectable Promotion - If editable then restore reward selection and reevaluate hurdle
+                  me.setIsNotReadyForHurdleEvaluation("0");
                   if(me.getBoOrderMeta().getConsiderSelectablePromotion() == "1" && 
                      ![BLConstants.Order.PHASE_RELEASED, BLConstants.Order.PHASE_READY].includes(me.getPhase()) && me.getSyncStatus() !== BLConstants.Order.NOT_SYNCABLE) {
                     me.getHurdleEvaluationHelper().setSimplePricingCalculator(me.getSimplePricingCalculator());
@@ -530,18 +648,19 @@ if (canceling) {
                           function () {
                             return me.getHurdleEvaluationHelper().determineSatisfiedRewardGroups(" ", me.getLoSelectablePromotion()).then(
                               function () {
-                                return me;
+                                return when.resolve(me);
                               });
                           });
                       });
                   }
-                  return me;
+                  return when.resolve(me);
                 });
             }
           });
       } else {
+        //set invalid if nor order template is defined
         me.setIsInvalidOrder("1");
-        return me;
+        return when.resolve(me);
       }
     });
 }

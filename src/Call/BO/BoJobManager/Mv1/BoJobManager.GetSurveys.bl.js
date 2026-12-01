@@ -31,12 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getSurveys
  * @this BoJobManager
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
+ * @description This function retrieves and processes surveys related to a given product and POS. 
+ * It ensures surveys are correctly initialized, applies necessary filtering, and updates survey visibility.
  * @async
  * @namespace CORE
  * @param {String} posIdParam
@@ -56,11 +57,11 @@ var promise = when.resolve();
 var deferreds = [];
 var loCurrentPOS = me.getLoPOS().getItemsByParam({"posId": posIdParam});
 
-faultyJobDefs = me.getLoJobDefinitions().getItemsByParam({
+var faultyJobDefs = me.getLoJobDefinitions().getItemsByParam({
                 "dataType": "Toggle",
                 "toggleId": " ",
               });
-for (idxFaultyJobDefs = 0; idxFaultyJobDefs < faultyJobDefs.length; idxFaultyJobDefs++) {
+for (var idxFaultyJobDefs = 0; idxFaultyJobDefs < faultyJobDefs.length; idxFaultyJobDefs++) {
   AppLog.error("A question/survey was defined as Toggle, but the Name of the used Data Type doesn't start with 'Dom'. This will lead to an exception when this question has to be shown in UI. Id of corresponding Job Definition Template: '" + faultyJobDefs[idxFaultyJobDefs].jobDefinitionMetaPKey + "'");
 }
 
@@ -78,7 +79,10 @@ if (loCurrentPOS.length > 0) {
         var liSurveyProduct = loCurrentProduct[0];
         var surveysNotInitialized = (liSurveyProduct.getSurveysInitialized() !== "1" || liSurveyProduct.getIsSurveyInitializedByManualPrdAdd() !== "1");
 
-        if (surveysNotInitialized && me.getClbStatus() === "Planned") {
+        if (surveysNotInitialized &&
+          (me.getClbStatus() === BLConstants.VISIT.STATUS_PLANNED ||
+            me.getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS)
+        ) {
           var JDLPKeys = liSurveyProduct.getJDLPKeys().split(",").sort();
 
           // Build dictionary of previously answered questions...
@@ -245,7 +249,7 @@ if (loCurrentPOS.length > 0) {
                 "hide": "0",
                 "value": liSurveyProduct["get" + currentPOSColumnSurvey.getDisplayColumnNameCapitalized()]()
               };
-              if (bConsiderTargetValues && currentPOSColumnSurvey.getPresetting() === "TargetValue" && currentPOSColumnSurvey.getTargetValueColumn() != "0") {
+              if (bConsiderTargetValues && currentPOSColumnSurvey.getPresetting() === "TargetValue" && currentPOSColumnSurvey.getTargetValueColumn() != "0" && currentPOSColumnSurvey.getTargetValueColumn() != " ") {
                 newLiColumnSurvey.targetValue = liSurveyProduct["getPresetting" + currentPOSColumnSurvey.getTargetValueColumn()]();
                 if (currentPOSColumnSurvey.getToggleId() == "DomPrdDistributed" && (Utils.isEmptyString(newLiColumnSurvey.value) || newLiColumnSurvey.value == "0")) {
                   newLiColumnSurvey.value = 'Distributed';
@@ -340,7 +344,7 @@ if (loCurrentPOS.length > 0) {
                     "groupSort": Utils.isDefined(currentPOSColumnSurvey) ? liJobDefinition.getJobListPKey() + liJobDefinition.getJobDefListPKey() + addPrefixZeros(sortFieldLength, currentPOSColumnSurvey.getDisplayColumnIndex()) : " ",
                     "hide": (liJobDefinition.getIsMatrixSurvey() == "1") ? "1" : "0"
                   };
-                  if (bConsiderTargetValues && liJobDefinition.getPresetting() === "TargetValue" && liJobDefinition.getTargetValueColumn() != "0") {
+                  if (bConsiderTargetValues && liJobDefinition.getPresetting() === "TargetValue" && liJobDefinition.getTargetValueColumn() != "0" && liJobDefinition.getTargetValueColumn() != " ") {
                     newLiSurvey.targetValue = liSurveyProduct["getPresetting" + liJobDefinition.getTargetValueColumn()]();
                     newLiSurvey.value = newLiSurvey.targetValue;
                     if (liJobDefinition.getToggleId() == "PrdDistributed" && (Utils.isEmptyString(newLiSurvey.value) || newLiSurvey.value == "0")) {
@@ -384,7 +388,7 @@ if (loCurrentPOS.length > 0) {
         }
         else {
           loSurveys.setFilterArray([ {"done" : "0", "op" : "EQ"}, {"objectStatus" : STATE.PERSISTED, "op" : "EQ"} ]);
-          var items = loSurveys.getItemObjects();
+          var items = loSurveys.getItems();
 
           for (var i=0; i < items.length; i++) {
             items[i].objectStatus = STATE.NEW;

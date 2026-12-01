@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function handlePaidAmountReceiptChanged
@@ -59,16 +58,6 @@ if(oldValue != newValue){
   if(newValue < 0){
     me.setPaidAmountReceipt(0);
     newValue = 0;
-  }
-  if(me.getGrossTotalValueReceipt() <= 0){
-    acl.removeRight(AclObjectType.PROPERTY, "paidAmountReceipt", AclPermission.EDIT);
-    acl.removeRight(AclObjectType.PROPERTY, "paymentMethod", AclPermission.EDIT);
-  }
-  else {
-    if(!(me.getDocTaType() === "CashOrder" || me.getDocTaType() === "InvoiceCashInvoice")){
-      acl.addRight(AclObjectType.PROPERTY, "paidAmountReceipt", AclPermission.EDIT);
-      acl.addRight(AclObjectType.PROPERTY, "paymentMethod", AclPermission.EDIT);
-    }
   }
 
   //update paid amount and absolute paid amount, should be same as paid amount receipt

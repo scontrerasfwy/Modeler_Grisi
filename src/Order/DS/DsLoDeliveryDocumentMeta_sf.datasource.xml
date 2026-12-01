@@ -8,8 +8,8 @@ var tmgMainPKey = "";
 var sqlStmt = "";
 
 //get Tour from Context
-if (Utils.isDefined(ApplicationContext.get('currentTourPKey')))
-	tmgMainPKey = ApplicationContext.get('currentTourPKey');
+//if (Utils.isDefined(ApplicationContext.get('currentTourPKey')))
+//	tmgMainPKey = ApplicationContext.get('currentTourPKey');
 //Tour in context
 
 var sqlParams = {tmgMainPKey};

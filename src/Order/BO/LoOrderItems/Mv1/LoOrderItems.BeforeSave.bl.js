@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSave
@@ -39,6 +38,8 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
  * @param {Object} context
+ * @description Removes all items not necessary for save including deleted free items, items with zero quantity but not required to be saved and items with promotion key
+ *              having zero quantity.
  */
 function beforeSave(context){
     var me = this;
@@ -48,19 +49,19 @@ function beforeSave(context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var deletedFreeItems = this.getItemsByParam({"deletedFreeItem": "1"});
+var deletedFreeItems = me.getItemsByParam({"deletedFreeItem": "1"});
 for (var j=0; j<deletedFreeItems.length; j++){
 
-  if (deletedFreeItems[j].getObjectStatus()==deletedFreeItems[j].self.STATE_NEW_DIRTY){
-    deletedFreeItems[j].setObjectStatus(deletedFreeItems[j].self.STATE_NEW);
+  if (deletedFreeItems[j].getObjectStatus()== (STATE.NEW | STATE.DIRTY)){
+    deletedFreeItems[j].setObjectStatus(STATE.NEW);
   }
-  if (deletedFreeItems[j].getObjectStatus()==deletedFreeItems[j].self.STATE_DIRTY){
+  if (deletedFreeItems[j].getObjectStatus()== (STATE.DIRTY | STATE.PERSISTED)){
     deletedFreeItems[j].setObjectStatus(deletedFreeItems[j].self.STATE_DELETED);
   }
 
 }
 
-var items = this.getAllItems();
+var items = me.getAllItems();
 
 
 
@@ -71,10 +72,10 @@ The user or the pricing engine, respectively, must not remove these items after 
 for (var i=0; i<items.length; i++){
   if ((items[i].getSaveZeroQuantity()== '0' && items[i].getTargetQuantity()== 0 && items[i].getQuantity() == 0)
       || (!Utils.isEmptyString(items[i].getPromotionPKey()) && items[i].getQuantity() == 0)) {
-    if (items[i].getObjectStatus()==items[i].self.STATE_NEW_DIRTY){
-      items[i].setObjectStatus(items[i].self.STATE_NEW);
+    if (items[i].getObjectStatus()== (STATE.NEW | STATE.DIRTY) ){
+      items[i].setObjectStatus(STATE.NEW);
     }
-    if (items[i].getObjectStatus()==items[i].self.STATE_DIRTY){
+    if (items[i].getObjectStatus()==(STATE.DIRTY | STATE.PERSISTED)){
       items[i].setObjectStatus(items[i].self.STATE_DELETED);
     }
   }

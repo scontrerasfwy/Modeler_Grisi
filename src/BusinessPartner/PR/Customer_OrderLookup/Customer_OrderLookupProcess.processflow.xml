@@ -6,7 +6,7 @@
         <Declaration name="SortBy" type="String" />
       </Declarations>
       <Parameters>
-        <Input name="OrdererList" type="LoMyCustomerOverview2" />
+        <Input name="OrdererList" type="LoCustomerOverview" />
         <Input name="ordererPKey" type="DomPKey" />
       </Parameters>
     </ProcessContext>
@@ -16,7 +16,7 @@
           <Input name="includeCurrentUser" type="Literal" value="1" />
         </Parameters>
       </Action>
-      <Action actionType="LOAD" name="GetOrdererList" type="LoMyCustomerOverview2">
+      <Action actionType="LOAD" name="GetOrdererList" type="LoCustomerOverview">
         <Parameters>
           <Input name="considerSubstitutionLeadFollowUpTime" type="Literal" value="1" />
           <Input name="mode" type="Literal" value="order" />
@@ -27,7 +27,7 @@
   </Entry>
   <Body>
     <Actions>
-      <Action actionType="View" name="ShowView">
+      <Action actionType="VIEW" name="ShowView">
         <UIDescription>Customer::OrdererLookup</UIDescription>
         <Events>
           <Event name="itemSelected" action="EndWithNewValue" />
@@ -70,7 +70,7 @@
         </Parameters>
       </Action>
       <Action name="ShowWarning" actionType="LOGIC" call="ProcessContext::OrdererList.displayWarning"></Action>
-      <Action actionType="LOAD" name="LoadCustomerList" type="LoMyCustomerOverview2">
+      <Action actionType="LOAD" name="LoadCustomerList" type="LoCustomerOverview">
         <Parameters>
           <Input name="considerSubstitutionLeadFollowUpTime" type="Literal" value="1" />
           <Input name="mode" type="Literal" value="order" />

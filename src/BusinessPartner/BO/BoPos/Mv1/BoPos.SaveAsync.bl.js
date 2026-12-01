@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function saveAsync
@@ -58,35 +57,23 @@ function saveAsync(){
 var deferreds = [];
 var promise;
 
-if(Utils.isSfBackend()) {
-  var allItems = me.getLoPOSCustomerRelation().getAllItems();
-  var additionalMappings = [{name: "name", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getName()}];
-  // In CGCloud the LoPOSCustomerRelation can only have one item because the Account key is directly stores in POS__c. There is no Rel Table available
-  // Because Facade.saveTrackedObject is already used it is possible to directly store the LoPOSCustomerRelation-Item with this Request
-  if(allItems.length > 0) {
-    additionalMappings.push({name: "customerPKey", dsColumn: "Account__c", value: allItems[0].customerPKey});
-    additionalMappings.push({name: "salesOrg", dsColumn: "Sales_Org__c", value: allItems[0].salesOrg});
-    additionalMappings.push({name: "validFrom", dsColumn: "Valid_From__c", value: Utils.unixepochToTicks(Utils.convertForDB(allItems[0].validFrom, "DomDate"))});
-    additionalMappings.push({name: "validThru", dsColumn: "Valid_Thru__c", value: Utils.unixepochToTicks(Utils.convertForDB(allItems[0].validThru, "DomDate"))});
-  }
-  deferreds.push(BoFactory.createObjectAsync("BoSfHelper", {}).then(
-    function (helper) {
-      return helper.saveTrackedObject(me, additionalMappings);
-    }));
+var allItems = me.getLoPOSCustomerRelation().getAllItems();
+var additionalMappings = [{name: "name", dsColumn: "Description_" + ApplicationContext.get('user').sfLanguagePostfix + "__c", value: me.getName()}];
+// In CGCloud the LoPOSCustomerRelation can only have one item because the Account key is directly stores in POS__c. There is no Rel Table available
+// Because Facade.saveTrackedObject is already used it is possible to directly store the LoPOSCustomerRelation-Item with this Request
+if(allItems.length > 0) {
+  additionalMappings.push({name: "customerPKey", dsColumn: "Account__c", value: allItems[0].customerPKey});
+  additionalMappings.push({name: "salesOrg", dsColumn: "Sales_Org__c", value: allItems[0].salesOrg});
+  additionalMappings.push({name: "validFrom", dsColumn: "Valid_From__c", value: Utils.unixepochToTicks(Utils.convertForDB(allItems[0].validFrom, "DomDate"))});
+  additionalMappings.push({name: "validThru", dsColumn: "Valid_Thru__c", value: Utils.unixepochToTicks(Utils.convertForDB(allItems[0].validThru, "DomDate"))});
 }
-else {
-  deferreds.push(Facade.saveObjectAsync(me));
-  var itemsForSave = [me.getBoBpaSales(), me.getLoPOSCustomerRelation(), me.getLoCustomerAddress()];
-  itemsForSave.forEach(function (item) {
-    if(Utils.isDefined(item)) {
-      deferreds.push(item.saveAsync());
-    }
-  });
-}
+deferreds.push(BoFactory.createObjectAsync("BoSfHelper", {}).then(
+  function (helper) {
+    return helper.saveTrackedObject(me, additionalMappings);
+  }));
 
 promise = when.all(deferreds).then(
   function() {
-    if (Utils.isSfBackend()) {
       //Reset object status for all to prevent multiple saves
       me.traverse(function(node) {
         node.setObjectStatus(STATE.PERSISTED);
@@ -96,7 +83,6 @@ promise = when.all(deferreds).then(
           });
         }
       },function(a, b, c){});
-    }
   });
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

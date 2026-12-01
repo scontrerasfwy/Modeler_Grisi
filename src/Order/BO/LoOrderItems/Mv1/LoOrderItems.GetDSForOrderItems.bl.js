@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForOrderItems
+ * @deprecated
  * @this LoOrderItems
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -52,8 +52,12 @@ function getDSForOrderItems(mergeProperty, sdoMainPKey, phase, mainItemTemplate,
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// Datasource name (required by merge engine)
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+
 var LO_MEORDERITEMS = "LoMeOrderItems";
 
 var datasourceDefiniton = {
@@ -226,89 +230,88 @@ if ((phase == BLConstants.Order.PHASE_RELEASED) || (phase == BLConstants.Order.P
   });
 }
 
-if (Utils.isSfBackend()) {
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "refPKey",
-    "alias" : "refPKey"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "sort",
-    "alias" : "sort"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "isOrderUnit",
-    "alias" : "isOrderUnit"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInformation",
-    "alias" : "pricingInformation"
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "parentType",
-    "alias" : "parentType",
-    "default" : " "
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "promotionPKey",
-    "alias" : "promotionPKey",
-    "default" : " "
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "rewardPKey",
-    "alias" : "rewardPKey",
-    "default" : " "
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo1",
-    "alias" : "pricingInfo1",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo2",
-    "alias" : "pricingInfo2",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo3",
-    "alias" : "pricingInfo3",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo4",
-    "alias" : "pricingInfo4",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo5",
-    "alias" : "pricingInfo5",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo6",
-    "alias" : "pricingInfo6",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo7",
-    "alias" : "pricingInfo7",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo8",
-    "alias" : "pricingInfo8",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo9",
-    "alias" : "pricingInfo9",
-    "default" : 0
-  });
-  datasourceDefiniton.dataSourceColumns.push({
-    "name" : "pricingInfo10",
-    "alias" : "pricingInfo10",
-    "default" : 0
-  });
-}
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "refPKey",
+  "alias" : "refPKey"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "sort",
+  "alias" : "sort"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "isOrderUnit",
+  "alias" : "isOrderUnit"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInformation",
+  "alias" : "pricingInformation"
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "parentType",
+  "alias" : "parentType",
+  "default" : " "
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "promotionPKey",
+  "alias" : "promotionPKey",
+  "default" : " "
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "rewardPKey",
+  "alias" : "rewardPKey",
+  "default" : " "
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo1",
+  "alias" : "pricingInfo1",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo2",
+  "alias" : "pricingInfo2",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo3",
+  "alias" : "pricingInfo3",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo4",
+  "alias" : "pricingInfo4",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo5",
+  "alias" : "pricingInfo5",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo6",
+  "alias" : "pricingInfo6",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo7",
+  "alias" : "pricingInfo7",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo8",
+  "alias" : "pricingInfo8",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo9",
+  "alias" : "pricingInfo9",
+  "default" : 0
+});
+datasourceDefiniton.dataSourceColumns.push({
+  "name" : "pricingInfo10",
+  "alias" : "pricingInfo10",
+  "default" : 0
+});
+
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

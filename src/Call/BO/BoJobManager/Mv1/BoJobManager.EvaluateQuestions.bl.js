@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function evaluateQuestions
@@ -40,6 +39,10 @@
  * @namespace CORE
  * @param {Object} listToBeEvaluated
  * @param {String} restrictToActivity
+ * @description This method is responsible for deciding visibility for each question based upon their evaluation result. It receives two inputs:
+ * 1. a list of questions that need to be evaluated and
+ * 2. activity reference (activity reference of question that has been changed manually)
+ * 
  */
 function evaluateQuestions(listToBeEvaluated, restrictToActivity){
     var me = this;
@@ -49,10 +52,6 @@ function evaluateQuestions(listToBeEvaluated, restrictToActivity){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-/* This method is responsible for deciding visibility for each question based upon their evaluation result. It receives two inputs:
-1. a list of questions that need to be evaluated and
-2. activity reference (activity reference of question that has been changed manually) */
-
 
 //create dictionary if not created already
 if(!Utils.isDefined(me.getQuestionDic())){
@@ -108,6 +107,18 @@ var evaluationBasedOnCondition = function(currentQuestion){
 
 
 var checkQuestion = function(currentQuestion){
+
+  var currentPkey = currentQuestion.getJobDefinitionPKey();
+
+  for(var item = 0; item < listToBeEvaluated.length; item++){
+    var questionItem = listToBeEvaluated[item];
+    var conditionId = questionItem.getCondition();
+    if(currentPkey === conditionId){
+      currentQuestion.setNestedQuestionIcon("PageStructurePNG");
+    }
+  }
+
+
   //in case question does not have any condition assigned then it will always be visible
   if(Utils.isEmptyString(currentQuestion.getCondition())){
     currentQuestion.setVisible("1");

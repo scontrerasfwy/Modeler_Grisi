@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cpAddAndUpdateFreeItems
@@ -42,6 +41,8 @@
  * @param {Object} result
  * @param {DomPKey} sdoItemMetaPKey
  * @param {String} splittingGroup
+ * @description Handles the addition and update of free items in an order. Supports penny-perfect pricing, ensures free items are linked correctly,  
+ * and updates order filters and pricing calculations. Implements CGCloud-specific logic for handling polymorphic lookups. 
  * @returns promise
  */
 function cpAddAndUpdateFreeItems(result, sdoItemMetaPKey, splittingGroup){
@@ -90,29 +91,17 @@ var promise = me.loadProductForAdd(sdoItemMetaPKey).then(
     items = me.getLoItems().getAllItems();
     itemsLength = items.length;
 
-    if (Utils.isSfBackend()){
-      for(index = 0; index < itemsLength; index++){
-        currentItem = items[index];
-        key = currentItem.getSdoParentItemPKey() + 
-          currentItem.getParentType() +
-          currentItem.getSdoItemMetaPKey() +
-          currentItem.getQuantityLogisticUnit() +
-          currentItem.getPrdMainPKey();
+    for(index = 0; index < itemsLength; index++){
+      currentItem = items[index];
+      key = currentItem.getSdoParentItemPKey() + 
+        currentItem.getParentType() +
+        currentItem.getSdoItemMetaPKey() +
+        currentItem.getQuantityLogisticUnit() +
+        currentItem.getPrdMainPKey();
 
-        orderItemsDict.add(key, currentItem);
-      }
+      orderItemsDict.add(key, currentItem);
     }
-    else{
-      for(index = 0; index < itemsLength; index++){
-        currentItem = items[index];
-        key = currentItem.getSdoParentItemPKey() + 
-          currentItem.getSdoItemMetaPKey() +
-          currentItem.getQuantityLogisticUnit() +
-          currentItem.getPrdMainPKey();
 
-        orderItemsDict.add(key, currentItem);
-      }
-    }
     
     /**
     * Free item handling:
@@ -161,20 +150,15 @@ var promise = me.loadProductForAdd(sdoItemMetaPKey).then(
 	* FreeItem related to a order header:     parentItemPKey: key of the related order
 	**/
 
-      if (Utils.isSfBackend()) {
-        // check if free items is related to order or order item
-        var parentType = "Item";
-        if (freeItem.ParentItemPKey === me.pKey) {
-          parentType = "Order";
-          parentItemKey = " ";
-        }
 
-        key = parentItemKey + parentType + liItemTemplate.getPKey() + freeItem.FreeUoM + freeItem.FreeItemPKey;
+      // check if free items is related to order or order item
+      var parentType = "Item";
+      if (freeItem.ParentItemPKey === me.pKey) {
+        parentType = "Order";
+        parentItemKey = " ";
       }
-      else {
-        key = freeItem.ParentItemPKey + liItemTemplate.getPKey() + freeItem.FreeUoM + freeItem.FreeItemPKey;
-      }
-
+      key = parentItemKey + parentType + liItemTemplate.getPKey() + freeItem.FreeUoM + freeItem.FreeItemPKey;
+  
       // check for already existing item
       var listItem = orderItemsDict.get(key);
       if (Utils.isDefined(listItem) && 
@@ -238,7 +222,7 @@ var promise = me.loadProductForAdd(sdoItemMetaPKey).then(
           jsonQuery_productInformation.params = jsonParams_Lookup_productInformation;
 
           freeItemsToBeGenerated.push({FreeItem : freeItem, ProdData : product });
-          if(Utils.isSfBackend() && (me.getBoOrderMeta().getComputePrice() === "4" || me.getBoOrderMeta().getComputePrice() === "5")) {
+          if(me.getBoOrderMeta().getComputePrice() === "4" || me.getBoOrderMeta().getComputePrice() === "5") {
             ProductInformationCP = "LuCpProductInformation";
           }
           else {
@@ -326,15 +310,13 @@ var promise = me.loadProductForAdd(sdoItemMetaPKey).then(
           }
 
           //check if free items is related to order or order item
-          if (Utils.isSfBackend()){
-            if (item.sdoParentItemPKey === me.pKey){
-              item.sdoParentItemPKey = " ";
-              item.parentType = "Order";
-            }else{
-              item.parentType = "Item";
-            }
+          if (item.sdoParentItemPKey === me.pKey){
+            item.sdoParentItemPKey = " ";
+            item.parentType = "Order";
+          }else{
+            item.parentType = "Item";
           }
-
+          
           //set pieces per smallest unit of the free item
           if (item.quantityLogisticUnit == productInformationLookup.getOrderQuantityLogisticUnit()){
             item.piecesPerSmallestUnit = productInformationLookup.getOrderPiecesPerSmallestUnit();
@@ -348,14 +330,14 @@ var promise = me.loadProductForAdd(sdoItemMetaPKey).then(
         });
 
         var productsUpdated = [];
-        me.getLoItems().addObjectItems(itemsToBeAdded);
+        me.getLoItems().addItems(itemsToBeAdded);
 
         for(var i = 0; i < itemsToBeAdded.length; i++){
           item = itemsToBeAdded[i];
           me.getLoItems().createDisplayInformationForItem(item, me.getBoOrderMeta());
 
           // Update basket count on item filter
-          me.updateItemFilterBasketCount(item, 0, item.getQuantity());
+          me.updateItemFilterBasketCount(item, 0, item.quantity);
 
           //Update Count for "All" Filter
           me.updateItemFilterCountAfterAdd();

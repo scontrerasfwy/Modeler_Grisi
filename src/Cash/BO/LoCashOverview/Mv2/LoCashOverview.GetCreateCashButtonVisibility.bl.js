@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCreateCashButtonVisibility
@@ -40,6 +39,7 @@
  * @namespace CORE
  * @param {String} mode
  * @returns visible
+ * @deprecated 'Cash' module no longer used 
  */
 function getCreateCashButtonVisibility(mode){
     var me = this;
@@ -59,10 +59,10 @@ var endOfDayPossible = "";
 var items;
 var i;
 
-if (Utils.isDefined(ApplicationContext.get('currentTourPKey'))){
+/* if (Utils.isDefined(ApplicationContext.get('currentTourPKey'))){
   runningTour = ApplicationContext.get('currentTourPKey');
 }
-
+ */
 //Reading endOfDayPossible variable value returned from DSDDashboardProcess includes the check on open Call/ Sales / Not related doc
 if (Utils.isDefined(ApplicationContext.get('endOfDayPossible'))){
   endOfDayPossible = ApplicationContext.get('endOfDayPossible');
@@ -80,13 +80,15 @@ if (Utils.isDefined(Framework.getProcessContext().activeObjectRelations)){
   listActiveObjectRelations = Framework.getProcessContext().activeObjectRelations;
 }
 
-if(Utils.isDefined(ApplicationContext.get("currentTourPKey")) &&
+/* if(Utils.isDefined(ApplicationContext.get("currentTourPKey")) &&
    ApplicationContext.get("currentTourStatus") === "Running") {
   isTourRunning = true;
 }
 else {
   return false;
-}
+} */
+
+return false;
 
 if (Utils.isDefined(Framework.getProcessContext().navigationMode)) {
   navigation = Framework.getProcessContext().navigationMode;
@@ -100,7 +102,7 @@ switch (mode) {
       if (me.getAllItems().length > 0) {
         items = me.getAllItems();
         for (i = 0; i < items.length; i++) {
-          if (items[i].getDocumentType() === "CashCheckOut" && items[i].getPhase() === "Initial" && items[i].getUsedForStartOfDay() == "1") {
+          if (items[i].getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_OUT && items[i].getPhase() === "Initial" && items[i].getUsedForStartOfDay() == "1") {
             visible = true;
             break;
           }
@@ -128,7 +130,7 @@ switch (mode) {
       if (me.getAllItems().length > 0) {
         items = me.getAllItems();
         for (i = 0; i < items.length; i++) {
-          if (items[i].getDocumentType() === "CashCheckIn" && items[i].getPhase() === "Initial" && items[i].getUsedForEndOfDay() == "1") {
+          if (items[i].getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_IN  && items[i].getPhase() === "Initial" && items[i].getUsedForEndOfDay() == "1") {
             visible = true;
             break;
           }

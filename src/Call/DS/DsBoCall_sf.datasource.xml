@@ -27,6 +27,8 @@
     <Attribute name="stopTimeEffective" table="Visit" column="ActualVisitEndTime" />
     <Attribute name="geolocationLatitude" table="Visit" column="Geolocation__Latitude__s" />
     <Attribute name="geolocationLongitude" table="Visit" column="Geolocation__Longitude__s" />
+    <Attribute name="startGeolocationLatitude" table="Visit" column="Start_Geolocation__Latitude__s" />
+    <Attribute name="startGeolocationLongitude" table="Visit" column="Start_Geolocation__Longitude__s" />
     <Attribute name="tmgMainPKey" table="Visit" column="Tour__c" />
     <Attribute name="durationEffective" table="Visit" column="Duration_Effective__c" />
     <Attribute name="considerModule" table="Account_Extension__c" column="Consider_Modules__c" />
@@ -46,6 +48,8 @@
     <Attribute name="outOfStockRate" table="Visit" column="OOS_Rate_All__c" />
     <Attribute name="outOfStockIssue" table="Visit" column="OOS_Issues__c" />
     <Attribute name="kpiRelevant" table="Visit_Template__c" column="KPI_Relevant__c" />
+    <Attribute name="isVstCmplOsidRange" table="Visit" column="Is_Vst_Cmpl_Osid_Range__c" />
+    <Attribute name="isVstStartOsidRange" table="Visit" column="Is_Vst_Start_Osid_Range__c" />
   </Attributes>
   <Entities>
     <Entity name="Visit" idAttribute="Id" />
@@ -107,13 +111,17 @@
         sqlStmt += "Account_Extension__c.Consider_Modules__c AS considerModule, ";
         sqlStmt += "Visit.Geolocation__Longitude__s AS geolocationLongitude, ";
         sqlStmt += "Visit.Geolocation__Latitude__s AS geolocationLatitude, ";
+        sqlStmt += "Visit.Start_Geolocation__Longitude__s AS startGeolocationLongitude, ";
+        sqlStmt += "Visit.Start_Geolocation__Latitude__s AS startGeolocationLatitude, ";
         sqlStmt += "Visit.Creation_Mode__c AS creationMode, ";
 		sqlStmt += "Visit.Distribution_Rate_All__c AS distributionRate, ";
         sqlStmt += "Visit.Distribution_Issues__c AS distributionIssue, ";
         sqlStmt += "Visit.OOS_Rate_All__c AS outOfStockRate, ";
         sqlStmt += "Visit.OOS_Issues__c AS outOfStockIssue, ";
         sqlStmt += "Visit_Template__c.KPI_Relevant__c AS kpiRelevant, ";
-        sqlStmt += "Visit.PlaceId AS placeId ";
+        sqlStmt += "Visit.PlaceId AS placeId, ";
+        sqlStmt += "Visit.Is_Vst_Start_Osid_Range__c AS isVstStartOsidRange, ";
+        sqlStmt += "Visit.Is_Vst_Cmpl_Osid_Range__c AS isVstCmplOsidRange ";
         sqlStmt += "FROM Visit ";
         sqlStmt += "LEFT JOIN Visit_Template__c ";
         sqlStmt += "on Visit_Template__c.Id = Visit.Visit_Template__c ";
@@ -187,13 +195,17 @@
   		sqlStmt += "'0' As considerModule, ";
         sqlStmt += "0 AS geolocationLongitude, ";
         sqlStmt += "0 AS geolocationLatitude, ";
+        sqlStmt += "0 AS startGeolocationLongitude, ";
+        sqlStmt += "0 AS startGeolocationLatitude, ";
         sqlStmt += "'' AS creationMode, ";
 		sqlStmt += "0 AS distributionRate, ";
         sqlStmt += "'0' AS distributionIssue, ";
         sqlStmt += "0 AS outOfStockRate, ";
         sqlStmt += "'0' AS outOfStockIssue, ";
         sqlStmt += "' ' AS kpiRelevant, ";
-        sqlStmt += "' ' AS placeId ";
+        sqlStmt += "' ' AS placeId, ";
+        sqlStmt += "'0' AS isVstStartOsidRange, ";
+        sqlStmt += "'0' AS isVstCmplOsidRange ";
         sqlStmt += "FROM Event ";
         sqlStmt += "LEFT JOIN Visit_Template__c " ;
         sqlStmt += "ON Event.Type = Visit_Template__c.Name ";

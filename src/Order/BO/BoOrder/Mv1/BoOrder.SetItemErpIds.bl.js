@@ -31,13 +31,26 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setItemErpIds
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
+ * @description This function calculates the ErpId of the order items
+ * 
+ * Example 1: 
+ *  Item 1 (parent with no children) --> ErpId: 10
+ *  Item 2 (parent with no children) --> ErpId: 20
+ *  Item 3 (parent with no children) --> ErpId: 30
+ * 
+ * Example 2: 
+ *  Item 1 (parent)           --> ErpId: 10
+ *  Item 2 (child of Item 1)  --> ErpId: 11
+ *  Item 3 (child of Item 1)  --> ErpId: 12
+ *  Item 4 (parent)           --> ErpId: 20
+ *  Item 5 (child of Item 4)  --> ErpId: 21
+ *  Item 6 (child of Item 4)  --> ErpId: 22
  */
 function setItemErpIds(){
     var me = this;
@@ -73,7 +86,7 @@ for(i = 0; i < filteredItems.length; i++){
   parentPKey = currentItem.getSdoParentItemPKey();
   id = currentItem.getErpId();
 
-  if (Utils.isSfBackend() && currentItem.parentType === "Order"){
+  if (currentItem.parentType === "Order"){
     parentPKey = me.pKey;
   }
   if(parentPKey === ' ' && isValidErpId(id) && parseInt(id, 10) > currentParentErpId){
@@ -90,7 +103,7 @@ for(i = 0; i < filteredItems.length; i++){
   parentPKey = currentItem.getSdoParentItemPKey();
   id = currentItem.getErpId();
 
-  if (Utils.isSfBackend() && currentItem.parentType === "Order"){
+  if (currentItem.parentType === "Order"){
     parentPKey = me.pKey;
   }
   if(parentPKey === ' ' && ( !isValidErpId(id) || id === '0')){
@@ -106,7 +119,7 @@ for(i = 0; i < filteredItems.length; i++){
   parentPKey = currentItem.getSdoParentItemPKey();
   id = currentItem.getErpId();
 
-  if (Utils.isSfBackend() && currentItem.parentType === "Order"){
+  if (currentItem.parentType === "Order"){
     parentPKey = me.pKey;
   }
   if(parentPKey !== ' ' && isValidErpId(id) && parseInt(id, 10) > 0){
@@ -127,7 +140,7 @@ for(i = 0; i < filteredItems.length; i++){
   parentPKey = currentItem.getSdoParentItemPKey();
   id = currentItem.getErpId();
 
-  if (Utils.isSfBackend() && currentItem.parentType === "Order"){
+  if (currentItem.parentType === "Order"){
     parentPKey = me.pKey;
   }
   if(parentPKey !== ' ' && ( !isValidErpId(id) || id === '0')){

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function roundOrderItemQuantity
@@ -41,6 +40,13 @@
  * @namespace CORE
  * @param {Object} orderItemMain
  * @returns promise
+ * @description  This function is handling  quantity rounding of order item to the unit of measure declared as rounding target.
+ *  Following modes are supported:
+ *  - Never: No rounding at all
+ *  - Up: Round up to rounding unit
+ *  - Down: Round down to rounding unit
+ *  - Nearest: Round up or down depending what value is closer to current piecest per smalles unit
+ *  - UserExit: Invoke a function to define custom rounding behavior
  */
 function roundOrderItemQuantity(orderItemMain){
     var me = this;
@@ -122,16 +128,21 @@ if ((isRoundingToggleChanged == "0" && quantityRounding == "RoundingDefaultOff")
 else {
 
   //load the lo from prod logistic with quantity rounding info for the perticular product key.
-  promise = BoFactory.loadObjectByParamsAsync("LoProductQuantityRounding", me.getQueryBy("ProductPKey", orderItemMain.getPrdMainPKey()))
+  promise = BoFactory.loadObjectByParamsAsync("LoProductQuantityRounding", { "params": 
+    [
+      { "field": 'ProductPKey', 
+        "value": orderItemMain.getPrdMainPKey(), 
+        "operator": "EQ" 
+      }
+    ] 
+  })
     .then(function (loProductQuantityRounding) {
-    var prdLogisticRoundingItems = loProductQuantityRounding.getItemObjects();
+    var prdLogisticRoundingItems = loProductQuantityRounding.getItems();
     var currentRoundingRule = "Never";
-    var indexOfPrdLogisticRounding = -1;
     var prdLogisticRoundingItem;
 
     for (var index = 0; index < prdLogisticRoundingItems.length; index++) {
-      if ((prdLogisticRoundingItems[index].getOrderAbility() == 1) &&
-          (prdLogisticRoundingItems[index].getRoundingTarget() == 1) &&
+      if ((prdLogisticRoundingItems[index].getRoundingTarget() == 1) &&
           (prdLogisticRoundingItems[index].getPiecesPerSmallestUnit() > orderItemMain.getPiecesPerSmallestUnit())) {
 
         //only if matching prod logistic item is found , rounding logic is applied.

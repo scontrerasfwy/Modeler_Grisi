@@ -8,12 +8,16 @@
 			var clbMainPKey = "";
             var validFrom = "";
             var validThru = "";
+            var prdMainPKey = "";  // Add product parameter
 
 			if(Utils.isDefined(jsonQuery.clbMetaPKey)){
 				clbMetaPKey = Utils.convertForDBParam(jsonQuery.clbMetaPKey, "DomPKey");
 			}
 			if(Utils.isDefined(jsonQuery.bpaMainPKey)){
 				bpaMainPKey = Utils.convertForDBParam(jsonQuery.bpaMainPKey, "DomPKey");
+			}
+			if(Utils.isDefined(jsonQuery.prdMainPKey)){  // Handle product parameter
+				prdMainPKey = Utils.convertForDBParam(jsonQuery.prdMainPKey, "DomPKey");
 			}
 			if (Utils.isDefined(jsonQuery.validFrom)){
               validFrom = Utils.convertForDBParam(jsonQuery.validFrom,'DomDate');
@@ -28,7 +32,7 @@
 				clbMainPKey = Utils.convertForDBParam(jsonQuery.clbMainPKey, "DomPKey");
 			}
 
-			var sqlParams = {clbMetaPKey, bpaMainPKey, validFrom, validThru, responsiblePKey, clbMainPKey};
+			var sqlParams = {clbMetaPKey, bpaMainPKey, prdMainPKey, validFrom, validThru, responsiblePKey, clbMainPKey};
 
           var sqlStmt = "SELECT ";
           sqlStmt += "	GROUP_CONCAT(jobdefinitionlistpkey, ',') AS jDLPKeys ";
@@ -48,6 +52,16 @@
           sqlStmt += "					WHERE (1=1) ";
           sqlStmt += "					AND Job_Definition_List__c.Visit_Template__c = #clbMetaPKey# ";
 		  sqlStmt += "					AND Job_Definition_List__c.Approval_State__c <> 'Canceled'  ";
+		  
+		  // Add product-specific filtering to only return relevant job definition lists
+		  if(Utils.isDefined(prdMainPKey) && prdMainPKey !== ""){
+		    sqlStmt += "					AND EXISTS (";
+		    sqlStmt += "						SELECT 1 FROM Job_Definition_List_Product__c jdlp ";
+		    sqlStmt += "						WHERE jdlp.Job_Definition_List__c = Job_Definition_List__c.Id ";
+		    sqlStmt += "						AND jdlp.Product__c = #prdMainPKey# ";
+		    sqlStmt += "						AND jdlp.IsDeleted = '0'";
+		    sqlStmt += "					) ";
+		  }
 
 		  sqlStmt += "						AND ( ";
 		  sqlStmt += "                            Job_Definition_List_Account__c.Account__c = #bpaMainPKey# AND Job_Definition_List_Account__c.Excluded__c = '0' AND Job_Definition_List_Account__c.IsDeleted = '0' ";

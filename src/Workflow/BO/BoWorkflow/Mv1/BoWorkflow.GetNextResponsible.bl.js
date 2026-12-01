@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getNextResponsible
@@ -53,41 +52,7 @@ function getNextResponsible(nextStatePKey, responsiblePKey, ownerPKey){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var promise = when.resolve();
-
-if(Utils.isSfBackend()) {
-  promise = me.getNextResp_Salesforce(nextStatePKey, responsiblePKey, ownerPKey);
-} else {
-  promise = me.getNextResponsibleCollection(nextStatePKey, responsiblePKey, ownerPKey).then(
-    function (nextResponsibleCollection) {
-      if (Utils.isDefined(nextResponsibleCollection)){
-        var nextResponsiblePKey;
-        var key;
-
-        // Check for 'Main' responsible
-        for (key in nextResponsibleCollection.mainResponsibles){
-          if (nextResponsibleCollection.mainResponsibles.hasOwnProperty(key)){
-            nextResponsiblePKey = nextResponsibleCollection.mainResponsibles[key];
-            break;
-          }
-        }
-
-        // If there is no 'Main' responsible, take first of other responsibles found
-        if (!Utils.isDefined(nextResponsiblePKey)){
-          for (key in nextResponsibleCollection.responsibles){
-            if (nextResponsibleCollection.responsibles.hasOwnProperty(key)){
-              nextResponsiblePKey = nextResponsibleCollection.responsibles[key];
-              break;
-            }
-          }
-        }
-
-        return nextResponsiblePKey;
-      }
-      else{
-        return undefined;
-      }
-    });
-}
+promise = me.getNextResp_Salesforce(nextStatePKey, responsiblePKey, ownerPKey);
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

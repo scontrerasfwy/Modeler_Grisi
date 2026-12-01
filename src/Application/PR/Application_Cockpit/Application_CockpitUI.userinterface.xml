@@ -160,6 +160,11 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Products" />
               <Resource target="Title" type="Label" id="productOverviewLabelId" defaultLabel="Product" />
+              <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+              <Parameters>
+                <Input name="token" type="Literal" value="ProductMenu" />
+              </Parameters>
+               </Binding>
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openProductOverview" />
@@ -174,6 +179,12 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Clipboard_LM" />
               <Resource target="Title" type="Label" id="orderOverviewLabelId" defaultLabel="Order" />
+              <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+                <Parameters>
+                  <Input name="token" type="Literal" value="OrderMenu" />
+                </Parameters>
+              </Binding>
+
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openOrderOverview" />
@@ -225,6 +236,11 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Report" />
               <Resource target="Title" type="Label" id="ReportingLabelId" defaultLabel="Reports" />
+               <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+                <Parameters>
+                  <Input name="token" type="Literal" value="ReportingMenu" />
+                </Parameters>
+               </Binding>
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openReporting" />
@@ -423,41 +439,10 @@
             </Bindings>
           </UserWelcome>
         </CardContainer>
-        <!-- Relevant Info Card-->
-        <CardContainer name="RelevantInfoCardUiPluginV2">
-          <Bindings>
-            <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
-              <Parameters>
-                <Input name="cardName" type="Literal" value="RelevantInfoCardUiPluginV2" />
-              </Parameters>
-            </Binding>
-            <Binding type="Text" target="IsCollapsible" call="ProcessContext::CardController.isCardCollapsible" bindingMode="ONE_WAY">
-              <Parameters>
-                <Input name="cardName" type="Literal" value="RelevantInfoCardUiPluginV2" />
-              </Parameters>
-            </Binding>
-            <Resource target="Title" type="Label" id="UserRelevantCardTitle" defaultLabel="Relevant" />
-            <Binding target="Information" type="Text" binding="ProcessContext::CardController.cardUserWelcome_DateText" bindingMode="ONE_WAY" />
-            <Binding target="CollapseState" type="Text" binding="ProcessContext::CardController.CollapseState_CardUserWelcome" bindingMode="TWO_WAY" />
-            <Binding target="IsReadyToLoad" type="Text" binding="ProcessContext::CardUserWelcome_DataLoaded" bindingMode="ONE_WAY" />
-          </Bindings>
-          <VisibilityRoles allRoles="true" />
-          <Events>
-            <LoadContainerData event="CardUserWelcome_loadData" />
-          </Events>
-          <CardEventSubcription>
-            <CardEvent name="onDateChange" />
-          </CardEventSubcription>
-          <UIPluginV2 name="RelevantInfoCardUiPluginV2" uiPlugin="MyRelevantInfoCardUiPluginV2">
-            <Bindings>
-              <Binding target="userCuentasAsignadas" type="Blob" binding="ApplicationContext::User.cuentasAsignadas" />
-            </Bindings>
-          </UIPluginV2>
-        </CardContainer>
         <!-- CardVisits START -->
         <CardContainer name="CardVisits">
           <Bindings>
-            <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible " bindingMode="ONE_WAY">
+            <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible" bindingMode="ONE_WAY">
               <Parameters>
                 <Input name="cardName" type="Literal" value="CardVisits" />
               </Parameters>
@@ -522,21 +507,13 @@
                 </Tablet>
                 <Phone>
                   <Default>
-                    <Col width="2em" height="1.6em" layoutType="Image" bindingId="typeWithStatusImage" />
-                    <Col width="3.3em" layoutType="itemSecondaryCockpit" bindingId="timeFrom" />
-                    <Col flex="1">
-                      <Row layoutType="itemIdentifierCockpit" bindingId="customerName" />
-                      <Row layoutType="itemSecondaryCockpit" bindingId="customerAddress" />
-                    </Col>
-                  </Default>
-                  <Apple>
                     <Col width="2em" height="1.4em" layoutType="Image" bindingId="typeWithStatusImage" />
                     <Col width="3.3em" layoutType="itemSecondaryCockpit" bindingId="timeFrom" />
                     <Col flex="1">
                       <Row layoutType="itemIdentifierCockpit" bindingId="customerName" />
                       <Row layoutType="itemSecondaryCockpit" bindingId="customerAddress" />
                     </Col>
-                  </Apple>
+                  </Default>
                 </Phone>
               </ItemListLayout>
               <ContextMenu>
@@ -548,6 +525,7 @@
                     <Binding target="Icon" type="Image" binding=".actionImg" />
                     <Binding target="Text" type="Label" binding=".actionId" />
                     <Binding type="Editable" target="Editable" binding=".actionEnabled" />
+                    <Binding type="Visible" target="Visible" binding=".actionVisible" />
                   </Bindings>
                 </Items>
               </ContextMenu>
@@ -570,6 +548,7 @@
                   <Param name="pKey" value=".pKey" />
                   <Param name="clbStatus" value=".clbStatus" />
                   <Param name="deleteAllowed" value=".deleteAllowed" />
+                  <Param name="isStartVisitRqrToCheckIn" value=".isStartVisitRqrToCheckIn" />
                   <Param name="dateFrom" value=".dateFrom" />
                   <Param name="bpaMainPKey" value=".bpaMainPKey" />
                   <Param name="responsiblePKey" value=".responsiblePKey" />
@@ -603,7 +582,7 @@
           </CardEventSubcription>
         </CardContainer>
         <!-- Reporting Card -->
-        <CardContainer name="CardReporting">
+        <!-- <CardContainer name="CardReporting">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -640,6 +619,7 @@
               <Binding target="visitRate" type="Text" binding="ProcessContext::CardReportingVisitRate_Rate" bindingMode="ONE_WAY" />
               <Binding target="selectedDate" type="Text" binding="ProcessContext::CardDate" bindingMode="ONE_WAY" />
               <Binding target="currentDate" type="Text" binding="ProcessContext::CurrentDate" bindingMode="ONE_WAY" />
+              <Binding target="currency" type="Text" binding="ApplicationContext::User.translatedCurrency" bindingMode="ONE_WAY" />
               <List target="salesData" dataSource="ProcessContext::CardReportingSales_SalesData.Items[]">
                 <Binding target="pKey" type="Text" binding=".pKey" />
                 <Binding target="netSales" type="Text" binding=".netSales" />
@@ -651,9 +631,9 @@
           <CardEventSubcription>
             <CardEvent name="onDateChange" />
           </CardEventSubcription>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Activities Card -->
-        <CardContainer name="CardActivities">
+        <!-- <CardContainer name="CardActivities">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -765,7 +745,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Visits Guide START -->
         <CardContainer name="CardUserVisitsGuide">
           <Bindings>
@@ -841,7 +821,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Mobile Links Card-->
-        <CardContainer name="CardMobileLinks">
+        <!-- <CardContainer name="CardMobileLinks">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -865,9 +845,9 @@
           </Events>
           <NoDataMessage name="CardNoDataMessageUiPlugin">
             <Bindings>
-              <Resource target="maintext" type="Label" id="CardMobileLinks_NoDataMessageMainText" defaultLabel="Sorry, no dashboard available" />
+              <Resource target="maintext" type="Label" id="CardMobileLinks_NoDataMessageMainText" defaultLabel="Sorry, no dashboard available" /> -->
               <!--Place holder image will be updated-->
-              <Resource id="EmptyChart" target="infoIcon" type="Image" />
+              <!-- <Resource id="EmptyChart" target="infoIcon" type="Image" />
             </Bindings>
           </NoDataMessage>
           <CockpitList name="MobileLinks" hasBorder="false" dataSource="ProcessContext::CardMobileLinks_List.Items[]">
@@ -920,7 +900,7 @@
               </ItemSelectedEvent>
             </Events>
           </CockpitList>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Quick Access Card-->
         <CardContainer name="CardQuickAccess">
           <Bindings>
@@ -998,7 +978,7 @@
           </CockpitList>
         </CardContainer>
         <!-- Notifications Card-->
-        <CardContainer name="CardUserNotifications">
+        <!-- <CardContainer name="CardUserNotifications">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1110,7 +1090,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Customer Tasks Card -->
         <CardContainer name="CardCustomerTasks">
           <Bindings>
@@ -1151,6 +1131,8 @@
               <Bindings>
                 <Resource target="Text" type="Label" id="AddNewCustomerTaskId" defaultLabel="Add new Customer Task" />
                 <Resource target="Image" type="Image" id="Plus" defaultImage="Plus" />
+                 <!-- CUSTOM GRISI: Hide Create Customer Task button for Sales Org 0003. -->
+                 <Binding type="Visible" target="Visible"  binding="ApplicationContext::User.showCustomerTasksInDashboard"/>
               </Bindings>
               <Events>
                 <ButtonPressedEvent event="CardCustomerTasks_addNewTaskPressed" />
@@ -1400,7 +1382,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Customer Overdue Card-->
-        <CardContainer name="CardCustomersOverdue">
+        <!-- <CardContainer name="CardCustomersOverdue">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1521,11 +1503,11 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Sync Card -->
         <SyncCardContainer name="cardSync">
           <Bindings>
-            <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible " bindingMode="ONE_WAY">
+            <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible" bindingMode="ONE_WAY">
               <Parameters>
                 <Input name="cardName" type="Literal" value="CardSync" />
               </Parameters>

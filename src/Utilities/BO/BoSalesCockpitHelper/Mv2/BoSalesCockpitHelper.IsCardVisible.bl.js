@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function isCardVisible
+ * @description Returns true if the given card is visible
  * @this BoSalesCockpitHelper
  * @kind businessobject
  * @namespace CORE
@@ -52,33 +52,33 @@ function isCardVisible(cardName){
 
 switch (cardName){
 
-  case "CardUserWelcome":
+  case "CardUserWelcome": 
     visible = true;
     break;
 
-  case "CardSync":
+  case "CardSync": 
     visible = true;
     break;
 
-  case "CardVisits":
+  case "CardVisits": 
     visible = true;
     break;
 
-  case "CardReporting":
+  case "CardReporting": 
     visible = true;
     break;
 
-  case "CardUserNotifications":
+  case "CardUserNotifications": 
     visible = true;
     break;
 
-  case "CardTasks":
+  case "CardTasks": 
     if(!ApplicationContext.get('user').hasRole('TourUser')){
       visible = true;
     }
     break;
 
-  case "CardCustomerTasks":
+  case "CardCustomerTasks": 
     if(!ApplicationContext.get('user').hasRole('TourUser')){
       visible = true;
     }
@@ -94,21 +94,30 @@ switch (cardName){
 
   case "CardMobileLinks":
   case "CardQuickAccess":
-    if(Utils.isSfBackend()){
       visible = true;
-    }
     break;
 
   case "CardCustomersOverdue":
     visible = true;
     break;
-
-  case "RelevantInfoCardUiPluginV2":
-    if(ApplicationContext.get('user').getSalesOrg() !== "0002"){
-      visible = true;
-    }
-    break;
 }
+
+
+// CUSTOM GRISI: Hide Tasks Due Today card for Sales Org 0003.
+var salesOrg = null;
+
+try {
+  salesOrg = ApplicationContext.get("user")
+    .getBoUserSales()
+    .getSalesOrg();
+} catch (e) {
+  salesOrg = null;
+}
+
+if (salesOrg == "0003" && cardName == "CardTasks") {
+  visible = false;
+}
+
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function prepopulateQuantity
  * @this BoTruckLoad
  * @kind businessobject
  * @namespace CORE
+ * @deprecated 'Truck Load' module no longer used 
  */
 function prepopulateQuantity(){
     var me = this;
@@ -55,7 +55,7 @@ if(me.getBoOrderMeta().getItemPresettingPolicy() === "Prepopulated"){
 
   for (var i = 0; i < orderItems.length; i++) {
     var orderItem = orderItems[i];
-    if(orderItem.getEdited() === "0" || (me.getDocumentType() === "ProductCheckOut" && actualPrdCheckOutType === "SKU")){
+    if(orderItem.getEdited() === "0" || (me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT && actualPrdCheckOutType === "SKU")){
       orderItem.setQuantity(orderItem.getTargetQuantity());
       orderItem.setQtyDifference(0);
       orderItem.setEdited("1");

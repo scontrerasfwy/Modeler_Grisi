@@ -304,7 +304,7 @@
             </ImageButton>
           </ActionBar>
           <CockpitList name="OrderHistory" hasBorder="false" dataSource="ProcessContext::CardOrderHistory_OrderList.Items[]">
-            <Items name="Items" itemPattern="CardOrderHistoryItems">
+            <Items name="Items" itemPattern="RetailStoreCardOrderHistoryItems">
               <ItemListLayout>
                 <Default>
                   <Col width="1em" height="1.6em" layoutType="Image" bindingId="OrderPhaseImage" />

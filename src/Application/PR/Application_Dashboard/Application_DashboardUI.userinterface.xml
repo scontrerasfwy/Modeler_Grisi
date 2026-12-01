@@ -70,7 +70,7 @@
             <Role name="PromotionApprover" />
           </VisibilityRoles>
         </ImageButton>
-        <ImageButton name="ProductButton" backendSystem="both">
+        <!-- <ImageButton name="ProductButton" backendSystem="both">
           <Bindings>
             <Resource target="Image" type="Image" id="MenuProducts" />
             <Resource target="Text" type="Label" id="productOverviewLabelId" defaultLabel="Product" />
@@ -82,12 +82,13 @@
             <Role name="RetailUser" />
             <Role name="PromotionApprover" />
           </VisibilityRoles>
-        </ImageButton>
+        </ImageButton> -->
         <ImageButton name="OrderButton" backendSystem="both">
           <Bindings>
             <Resource target="Image" type="Image" id="MenuClipboard" />
             <Resource target="Text" type="Label" id="orderOverviewLabelId" defaultLabel="Order" />
             <Binding target="Info" binding="ProcessContext::LuOrderCount.orderCount" bindingMode="ONE_WAY" />
+             <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showOrdersInDashboard" />
           </Bindings>
           <Events>
             <ButtonPressedEvent event="openOrderOverview" />
@@ -128,6 +129,8 @@
           <Bindings>
             <Resource target="Image" type="Image" id="MenuReport" />
             <Resource target="Text" type="Label" id="ReportingLabelId" defaultLabel="Reports" />
+            <!--  CUSTOM GRISI: Reporting is hidden for all users.  -->
+            <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showReportingInDashboard"/>
           </Bindings>
           <Events>
             <ButtonPressedEvent event="openReporting" />
@@ -198,6 +201,8 @@
             <Resource target="Image" type="Image" id="MenuBolt" />
             <Resource target="Text" type="Label" id="IssueLabelId" defaultLabel="Customer Tasks" />
             <Binding target="Info" binding="ProcessContext::LuIssueCount.issueCount" bindingMode="ONE_WAY" />
+            <!--  CUSTOM GRISI: Hide Customer Tasks for Sales Org 0003.  -->
+            <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showCustomerTasksInDashboard"/>
           </Bindings>
           <Events>
             <ButtonPressedEvent event="openIssue" />
@@ -207,7 +212,7 @@
             <Role name="PromotionApprover" />
           </VisibilityRoles>
         </ImageButton>
-        <ImageButton name="PersonalSettingsButton" backendSystem="both">
+        <!-- <ImageButton name="PersonalSettingsButton" backendSystem="both">
           <Bindings>
             <Resource target="Image" type="Image" id="MenuUserCog" />
             <Resource target="Text" type="Label" id="PersonalSettingsLabelId" defaultLabel="My Settings" />
@@ -219,8 +224,8 @@
             <Role name="RetailUser" />
             <Role name="PromotionApprover" />
           </VisibilityRoles>
-        </ImageButton>
-        <ImageButton name="About" backendSystem="both">
+        </ImageButton> -->
+        <!-- <ImageButton name="About" backendSystem="both">
           <Bindings>
             <Resource target="Image" type="Image" id="MenuInfo" />
             <Resource target="Text" type="Label" id="AboutLabelId" defaultLabel="About" />
@@ -229,7 +234,7 @@
             <ButtonPressedEvent event="openAboutScreen" />
           </Events>
           <VisibilityRoles allRoles="true"></VisibilityRoles>
-        </ImageButton>
+        </ImageButton> -->
       </Area>
     </Section>
   </Page>

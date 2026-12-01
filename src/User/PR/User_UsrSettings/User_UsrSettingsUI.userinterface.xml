@@ -55,6 +55,24 @@
             </Items>
           </SelectionBox>
         </GroupElement>
+        <GroupElement name="External Device Settings">
+          <Bindings>
+            <Resource target="Title" type="Label" id="ExternalDeviceSettingsTitle" defaultLabel="External Device Settings" />
+          </Bindings>
+          <SelectionBox name="ExternalDeviceSettingsSelectionBox">
+            <Bindings>
+              <Resource target="Label" type="Label" id="BluetoothDeviceId" defaultLabel="Bluetooth Device" />
+              <Binding target="DataSource" toggleId="BluetoothDevice" bindingMode="TWO_WAY" />
+              <Binding target="Value" binding="ApplicationContext::User.boUserSettings.mobileBluetoothDevice" bindingMode="TWO_WAY" />
+            </Bindings>
+            <Items>
+              <Bindings>
+                <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+              </Bindings>
+            </Items>
+          </SelectionBox>
+        </GroupElement>
       </Area>
       <Area areaName="Calendar" areaPattern="GroupedElementsArea">
         <GroupElement name="VisitType">

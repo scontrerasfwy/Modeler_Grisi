@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setItemFilter
@@ -42,6 +41,7 @@
  * @param {DomString} categoryId
  * @param {Object} promotionPKey
  * @returns filterCode
+ * @description Filters order item according to product selector groups
  */
 function setItemFilter(filterCode, categoryId, promotionPKey){
     var me = this;
@@ -53,12 +53,10 @@ function setItemFilter(filterCode, categoryId, promotionPKey){
     
 var filterArray = [];
 var paramsForPkeys = [];
-var selectablePromotionUoMsOfItems = [];
-
 // Reset filters of image selector    
 me.resetAllFilters();
 
-if(Utils.isDefined(promotionPKey) && !Utils.isEmptyString(promotionPKey)){
+if(!Utils.isEmptyString(promotionPKey)){
   paramsForPkeys = [{"promotionPKey":promotionPKey, "op":"EQ"}];
 } else {
   paramsForPkeys = [{"promotionPKey":" ", "op":"EQ"},{"quantity":"0", "op":"GT"},{"showInBasket" : "1", "op" : "EQ"}]; 
@@ -106,7 +104,7 @@ for(var i = 0; i < items.length; i++){
 filterArray.push({"refPKey" : selectRefPKeys, "op" : "IN"});
 
 // Filter item list by category if basket is not selected
-if (Utils.isDefined(categoryId) && !Utils.isEmptyString(categoryId) && filterCode != "Basket") {
+if (!Utils.isEmptyString(categoryId) && filterCode != "Basket") {
   filterArray.push({"groupId" : categoryId, "op" : "EQ"});
 }
 

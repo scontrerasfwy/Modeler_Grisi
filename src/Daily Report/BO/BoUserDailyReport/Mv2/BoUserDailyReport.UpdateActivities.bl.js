@@ -31,11 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function updateActivities
  * @this BoUserDailyReport
+ * @description This function updates the user activities duration, hours,minutes based on the daily report
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
@@ -53,12 +53,7 @@ var callStatisticItems;
 var dicActivityUpdate = Utils.createDictionary();
 var dateFrom;
 
-if(Utils.isSfBackend()) {
-  dateFrom = Utils.convertForDBParam(me.getDateFrom(), "DomDate");
-}
-else {
-  dateFrom = me.getDateFrom();
-}
+dateFrom = Utils.convertForDBParam(me.getDateFrom(), "DomDate");
 
 //########################
 //### Load UserDocCalls

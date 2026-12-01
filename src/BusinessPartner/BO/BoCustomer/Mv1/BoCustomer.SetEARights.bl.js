@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARights
@@ -47,11 +46,44 @@ function setEARights(mode){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
+    
 /* #########################################################
        NGM Customer Main - If the respective customer template is not Mobility Relevant, the user can not edit any customer data. Only display.
        ######################################################### */
 var acl = me.getACL();
+
+      // CUSTOM GRISI - PROFILE PERMISSIONS
+      var currentUser = ApplicationContext.get("user");
+
+      if (currentUser && typeof currentUser.getProfileName === "function") {
+
+          var currentProfileName = String(
+              currentUser.getProfileName() || ""
+          ).trim().toLowerCase();
+
+          window['console']['log'](
+              "[GRISI][PROFILE] ProfileName: " + currentProfileName
+          );
+
+          if (
+            currentProfileName === "grisi_promotor" ||
+            currentProfileName === "grisi_supervisor"
+          ) {
+              acl.setAce({
+                  "objectType": AclObjectType.OBJECT,
+                  "objectName": "BoCustomer",
+                  "rights": AclPermission.EDIT,
+                  "grant": false
+              });
+
+              window['console']['log'](
+                  "[GRISI][PROFILE] BoCustomer - Read Only"
+              );
+          }
+      }
+      // END CUSTOM GRISI - PROFILE PERMISSIONS
+
+
 if (me.getBoBpaMeta().getMobilityRelevant() === "0") {
   acl.setAce({
     "objectType" : AclObjectType.OBJECT,
@@ -142,7 +174,6 @@ if(me.getBoBpaMeta().getId() == "Hospital") {
   acl.removeRight(AclObjectType.PROPERTY, "grupoFarmaciaIndependiente", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "tipoAseguradora", AclPermission.VISIBLE);
 
-
 }else if(me.getBoBpaMeta().getId() == "Farmacias Digrimex") {
   acl.removeRight(AclObjectType.PROPERTY, "rfc", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "folio_tienda", AclPermission.VISIBLE);
@@ -191,7 +222,6 @@ if(me.getBoBpaMeta().getId() == "Hospital") {
   acl.removeRight(AclObjectType.PROPERTY, "costo_renta_exhibicion_adicional", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "parent_Account", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "grupoFarmaciaIndependiente", AclPermission.VISIBLE);
-
 
 }else if(me.getBoBpaMeta().getId() == "Farmacia Farma") {
   // acl.removeRight(AclObjectType.PROPERTY, "folio_tienda", AclPermission.EDIT);
@@ -290,6 +320,85 @@ if(me.getBoBpaMeta().getId() == "Hospital") {
   acl.removeRight(AclObjectType.PROPERTY, "formato_de_farmacia", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "costo_renta_exhibicion_adicional", AclPermission.VISIBLE);
   acl.removeRight(AclObjectType.PROPERTY, "tipoAseguradora", AclPermission.VISIBLE);
+
+}
+
+/* #########################################################
+       Sales Org 0003 - Consumo
+       Mostrar únicamente campos autorizados
+       ######################################################### */
+var salesOrg = null;
+try {
+  salesOrg = ApplicationContext.get('user')
+               .getBoUserSales()
+               .getSalesOrg();
+} catch (e) {
+  // salesOrg se queda null
+}
+
+if (salesOrg != "0003") {
+  acl.removeRight(AclObjectType.PROPERTY, "grupoClientes", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "grupoCadena", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "name2", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "codeSap", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "branchNumber", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "sellerGroup", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "nameGroupSales", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "officeSales", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "gln", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "canalDistribucion", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "ownerName", AclPermission.VISIBLE);
+  // acl.removeRight(AclObjectType.PROPERTY, "fechaCreacionRegistro", AclPermission.VISIBLE);
+}
+if (salesOrg == "0003") {
+
+  // Información General - hide fields not marked as OK for Consumo
+  acl.removeRight(AclObjectType.PROPERTY, "fecha_nacimiento", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "sexo", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "cedulaProfesional", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "especialidad", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "sub_especialidad", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "tipo_de_institucion", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "tipo", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "subtipo", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "brick", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "tipo_de_persona", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "pacientes_por_semana", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "honorarios", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "nivel_de_influencia", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "portafolio", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "accesibilidad", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "lider_de_opinion", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "uso_de_internet", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "adopcion", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "bancos", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "folio_tienda", AclPermission.VISIBLE);
+
+  // Información de farmacia - hide fields not marked as OK for Consumo
+  acl.removeRight(AclObjectType.PROPERTY, "grupo_Cadena", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "territorio", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "formato_de_farmacia", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "subtipoFarmacia", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "tipoAseguradora", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "grupoFarmaciaIndependiente", AclPermission.VISIBLE);
+
+  // Medición del médico - hide fields not marked as OK for Consumo
+  acl.removeRight(AclObjectType.PROPERTY, "quintil_del_medico", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "prescripcion_1", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "categoria_del_medico", AclPermission.VISIBLE);
+
+  // Medios de contacto del médico - hide fields not marked as OK for Consumo
+  acl.removeRight(AclObjectType.PROPERTY, "phone1", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "celular", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "telefono2", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "email1", AclPermission.VISIBLE);
+
+  // Datos para facturar - hide fields not marked as OK for Consumo
+  acl.removeRight(AclObjectType.PROPERTY, "medicoGaleno", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "razonsocial", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "requiereFactura", AclPermission.VISIBLE);
+  acl.removeRight(AclObjectType.PROPERTY, "rfc", AclPermission.VISIBLE);
+
 }
 
 var name = me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
@@ -363,5 +472,5 @@ if (Utils.isSfBackend() && Utils.isDefined(me.getLoCustomerAddress()) && Utils.i
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-
+    
 }

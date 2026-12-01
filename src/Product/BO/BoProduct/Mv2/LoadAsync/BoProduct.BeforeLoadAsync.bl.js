@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -82,14 +81,30 @@ var promise = Facade.getObjectAsync(BO_PRODUCT, jsonQuery).then(
       me.assignLookups(lookups);
     }
 
-    return BoFactory.loadObjectByParamsAsync("LuProductBasePrice", me.getQueryBy("pKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync("LuProductBasePrice", {
+      params: [
+        {
+          field: "pKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (luProductBasePrice) {
     if (Utils.isDefined(luProductBasePrice)) {
       me.setLuProductBasePrice(luProductBasePrice);
     }
 
-    return BoFactory.loadListAsync(LO_PRODUCTHIERARCHY, me.getQueryBy("ProductPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_PRODUCTHIERARCHY, {
+      params: [
+        {
+          field: "ProductPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loProductHierarchy) {
     if (Utils.isDefined(loProductHierarchy)) {
@@ -99,7 +114,15 @@ var promise = Facade.getObjectAsync(BO_PRODUCT, jsonQuery).then(
       me.setLoProductHierarchy(null);
     }
 
-    return BoFactory.loadListAsync(LO_PRDSTATEFORMASTERDATA, me.getQueryBy("ProductPKey", me.getPKey()));
+    return BoFactory.loadListAsync(LO_PRDSTATEFORMASTERDATA, {
+      params: [
+        {
+          field: "ProductPKey",
+          value: me.getPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (loPrdStateForMasterData) {
     if (Utils.isDefined(loPrdStateForMasterData)) {

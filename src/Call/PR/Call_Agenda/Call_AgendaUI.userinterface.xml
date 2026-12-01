@@ -178,15 +178,15 @@
             <Tab tabName="PlannedVisits">
               <Bindings>
                 <Resource target="image" type="Image" id="PlannedVisits" defaultImage="PlannedVisits" bindingMode="ONE_TIME" />
-                <Resource target="text" type="Label" id="PlannedVisitsId" defaultLabel="Planned Visits" bindingMode="ONE_TIME" />
+                <Resource target="text" type="Label" id="VisitsId" defaultLabel="Visits" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
-            <Tab tabName="FindCustomers">
+            <!-- <Tab tabName="FindCustomers">
               <Bindings>
                 <Resource target="image" type="Image" id="FindCustomers" defaultImage="FindCustomers" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="FindCustomersId" defaultLabel="Find Customers" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
+            </Tab> -->
           </Items>
           <Events>
             <ItemSelectedEvent event="tabSelected" storeTabNameIn="currentTabName" />
@@ -223,17 +223,6 @@
               </Tablet>
               <Phone>
                 <Default>
-                  <Col width="2em" height="1.6em" layoutType="Image" bindingId="typeWithStatusImage" />
-                  <Col width="3.3em" layoutType="itemValue" bindingId="timeFrom" />
-                  <Col flex="1">
-                    <Row layoutType="itemIdentifier" bindingId="customerName" />
-                    <Row layoutType="itemSecondary" bindingId="customerAddress" />
-                    <Row layoutType="itemValueVerySmall" bindingId="tourContextId" />
-                  </Col>
-                  <Col width="0.3em" layoutType="itemSecondary" bindingId="Spacer" />
-                  <Col width="0.5em" height="0.5em" layoutType="Image" bindingId="mapPinImage" align="right" />
-                </Default>
-                <Apple>
                   <Col width="2em" height="1.4em" layoutType="Image" bindingId="typeWithStatusImage" />
                   <Col width="3.3em" layoutType="itemValueVerySmall" bindingId="timeFrom" />
                   <Col flex="1">
@@ -243,7 +232,7 @@
                   </Col>
                   <Col width="0.3em" layoutType="itemSecondary" bindingId="Spacer" />
                   <Col width="0.5em" height="0.5em" layoutType="Image" bindingId="mapPinImage" align="right" />
-                </Apple>
+                </Default>
               </Phone>
             </ItemListLayout>
             <ContextMenu>
@@ -255,6 +244,7 @@
                   <Binding target="Icon" type="Image" binding=".actionImg" />
                   <Binding target="Text" type="Label" binding=".actionId" />
                   <Binding type="Editable" target="Editable" binding=".actionEnabled" />
+                  <Binding type="Visible" target="Visible" binding=".actionVisible" />
                 </Bindings>
               </Items>
             </ContextMenu>
@@ -282,6 +272,7 @@
                 <Param name="pKey" value=".pKey" />
                 <Param name="clbStatus" value=".clbStatus" />
                 <Param name="deleteAllowed" value=".deleteAllowed" />
+                <Param name="isStartVisitRqrToCheckIn" value=".isStartVisitRqrToCheckIn" />
                 <Param name="dateFrom" value=".dateFrom" />
                 <Param name="bpaMainPKey" value=".bpaMainPKey" />
                 <Param name="responsiblePKey" value=".responsiblePKey" />

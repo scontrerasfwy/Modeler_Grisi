@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function addItemFromObject
@@ -56,26 +55,26 @@
  * @param {DomPrdPiecesPerUnit} piecesPerSmallestUnit
  * @param {Object} orderMeta
  * @param {Object} loSuggestedQuantity
- * @param {DomPkey} ownerPKey
+ * @param {DomSdoSubType} orderDocumentType
  * @returns promise
+ * @description Handles Product Addition using product key , order item template and promotion. If given product (product key + order item template + promotion) is already present in list of items,
+ * it does not add newly t only increment the quantity based scanIncrementQuantity for scan mode.
  */
-function addItemFromObject(productsForAdd, productPKey, sdoMainPKey, customerPKey, promotionPkey, considerSelectablePromotion, commitDate, itemTemplate, clbMainPKey, criterionAttribute, barcodeScanBehavior, scanIncrementQuantity, mode, uoM, piecesPerSmallestUnit, orderMeta, loSuggestedQuantity, ownerPKey){
+function addItemFromObject(productsForAdd, productPKey, sdoMainPKey, customerPKey, promotionPkey, considerSelectablePromotion, commitDate, itemTemplate, clbMainPKey, criterionAttribute, barcodeScanBehavior, scanIncrementQuantity, mode, uoM, piecesPerSmallestUnit, orderMeta, loSuggestedQuantity, orderDocumentType){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var productInformationCP;
+var productInformationCP;
 var productInfoJsonParams = [];
 var productInfoJsonQuery = {};
 var promise;
 var result;
-var stockCustomPrd;
 
-if(Utils.isSfBackend()) {
-  commitDate = Utils.convertForDBParam(commitDate, "DomDate");
-}
+commitDate = Utils.convertForDBParam(commitDate, "DomDate");
+  
 productInfoJsonParams.push({
   "field" : "prdMainPKey",
   "value" : productPKey
@@ -90,7 +89,7 @@ productInfoJsonParams.push({
 });
 
 productInfoJsonQuery.params = productInfoJsonParams;
-if(Utils.isSfBackend() && Utils.isDefined(orderMeta) && (orderMeta.getComputePrice() === "4" || orderMeta.getComputePrice() === "5")) {
+if(Utils.isDefined(orderMeta) && (orderMeta.getComputePrice() === "4" || orderMeta.getComputePrice() === "5")) {
   productInformationCP = "LuCpProductInformation";
 }
 else {
@@ -137,13 +136,15 @@ promise = Facade.getObjectAsync(productInformationCP, productInfoJsonQuery)
           "prdMainPKey" : productPKey,
           "sdoItemMetaPKey" : itemTemplate.getPKey(),
           "quantityLogisticUnit" : uoM
-        });
+        }); 
     }
 
+    var isAddAllowed = !Utils.isDefined(orderDocumentType) || orderDocumentType !== BLConstants.Order.DOCUMENT_TYPE_DELIVERY || itemTemplate.addAllowed === 1;
+    
     var filterCountIncrements = [];
 
     //Check if there exists an item with the same ProductPKey
-    if (existingItems.length === 0 && orderMeta.getId() === "Muestras médica") {
+    if (isAddAllowed && existingItems.length === 0) {
 
       var product = productsForAdd.getItemsByParam({"prdMainPKey" : productPKey})[0];
 
@@ -186,18 +187,15 @@ promise = Facade.getObjectAsync(productInformationCP, productInfoJsonQuery)
         item.pricingInfo9 = 0;
         item.pricingInfo10 = 0;
 
-        item.stockCustom = stockCustomPrd;
 
-        if(Utils.isSfBackend()) {
-          if(item.listed == '1' && item.promoted == '1') {
-            item.itemState = 'PL';
-          }
-          else if(item.listed == '0' && item.promoted == '1') {
-            item.itemState = 'P';
-          }
-          else if(item.listed == '1' && item.promoted == '0') {
-            item.itemState = 'L';
-          }
+        if(item.listed == '1' && item.promoted == '1') {
+          item.itemState = 'PL';
+        } 
+        else if(item.listed == '0' && item.promoted == '1') {
+          item.itemState = 'P';                
+        } 
+        else if(item.listed == '1' && item.promoted == '0') {
+          item.itemState = 'L';                
         }
 
         /*this is a workaround:
@@ -268,7 +266,7 @@ promise = Facade.getObjectAsync(productInformationCP, productInfoJsonQuery)
                 "value" : 1
               });
             return result;
-          });
+          });     
       }
       else {
         result.filterCountIncrements = filterCountIncrements;
@@ -279,29 +277,42 @@ promise = Facade.getObjectAsync(productInformationCP, productInfoJsonQuery)
           return result;
         });
       }
-    } else if (orderMeta.getId() === "Muestras médica") {
-      var existingItem = existingItems[0];
+    } 
+    else if(existingItems.length !== 0) {
+      var existingItem = existingItems[0];  
       result = {};
       result.selectPKey = existingItem.getPKey();
-      result.filterCountIncrements = filterCountIncrements;
+      result.filterCountIncrements = filterCountIncrements;	
       result.unitOfMeasureItem = existingItem;
-      result.stockCustomPrd = stockCustomPrd;
       return result;
-    } else {
-      var existingItem = existingItems[0];
-      result = {};
-      result.selectPKey = existingItem.getPKey();
-      result.filterCountIncrements = filterCountIncrements;
-      result.unitOfMeasureItem = existingItem;
+    }
+    else{
+      result = "Invalid";
       return result;
     }
   }).then(function(result) {
   // Increase quantity by scan increment if product is selected via scanning
-  if (mode === "addScannedProduct" && barcodeScanBehavior === "SelectIncrease") {
-    return me.incrementQuantityByScan(result.unitOfMeasureItem, scanIncrementQuantity);
-  }
+    if (mode === "addScannedProduct" && barcodeScanBehavior === "SelectIncrease") {
+      if (result == "Invalid") {
+        var messageCollector = new MessageCollector();
+        var newError = {
+          "level": "error",
+          "objectClass" : "BoOrder",
+          "messageID" : "NewProductNotAllowed",
+          "messageParams" : {
+            "orderItemTemplateDescription" : itemTemplate.text,
+          }
+        };
+        messageCollector.add(newError);
+        var messages = messageCollector.getMessages().join("<br>");
+        var buttonValues = {};
+        buttonValues[Localization.resolve("GotIt")] = "ok";
+        return MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Attention"), messages, buttonValues);
+      }
+      return me.incrementQuantityByScan(result.unitOfMeasureItem, scanIncrementQuantity);
+    }
 }).then(function(){
-  return result;
+  return result;  
 });
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARights
@@ -51,7 +50,10 @@ function setEARights(isReadOnly){
 var aclRights;
 
 if(isReadOnly){
-  //For read only calls, adding edit rights to camera button
+  // The 'Call::QuestionTabProcess' is calling the setEARights with handing over isReadOnly by usinf the BoCall.isReadOnly
+  // This function covers all cases in which call can be locked (e.g. substitution, status, etc) 
+  // For these read only calls the relevavant Question fields are locked/ edit rights are removed
+  // For read only calls, adding edit rights to camera button
   aclRights = me.getACL();
   aclRights.addRight(AclObjectType.OBJECT, "LoQuestions", AclPermission.EDIT);
   aclRights.removeRight(AclObjectType.PROPERTY, "done", AclPermission.EDIT);
@@ -68,9 +70,27 @@ if(isReadOnly){
     else {
       aclRights.addRight(AclObjectType.PROPERTY, "cameraIcon", AclPermission.VISIBLE);
     }
+    if(question.getVisible() == "1"){
+      if(!aclRights.isVisible(AclObjectType.OBJECT, "LiQuestion")){
+        aclRights.addRight(AclObjectType.OBJECT, "LiQuestion", AclPermission.VISIBLE);
+      }
+    } 
+    else {
+      if(aclRights.isVisible(AclObjectType.OBJECT, "LiQuestion")){
+        aclRights.removeRight(AclObjectType.OBJECT, "LiQuestion", AclPermission.VISIBLE);
+      }
+    }
   });
 } 
 else{
+  // This section is reached by calls from filterQuestions.
+  // Via this function setEARight is called via isReadOnly=false also for read-only calls just to 
+  // set questions visible on POS change
+  aclRights = me.getACL();
+  aclRights.addRight(AclObjectType.PROPERTY, "done", AclPermission.EDIT);
+  aclRights.addRight(AclObjectType.PROPERTY, "value", AclPermission.EDIT);
+  aclRights.addRight(AclObjectType.PROPERTY, "questionText", AclPermission.EDIT);
+  aclRights.addRight(AclObjectType.PROPERTY, "mandatoryImageId", AclPermission.EDIT);
   me.getItems().forEach(function(question){
     aclRights = question.getACL();
     if(question.getVisible() == "1"){

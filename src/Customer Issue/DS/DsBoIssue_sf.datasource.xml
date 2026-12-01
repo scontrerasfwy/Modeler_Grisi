@@ -13,8 +13,41 @@
     <Attribute name="issuePhase" table="Account_Task__c" column="Phase__c" />
     <Attribute name="issueId" table="Account_Task__c" column="Name" />
     <Attribute name="svcRequestMetaPKey" table="Account_Task__c" column="Account_Task_Template__c" />
-    <!-- <Attribute name="phaseCustomerTask" table="Account_Task__c" column="Phase__c" /> -->
-    <Attribute name="motivoBaja" table="Account_Task__c" column="GCG_MotivoDEBaja__c" />
+    <!-- old custom -->
+     <Attribute name="motivoBaja" table="Account_Task__c" column="GCG_MotivoDEBaja__c" />
+
+    <!-- end old custom -->
+
+    <!-- new custom -->
+    <!-- Validación de Concurso -->
+    <Attribute name="generalInformationContest" table="Account_Task__c" column="GRISI_GeneralInformationContest__c"/>
+    <Attribute name="brandContest" table="Account_Task__c" column="GRISI_BrandContest__c"/>
+    <Attribute name="retailChainContest" table="Account_Task__c" column="GRISI_RetailChainContest__c"/>
+    <Attribute name="productUPCContest" table="Account_Task__c" column="GRISI_ProductUPCContest__c"/>
+    <Attribute name="productGroupContest" table="Account_Task__c" column="GRISI_ProductGroupContest__c"/>
+    <Attribute name="typeOffersContest" table="Account_Task__c" column="GRISI_TypeOffersContest__c"/>
+    <Attribute name="activityResolved" table="Account_Task__c" column="GRISI_ActivityResolved__c"/>
+     <!-- <Attribute name="activityResolved" table="Account_Task__c" column="GRISI_WasTactivity"/> -->
+    <Attribute name="nonExecutionReasonContest" table="Account_Task__c" column="GRISI_NonExecutionReasonContest__c"/>
+    <!-- Validación de Ofertas -->
+    <Attribute name="generalInformationOffer" table="Account_Task__c" column="GRISI_GeneralInformationOffer__c"/>
+    <Attribute name="offerName" table="Account_Task__c" column="GRISI_OfferName__c"/>
+    <Attribute name="offerType" table="Account_Task__c" column="GRISI_OfferType__c"/>
+    <Attribute name="chainStoreOffer" table="Account_Task__c" column="GRISI_ChainStoreOffer__c"/>
+    <Attribute name="offerBrand" table="Account_Task__c" column="GRISI_OfferBrand__c"/>
+    <Attribute name="groupOfItemsOffer" table="Account_Task__c" column="GRISI_GroupOfItemsOffer__c"/>
+    <Attribute name="productUPCOffer" table="Account_Task__c" column="GRISI_ProductUPCOffer__c"/>
+    <Attribute name="nonExecutionReasonOffer" table="Account_Task__c" column="GRISI_NonExecutionReasonOffer__c"/>
+    <!-- Validación de Inventario -->
+    <Attribute name="activityInventory" table="Account_Task__c" column="GRISI_ActivityInventoryFx__c"/>
+    <Attribute name="groupAssig" table="Account_Task__c" column="GRISI_GroupAssigFx__c"/>
+    <Attribute name="brandProduct2" table="Account_Task__c" column="Grisi_BrandProduct2Fx__c"/>
+    <Attribute name="assigProduct2" table="Account_Task__c" column="GRISI_AssigProduct2Fx__c"/>
+    <Attribute name="inventoryTaking" table="Account_Task__c" column="GRISI_InventoryTaking__c"/>
+    <Attribute name="reasonNotTakInventory" table="Account_Task__c" column="GRISI_ReasonNotTakInventory__c"/>
+
+
+
     <DerivedAttribute name="actualStatePKey" value="#toggleMapping('Account_Task__c', 'Phase__c')#" />
     <DerivedAttribute name="nextStatePKey" value="' '" />
     <DerivedAttribute name="wfeWorkflowPKey" value="Account_Task_Template__c.Workflow__c" />

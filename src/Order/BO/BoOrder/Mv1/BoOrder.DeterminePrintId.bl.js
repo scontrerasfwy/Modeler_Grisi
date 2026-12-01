@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function determinePrintId
@@ -68,6 +67,12 @@ if((hasValidPayerValidFrom <= currentDate) && (hasValidPayerValidThru >= current
       case "NoPaymentOrder":
         printId = BLConstants.Order.ORDER_CONFIRMATION_PDF;
         break;
+      case "VanSalesCashInvoice":
+        printId = BLConstants.Order.VAN_SALES_CASH_INVOICE_PDF;
+        break;
+      case "VanSalesNoPaymentInvoice":
+        printId = BLConstants.Order.VAN_SALES_NO_PAYMENT_INVOICE_PDF;
+        break;
     }
   } else if (documentType === 'Invoice') {
     switch(documentTransactionType){
@@ -84,9 +89,20 @@ if((hasValidPayerValidFrom <= currentDate) && (hasValidPayerValidThru >= current
         printId = BLConstants.Order.STANDARD_RETURNS_PDF;
         break;
     }
-  } else if (documentType === 'Delivery' && me.getBoOrderMeta().getReportPolicy() === "Confirmation") {
-    printId = BLConstants.Order.ORDER_CONFIRMATION_PDF;
-  }
+  } else if (documentType === 'Delivery') {
+    switch(documentTransactionType){
+      case "CashInvoice":
+        printId = BLConstants.Order.DELIVERY_CASH_INVOICE_PDF;
+        break;
+      case "CreditInvoice":
+        printId = BLConstants.Order.DELIVERY_CREDIT_INVOICE_PDF;
+        break;
+      case "ValuatedDeliveryNote":
+      case "NonValuatedDeliveryNote":
+        printId = BLConstants.Order.ORDER_CONFIRMATION_PDF;
+        break;
+    }
+  } 
 }
 
 if(Utils.isEmptyString(printId)){
@@ -94,7 +110,7 @@ if(Utils.isEmptyString(printId)){
     case "Invoice":
       printId = BLConstants.Order.STORE_TRANSFER_PDF;
       break;
-    case "OrderEntry":
+    case BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY:
       printId = BLConstants.Order.ORDER_CONFIRMATION_PDF;
       break;
     default:

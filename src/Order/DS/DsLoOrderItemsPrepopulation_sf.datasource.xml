@@ -22,8 +22,8 @@
     <Attribute name="deliveryState" table="TmpOrderItemMergeResult_T" column="DeliveryState" />
     <Attribute name="fieldState" table="TmpOrderItemMergeResult_T" column="FieldState" />
     <Attribute name="simplePricingBasePrice" table="TmpOrderItemMergeResult_T" column="SimplePricingBasePrice" />
-    <Attribute name="basePrice" table="Order_Item__c" column="Price__c" />
-    <Attribute name="basePriceReceipt" table="Order_Item__c" column="Base_Price__c" />
+    <Attribute name="basePrice" table="Order_Item__c" column="Base_Price__c" />
+    <Attribute name="basePriceReceipt" table="Order_Item__c" column="Base_Price_Receipt__c" />
     <DerivedAttribute name="itemState" value="'L'" />
     <Attribute name="eAN" table="TmpOrderItemMergeResult_T" column="EAN" />
     <Attribute name="newState" table="TmpOrderItemMergeResult_T" column="NewState" />
@@ -40,8 +40,8 @@
     <DerivedAttribute name="grossValue" value="'0'" />
     <Attribute name="grossValueReceipt" table="Order_Item__c" column="Gross_Value_Receipt__c" />
     <Attribute name="erpId" table="Order_Item__c" column="Erp_Id__c" />
-    <DerivedAttribute name="modReason" value="''" />
-    <DerivedAttribute name="targetQuantity" value="''" />
+    <Attribute name="modReason" table="Order_Item__c" column="Modification_Reason__c" />
+    <Attribute name="targetQuantity" table="Order_Item__c" column="Target_Quantity__c" />
     <Attribute name="prdType" table="TmpOrderItemMergeResult_T" column="PrdType" />
     <Attribute name="movementDirection" table="Order_Item_Template__c" column="Movement_Direction__c" />
     <Attribute name="suggestedQuantity" table="TmpOrderItemMergeResult_T" column="SuggestedQuantity" />
@@ -55,7 +55,6 @@
     <DerivedAttribute name="refPKey" value="''" />
     <Attribute name="quantityLogisticUnit" table="Unit_Of_Measure__c" column="Unit_Type__c" />
     <Attribute name="piecesPerSmallestUnit" table="Unit_Of_Measure__c" column="Pieces_Per_Smallest_Unit__c" />
-    <Attribute name="stockCustom" table="TmpOrderItemMergeResult_T" column="stockCustom" />
   </Attributes>
   <Entities>
     <Entity name="TmpOrderItemMergeResult_T" alias="" idAttribute="PrdMainPKey" />
@@ -66,6 +65,7 @@ var sqlstmt = "";
 var proposedSqlQuery = "";
 var selectAttributes = "";
 var queryCondition = "";
+var invalidItemCondition = "";
 var isCollection = "";
 var isHit = "";
 var isNone = "";
@@ -75,16 +75,20 @@ var criterionFilterAttribute = "";
 var criterionFilterValue = "";
 var jsonQuerySelectPromotion = {};
 var jsonQueryPersisted = {};
-var sdoItemMetaPKey = "";
-var type = "";
-var shortType = "";
-var priceEffect = "";
-var saveZeroQuantity = "";
-var calculationGroup = "";
-var movementDirection = "";
+var sdoItemMetaPKey = ""; 
+var type = ""; 
+var shortType = ""; 
+var priceEffect = ""; 
+var saveZeroQuantity = ""; 
+var calculationGroup = ""; 
+var movementDirection = ""; 
 
 if (Utils.isDefined(jsonQuery.queryCondition)) {
  queryCondition = Utils.convertForDBParam(jsonQuery.queryCondition, "DomText");
+}
+//prepare invalid item condition (mergeEngine_invalidated)
+if (Utils.isDefined(jsonQuery.invalidItemCondition) && !Utils.isEmptyString(jsonQuery.invalidItemCondition)) {
+ invalidItemCondition = " AND " + Utils.convertForDBParam(jsonQuery.invalidItemCondition, "DomText");
 }
 if (Utils.isDefined(jsonQuery.isCollection)) {
  isCollection = Utils.convertForDBParam(jsonQuery.isCollection, "DomText");
@@ -109,7 +113,6 @@ if (Utils.isDefined(jsonQuery.jsonQuerySelectPromotion)) {
 }
 if (Utils.isDefined(jsonQuery.jsonQueryPersisted)) {
  jsonQueryPersisted = jsonQuery.jsonQueryPersisted;
- jsonQueryPersisted.params.push(jsonQuerySelectPromotion.params[4]);
 }
 if (Utils.isDefined(jsonQuery.isNone)) {
  isNone = Utils.convertForDBParam(jsonQuery.isNone, "DomText");
@@ -143,10 +146,10 @@ var sqlParams = {isCollection, isHit,sdoMetaPosition,presentDefault,criterionFil
 var persistedSqlQuery = Facade.myProxy.getLoadStatement("LoMeOrderItems", jsonQueryPersisted);
 var selectPromotionSqlQuery = Facade.myProxy.getLoadStatement("LoMeSelectablePromotions", jsonQuerySelectPromotion);
 
-
 //Select Order Items
 selectAttributes += " persistedProduct.pKey AS pKey ";
 selectAttributes += "	,IFNULL(proposedProduct.prdMainPKey, persistedProduct.prdMainPKey) AS prdMainPKey ";
+selectAttributes += "	,CASE WHEN proposedProduct.IsAvailableInventory = '1' THEN  '1' ELSE '0' END AS isAvailableInventory ";
 selectAttributes += "	,IFNULL(proposedProduct.Listed, persistedProduct.Listed) AS listed ";
 selectAttributes += "	,proposedProduct.CustomerProductNumber AS customerProductNumber ";
 selectAttributes += "	,proposedProduct.FocusProductType AS focusProductType ";
@@ -206,12 +209,13 @@ selectAttributes += "			AND (proposedProduct.Listed = '1' OR persistedProduct.Li
 selectAttributes += "			THEN 'L' ";
 selectAttributes += "		ELSE ' ' ";
 selectAttributes += "		END AS itemState ";
-selectAttributes += "	,CASE WHEN proposedProduct.prdMainPKey IS NULL THEN '1' ELSE '0' END AS mergeEngine_invalidated ";
+selectAttributes += "	,CASE WHEN proposedProduct.prdMainPKey IS NOT NULL " + invalidItemCondition + " THEN '0' ELSE '1' END AS mergeEngine_invalidated ";
 selectAttributes += "	,0 AS minStepperValue ";
 selectAttributes += "	,'0' AS deletedFreeItem ";
 selectAttributes += "	,IFNULL(persistedProduct.sdoParentItemPKey, ' ') AS sdoParentItemPKey ";
 selectAttributes += "	,persistedProduct.parentType AS parentType ";
 selectAttributes += "	,persistedProduct.quantity AS quantity ";
+selectAttributes += "	,persistedProduct.targetQuantity AS targetQuantity ";
 selectAttributes += "	,persistedProduct.discount AS discount ";
 selectAttributes += "	,persistedProduct.price AS price ";
 selectAttributes += "	,persistedProduct.priceReceipt AS priceReceipt ";
@@ -223,6 +227,7 @@ selectAttributes += "	,persistedProduct.basePrice AS basePrice ";
 selectAttributes += "	,persistedProduct.specialPrice AS specialPrice ";
 selectAttributes += "	,persistedProduct.specialPriceReceipt AS specialPriceReceipt ";
 selectAttributes += "	,persistedProduct.erpId AS erpId ";
+selectAttributes += "	,persistedProduct.modReason AS modReason ";
 selectAttributes += "	,IFNULL(proposedProduct.suggestedQuantity, persistedProduct.suggestedQuantity) AS suggestedQuantity ";
 selectAttributes += "	,persistedProduct.freeItemCreationStep AS freeItemCreationStep ";
 selectAttributes += "	,persistedProduct.pricingInformation AS pricingInformation ";
@@ -245,11 +250,11 @@ selectAttributes += "	,persistedProduct.pricingInfo7 AS pricingInfo7 ";
 selectAttributes += "	,persistedProduct.pricingInfo8 AS pricingInfo8 ";
 selectAttributes += "	,persistedProduct.pricingInfo9 AS pricingInfo9 ";
 selectAttributes += "	,persistedProduct.pricingInfo10 AS pricingInfo10 ";
-selectAttributes += "	,persistedProduct.stockCustom AS stockCustom ";
 selectAttributes += "	,IFNULL(persistedProduct.refPKey, proposedProduct.prdMainPKey || #sdoItemMetaPKey# || proposedProduct.promotionPKey || ' ') AS refPKey ";
 
 //Select relevant data from UoM table
 proposedSqlQuery += "SELECT proposedProductWithoutUoM.PrdMainPKey AS prdMainPKey ";
+proposedSqlQuery += "	,CASE WHEN proposedProductWithoutUoM.IsAvailableInventory = '1' THEN  '1' ELSE '0' END AS isAvailableInventory ";
 proposedSqlQuery += "	,CASE WHEN proposedProductWithoutUoM.Listed = '1' THEN  '1' ELSE '0' END AS listed ";
 proposedSqlQuery += "	,proposedProductWithoutUoM.CustomerProductNumber AS customerProductNumber ";
 proposedSqlQuery += "	,proposedProductWithoutUoM.FocusProductType AS focusProductType ";
@@ -304,6 +309,7 @@ proposedSqlQuery += " FROM ( ";
 
 //Select data from Temporary Table
 proposedSqlQuery += "SELECT TmpOrderItemMergeResult_T.PrdMainPKey AS prdMainPKey ";
+proposedSqlQuery += "	,CASE WHEN TmpOrderItemMergeResult_T.IsAvailableInventory = '1' THEN  '1' ELSE '0' END AS isAvailableInventory ";
 proposedSqlQuery += "	,CASE WHEN TmpOrderItemMergeResult_T.Listed = '1' THEN  '1' ELSE '0' END AS listed ";
 proposedSqlQuery += "	,TmpOrderItemMergeResult_T.CustomerProductNumber AS customerProductNumber ";
 proposedSqlQuery += "	,TmpOrderItemMergeResult_T.FocusProductType AS focusProductType ";
@@ -352,6 +358,7 @@ if(jsonQuerySelectPromotion.considerSelectablePromotion == "1"){
 
   //Select data from Selectable Promotions
   proposedSqlQuery += "SELECT selectablePromotion.prdMainPKey AS prdMainPKey ";
+  proposedSqlQuery += "	,CASE WHEN TmpOrderItemMergeResult_T.IsAvailableInventory = '1' THEN  '1' ELSE '0' END AS isAvailableInventory ";
   proposedSqlQuery += "	,CASE WHEN TmpOrderItemMergeResult_T.Listed = '1' THEN  '1' ELSE '0' END AS listed ";
   proposedSqlQuery += "	,TmpOrderItemMergeResult_T.CustomerProductNumber AS customerProductNumber ";
   proposedSqlQuery += "	,TmpOrderItemMergeResult_T.FocusProductType AS focusProductType ";
@@ -426,6 +433,7 @@ sqlstmt += " proposedProduct.prdMainPKey = persistedProduct.prdMainPKey ";
 sqlstmt += " AND proposedProduct.promotionPKey = persistedProduct.promotionPKey ";
 sqlstmt += " AND proposedProduct.quantityLogisticUnit = persistedProduct.quantityLogisticUnit ";
 sqlstmt += " WHERE proposedProduct.prdMainPKey IS NULL ";
+// Apply filter and proposal logic only for persisted products in main order item template
 sqlstmt += " OR persistedProduct.sdoItemMetaPKey <> #sdoItemMetaPKey# ";
 sqlstmt += " ORDER BY refPKey ASC, ";
 sqlstmt += " sdoParentItemPKey ASC, ";
@@ -433,9 +441,9 @@ sqlstmt += " isOrderUnit DESC, ";
 sqlstmt += " sort ASC ";
 
 			var sqlStmtResult = Utils.replaceMacrosParam(sqlstmt, sqlParams);
-			var finalParams = persistedSqlQuery.params.concat(sqlStmtResult.params);
+			//var finalParams = persistedSqlQuery.params.concat(sqlStmtResult.params);
 
-			var finalParams;
+			var finalParams; 
 			if(jsonQuerySelectPromotion.considerSelectablePromotion == "1"){
 				finalParams=selectPromotionSqlQuery.params.concat(persistedSqlQuery.params).concat(sqlStmtResult.params);
 			}else{

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function executeBreak
@@ -205,12 +204,20 @@ else {
           }
         ).then(
           function(){
-            return BoFactory.loadObjectByParamsAsync(LU_TIMEENTRYTYPE, me.getQueryBy("pKey", me.getBoUserDocMeta().getBreakUsrTimeEntryMetaPKey())).then(
+            return BoFactory.loadObjectByParamsAsync(LU_TIMEENTRYTYPE, {
+              params: [
+                {
+                  field: "pKey",
+                  value: me.getBoUserDocMeta().getBreakUsrTimeEntryMetaPKey(),
+                  operator: "EQ"
+                }
+              ]
+            }).then(
               function (luTimeEntryType) {
 
                 // Refresh total durations
                 if (Utils.isDefined(luTimeEntryType) && luTimeEntryType.getShowAggregation() == "1") {
-                  var listTimeEntryByVisitType = me.getLoUsrTimeEntryByVisitType().getItemObjects();
+                  var listTimeEntryByVisitType = me.getLoUsrTimeEntryByVisitType().getItems();
                   var timeEntryFound = false;
 
                   // check if time entry type is already in list
@@ -220,7 +227,7 @@ else {
 
                     if (listTimeEntryByVisitType[i].getPKey() === me.getBoUserDocMeta().getBreakUsrTimeEntryMetaPKey()) {
                       // refresh duration of matching time
-                      listTimeEntries = me.getLoUsrTimeEntry().getItemObjects();
+                      listTimeEntries = me.getLoUsrTimeEntry().getItems();
                       for (var j = 0; j < listTimeEntries.length; j++) {
                         if (listTimeEntries[j].getPKey() === breakTimeEntryPKey) {
                           var duration = listTimeEntryByVisitType[i].getDuration().split(":");
@@ -236,7 +243,7 @@ else {
 
                   // add new time entry type if type was not found
                   if (!timeEntryFound) {
-                    listTimeEntries = me.getLoUsrTimeEntry().getItemObjects();
+                    listTimeEntries = me.getLoUsrTimeEntry().getItems();
                     for (var k = 0; k < listTimeEntries.length; k++) {
                       if (listTimeEntries[k].getPKey() === breakTimeEntryPKey) {
 

@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createTimeEntry
+ * @description A function to create and save a new time entry record with various attributes and handle related metadata, time calculations, and offsets.
  * @this BoUserDailyReport
  * @kind businessobject
  * @async
@@ -119,16 +119,24 @@ if (!Utils.isDefined(dateThru) && !Utils.isDefined(timeThru)) {
 }
 
 if (Utils.isDefined(usrTimeEntryMetaPKey)) {
-  promise = BoFactory.loadObjectByParamsAsync("LuTimeEntryType", me.getQueryBy("pKey", usrTimeEntryMetaPKey)).then(
+  promise = BoFactory.loadObjectByParamsAsync("LuTimeEntryType", {
+    params: [
+      {
+        field: "pKey",
+        value: usrTimeEntryMetaPKey,
+        operator: "EQ"
+      }
+    ]
+  }).then(
     function (luTimeEntryType) {
       timeentryMetaText = luTimeEntryType.getText();
       timeEntryMetaProductiveTimeEffect = luTimeEntryType.getProductiveTimeEffect();
 
       // Start
       var TmgTourPKey;
-      if (Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))) {
+/*       if (Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))) {
         TmgTourPKey = ApplicationContext.get('currentTourPKey');
-      }
+      } */
 
       if (Utils.isDefined(clbMainPKey)){
         newliUsrTimeEntry.clbMainPKey = clbMainPKey;
@@ -264,7 +272,15 @@ if (Utils.isDefined(usrTimeEntryMetaPKey)) {
       }
 
       if (!Utils.isDefined(me.getLoUsrTimeEntry())) {
-        return BoFactory.loadObjectByParamsAsync("LoUsrTimeEntry", me.getQueryBy("pKey", me.getPKey())).then(
+        return BoFactory.loadObjectByParamsAsync("LoUsrTimeEntry", {
+          params: [
+            {
+              field: "pKey",
+              value: me.getPKey(),
+              operator: "EQ"
+            }
+          ]
+        }).then(
           function (loUsrTimeEntry) {
             loUsrTimeEntry.addListItems([newliUsrTimeEntry]);
             loUsrTimeEntry.setObjectStatus(STATE.NEW | STATE.DIRTY);
@@ -278,7 +294,7 @@ if (Utils.isDefined(usrTimeEntryMetaPKey)) {
             //Sort the Items
             var items = dateTimeHelper.sortTimeEntries(me.getLoUsrTimeEntry().getAllItems());
             me.getLoUsrTimeEntry().removeAllItems();
-            me.getLoUsrTimeEntry().addObjectItems(items);
+            me.getLoUsrTimeEntry().addItems(items);
             //store changes immediately because of recovery mode (message about current situation)
             if(saveImmediately) {
               return me.getLoUsrTimeEntry().saveImmediately().then(
@@ -295,7 +311,7 @@ if (Utils.isDefined(usrTimeEntryMetaPKey)) {
         //Sort the Items
         var items = dateTimeHelper.sortTimeEntries(me.getLoUsrTimeEntry().getAllItems());
         me.getLoUsrTimeEntry().removeAllItems();
-        me.getLoUsrTimeEntry().addObjectItems(items);
+        me.getLoUsrTimeEntry().addItems(items);
         me.calculateTotalActivityDuration();
         if (me.getObjectStatus() !== (STATE.NEW | STATE.DIRTY)  && saveImmediately) {
           return me.getLoUsrTimeEntry().saveImmediately().then(

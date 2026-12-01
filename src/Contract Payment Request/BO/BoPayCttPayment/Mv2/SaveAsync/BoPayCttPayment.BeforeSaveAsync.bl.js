@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeSaveAsync
@@ -59,15 +58,11 @@ function beforeSaveAsync(context){
 
 var paymentSavedPromise;
 
-if (Utils.isSfBackend()) {
-  paymentSavedPromise = BoFactory.createObjectAsync("BoSfHelper", {})
-    .then(function (helper) {
-    return helper.saveTrackedObject(me, []);
-  });
-}
-else {
-  paymentSavedPromise = Facade.saveObjectAsync(me).then(function () { return when.resolve(true); });
-}
+paymentSavedPromise = BoFactory.createObjectAsync("BoSfHelper", {})
+  .then(function (helper) {
+  return helper.saveTrackedObject(me, []);
+});
+
 
 var promise = paymentSavedPromise.then(function (boWasSaved) {
   var promises = []; 
@@ -82,17 +77,9 @@ var promise = paymentSavedPromise.then(function (boWasSaved) {
       //Set SaveType - Always - Used Below condition
       if (boPayCttMemo.getPaytext() != " ") {
         if (boPayCttMemo.getPKey() == " ") {
-          if (Utils.isCasBackend()) {
-            var pKey = PKey.next();
-            boPayCttMemo.setPKey(pKey);
-            boPayCttMemo.setPayCttPaymentPKey(me.getPKey());
-            boPayCttMemo.setObjectStatus(Utils.data.Model.STATE_NEW_DIRTY);
-          }
-          else {
-            boPayCttMemo.setPKey(me.getPKey());
-            boPayCttMemo.setPayCttPaymentPKey(me.getPKey());
-            boPayCttMemo.setObjectStatus(STATE.PERSISTED | STATE.DIRTY);
-          }
+          boPayCttMemo.setPKey(me.getPKey());
+          boPayCttMemo.setPayCttPaymentPKey(me.getPKey());
+          boPayCttMemo.setObjectStatus(STATE.PERSISTED | STATE.DIRTY);
         }
         me.setBoPayCttMemoData(boPayCttMemo);                          
         console.info(me.getBoPayCttMemoData());

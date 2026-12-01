@@ -23,12 +23,13 @@
     <DerivedAttribute name="totalCredit" value="0" />
     <DerivedAttribute name="totalDebitCredit" value="0" />
     <Attribute name="considerModules" table="Account_Extension__c" column="Consider_Modules__c" />
-    <DerivedAttribute name="priorityImage" value="CASE Account_Extension__c.Priority__c WHEN 'A' THEN 'GoldMedal' WHEN 'B' THEN 'SilverMedal' ELSE 'BronzeMedal' END" />
+    <DerivedAttribute name="priorityImage" value="CASE Account_Extension__c.Priority__c WHEN 'A - Priority' THEN 'GoldMedal' WHEN 'B - Priority' THEN 'SilverMedal' ELSE 'BronzeMedal' END" />
     <Attribute name="accountDi" table="Account_Extension__c" column="Distribution_Issue__c" />
     <Attribute name="accountOi" table="Account_Extension__c" column="OOS_Issue__c" />
     <Attribute name="operatingHoursId" table="Account" column="OperatingHoursId" />
 
 
+    <!-- Old custom -->
 
     <Attribute name="fecha_nacimiento" table="Account" column="GCG_FechaNacimiento__c" />
     <Attribute name="cedulaProfesional" table="Account" column="GCG_CedulaProfesional__c" />
@@ -49,8 +50,8 @@
     <Attribute name="celular" table="Account" column="GCG_Celular__c" />
     <Attribute name="telefono2" table="Account" column="GCG_Telefono__c" />
     <Attribute name="razonsocial" table="Account" column="GCG_RazonSocial__c" />
-    <Attribute name="brick" table="Account" column="GCG_Brick__c " />
-    <Attribute name="folio_tienda" table="Account" column="GCG_FolioTienda__c " />
+    <!-- <Attribute name="brick" table="Account" column="GCG_Brick__c" /> -->
+    <Attribute name="folio_tienda" table="Account" column="GCG_FolioTienda__c" />
     <Attribute name="categoria_del_medico" table="Account" column="GCG_CategoriaMedico__c" />
     <Attribute name="colonia_custom" table="Account" column="GCG_Colonia__c" />
 
@@ -76,13 +77,37 @@
     <Attribute name="tipoAseguradora" table="Account" column="GCG_EsDeTipoAseguradora__c" />
     <Attribute name="grupoFarmaciaIndependiente" table="Account" column="GCG_GrupoFarmaciaIndependiente__c" />
 
-
-
-
     <Attribute name="medicoGaleno" table="Account" column="GCG_MedicoGaleno__c" />
     <Attribute name="requiereFactura" table="Account" column="GCG_RequiereFactura__c" />
 
 
+    <!-- ================= CAMPOS NUEVOS ACCOUNT - INICIO ================= -->
+
+    <Attribute name="grupoClientes" table="Account" column="GRISI_GroupAccount__c" />
+    <Attribute name="grupoCadena" table="Account" column="GRISI_Chain__c" />
+
+    <Attribute name="name2" table="Account" column="GRISI_Name2__c" />
+
+    <Attribute name="codeSap" table="Account" column="GRISI_CodeSAP__c" />
+    <Attribute name="branchNumber" table="Account" column="GRISI_BranchNumber__c" />
+
+    <Attribute name="sellerGroup" table="Account" column="GRISI_SellerGroup__c" />
+    <Attribute name="nameGroupSales" table="Account" column="GRISI_NameGroupSales__c" />
+
+    <Attribute name="officeSales" table="Account" column="GRISI_OfficeSales__c" />
+    <Attribute name="gln" table="Account" column="GRISI_GLN__c" />
+
+    <Attribute name="canalDistribucion" table="Account" column="GCG_CanalDistribucion__c" />
+
+    <Attribute name="phone1" table="Account" column="Phone" />
+
+    <Attribute name="ownerName" table="Account" column="GRISI_ownerName__c" />
+    <!-- <Attribute name="fechaCreacionRegistro" table="Account" column="CreatedDate" /> -->
+     <!-- <Attribute name="state" table="Account_Extension__c" column="State__c" /> -->
+
+    <!-- ================= CAMPOS NUEVOS ACCOUNT - FIN ================= -->
+
+    
 
 
 

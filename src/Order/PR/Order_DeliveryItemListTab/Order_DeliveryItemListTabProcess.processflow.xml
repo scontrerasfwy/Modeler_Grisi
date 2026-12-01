@@ -18,7 +18,6 @@
         <Declaration name="ScanProcessCompleted" type="String" />
         <Declaration name="LoSuggestedQuantity" type="LoSuggestedQuantity" />
         <Declaration name="ConfirmEditItemQuantity" type="String" />
-        <Declaration name="IsSfBackend" type="DomBool" />
         <Declaration name="currentDate" type="DomDate" />
         <Declaration name="GroupingAttribute" type="DomString" />
         <Declaration name="BoHelperHurdleExpressionFunctions" type="BoHelperHurdleExpressionFunctions" />
@@ -37,9 +36,6 @@
     <EntryActions>
       <Action actionType="LOGIC" name="GetCurrentDate" call="Utils.createAnsiToday">
         <Return name="ProcessContext::currentDate" />
-      </Action>
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
       </Action>
       <Action name="ResetHierarchyBindings" actionType="LOGIC" call="ProcessContext::MainBO.boItemTabManager.onItemTabEntered">
         <Return name="ProcessContext::NavigateToLastLevelActive" />
@@ -147,41 +143,7 @@
           <Event name="registerQuickFilterSelectedEvent" action="FilterByGroupName" />
           <Event name="categoryQuickFilterOpeningEvent" action="ResetPromotionFlagOnCategoryButtonPressed" />
           <Event name="categoryQuickFilterSelectedEvent" action="FilterByCategory" />
-          <Event name="openFastOrder" action="PrepareFastOrderProducts" />
         </Events>
-      </Action>
-      <Action name="PrepareFastOrderProducts" actionType="LOGIC" call="ProcessContext::MainBO.prepareFastOrderProducts">
-        <Return name="ProcessContext::FastOrderItemDictionary" />
-        <TransitionTo action="openFastOrder" />
-      </Action>
-      <Action name="openFastOrder" actionType="PROCESS" process="Order::FastOrderProcess">
-        <Parameters>
-          <Input name="FastOrderProducts" value="ProcessContext::MainBO.LoFastOrderProducts" />
-          <Input name="ProductNumberDictionary" value="ProcessContext::FastOrderItemDictionary.productNumberDictionary" />
-        </Parameters>
-        <ReturnValues>
-          <Return name="ProcessContext::FastOrderItems" value="fastOrderProducts" />
-          <Return name="ProcessContext::ApplyFastOrderState" value="buttonPressed" />
-        </ReturnValues>
-        <TransitionTo action="SetFastOrderScreenFlag" />
-      </Action>
-      <Action name="SetFastOrderScreenFlag" actionType="LOGIC" call="Utils.identity">
-        <Return name="ProcessContext::TriggeredByFastOrderScreen" />
-        <Parameters>
-          <Input name="value" value="1" type="Literal" />
-        </Parameters>
-        <TransitionTo action="ApplyFastOrder_Result_Decision" />
-      </Action>
-      <Action name="ApplyFastOrder_Result_Decision" actionType="DECISION" parameter="ProcessContext::ApplyFastOrderState">
-        <Case value="Apply" action="ApplyFastOrderQuantities" />
-        <CaseElse action="ShowItemList" />
-      </Action>
-      <Action name="ApplyFastOrderQuantities" actionType="LOGIC" call="ProcessContext::MainBO.applyFastOrderQuantity">
-        <Parameters>
-          <Input name="FastOrderItemDictionary" value="ProcessContext::FastOrderItemDictionary.orderItemDictionary" />
-          <Input name="FastOrderItems" value="ProcessContext::FastOrderItems" />
-        </Parameters>
-        <TransitionTo action="CheckCurrentItemFilter" />
       </Action>
       <Action name="CheckCurrentItemFilter" actionType="DECISION" parameter="ProcessContext::MainBO.loItemFilter.current.filterCode">
         <Case value="Basket" action="UpdateItemsInBasket" />
@@ -658,7 +620,7 @@
       </Action>
       <Action name="AddSelectedProductsToItemList" actionType="LOGIC" call="ProcessContext::MainBO.LoItems.addItemFromObject">
         <Return name="ProcessContext::MainBO.boItemTabManager.addProductResult" />
-        <TransitionTo action="FilterProductsAfterAdd" />
+        <TransitionTo action="addProductResult_Decision" />
         <Parameters>
           <Input name="ProductsForAdd" value="ProcessContext::MainBO.loProductForAdd" />
           <Input name="ProductPKey" value="ProcessContext::AddProduct_PrdMainPKey" />
@@ -677,7 +639,12 @@
           <Input name="piecesPerSmallestUnit" value="ProcessContext::AddProduct_PiecesPerSmallestUnit" />
           <Input name="orderMeta" value="ProcessContext::MainBO.boOrderMeta" />
           <Input name="loSuggestedQuantity" value="ProcessContext::MainBO.loSuggestedQuantity" />
+          <Input name="OrderDocumentType" value="ProcessContext::MainBO.documentType" />
         </Parameters>
+      </Action>
+      <Action name="addProductResult_Decision" actionType="DECISION" parameter="ProcessContext::MainBO.boItemTabManager.addProductResult">
+        <Case value="Invalid" action="ShowItemList"/>
+        <CaseElse action="FilterProductsAfterAdd" />
       </Action>
       <Action name="FilterProductsAfterAdd" actionType="LOGIC" call="ProcessContext::MainBO.LoItems.setItemFilter">
         <Return name="ProcessContext::CurrentItemFilterId" />
@@ -716,6 +683,7 @@
           <Input name="OrderItemMetaList" value="ProcessContext::MainBO.boOrderMeta.loOrderItemMetas" />
           <Input name="CurrentItemMeta" value="ProcessContext::MainBO.boItemTabManager.addProduct_ItemMeta" />
           <Input name="scanSettings" value="ProcessContext::boItemSettings" />
+          <Input name="OrderDocumentType" value="ProcessContext::MainBO.documentType" />
         </Parameters>
         <TransitionTo action="SetItemType_Type_Increment_Result_Decision" />
         <ReturnValues>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getOverdueCustomersforCard
@@ -53,16 +52,13 @@ function getOverdueCustomersforCard(cardDate){
 ///Double conversion is needed  here as no Utils Function is available to replace
 //returns Date with TimeStamp
 var jsonQuery = {
-  "cardDate" : Utils.isCasBackend() ? Utils.convertDateTime2Ansi(Utils.convertAnsiDate2Date(cardDate)) : cardDate ,
+  "cardDate" : cardDate ,
   "limitDueToFormFactor" : Utils.isPhone() ? 3 : 5
 };
 
-if (Utils.isSfBackend()) {
-  jsonQuery.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #cardDate# AND SubBpaRelValidThru >= #cardDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
-}
-else {
-  jsonQuery.addCond_LeadTimeFollowUpTime = " (((DATETIME (SubBpaRelValidFrom) <= #cardDate# AND DATETIME (SubBpaRelValidThru) >= #cardDate#)) OR BpaManagement.Pkey IS NOT NULL ) AND ";
-}
+
+jsonQuery.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #cardDate# AND SubBpaRelValidThru >= #cardDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
+
 me.removeAllItems();
 
 var promise = Facade.getListAsync("LoOverdueCustomers", jsonQuery).then(

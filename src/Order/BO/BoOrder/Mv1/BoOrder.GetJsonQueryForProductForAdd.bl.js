@@ -31,14 +31,15 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getJsonQueryForProductForAdd
+ * @description The function is used to get the json query for the product to be added.
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
  * @returns productForAddQuery
+ * @description Function is providing parameters to read product list used to add products.
  */
 function getJsonQueryForProductForAdd(){
     var me = this;
@@ -52,6 +53,7 @@ var productForAddParams = [];
 var productForAddQuery = {};		
 var filterBySdoAssortment = me.getBoOrderMeta().getFilterBySdoAssortment();
 var allowForeignProducts = me.getBoOrderMeta().getAllowForeignProducts();
+var filterByCurrentInventory = me.getBoOrderMeta().getFilterByCurrentInventory();
 
 /** Order Attributes */
 productForAddParams.push({"field" : "customerPKey", "value" : me.getOrdererPKey()});
@@ -74,7 +76,7 @@ productForAddParams.push( { "field" : "considerListing", "value" : me.getBoOrder
 productForAddParams.push( { "field" : "listing", "value" : me.getBoOrderMeta().getListing()});		
 productForAddParams.push( { "field" : "listingWithModules", "value" : me.getBoOrderMeta().getListingWithModules()});
 productForAddParams.push( {"field" : "useConsiderModule" , "value" : me.getLuOrderer().getConsiderModule()});
-
+productForAddParams.push( { "field" : "considerInventory", "value" : me.getBoOrderMeta().getConsiderInventory()});
 /** Closed Listing */
 productForAddParams.push( {"field" : "hitClosedListing", "value": me.getLuOrderer().getHitClosedListing()});
 productForAddParams.push( {"field" : "collectClosedListing", "value": me.getLuOrderer().getCollectClosedListing()});
@@ -97,17 +99,34 @@ if (allowForeignProducts != '1'){
   productForAddParams.push( { "field" : "filterOutCompetitorProducts", "value" : '1'});
 }
 
+//Inventory Filter
+if (me.getBoOrderMeta().getFilterByCurrentInventory() == '1'){
+  productForAddParams.push( { "field" : "filterCurrentInventory", "value" : '1'});
+}
+
 /** Query Condition */
 var queryCondition = "1=1 ";
+var filters = [];
 
+//sales document assortment filter
 if (filterBySdoAssortment == '1') {
-  queryCondition += " AND SdoAssortment = '1' ";
+  filters.push("SdoAssortment = '1'");
+}
+
+//current inventory filter
+if(filterByCurrentInventory == '1'){
+  filters.push("IsAvailableInventory = '1' ");
+}
+
+//adding filters to query
+if(filters.length > 0){
+  queryCondition += "AND ";
+  queryCondition += filters.join(" AND ");
 }
 
 productForAddParams.push({"field" : "queryCondition", "value" : queryCondition });
 
 productForAddQuery.params = productForAddParams;
-productForAddQuery.useMergeEngine = me.useMergeEngine();
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

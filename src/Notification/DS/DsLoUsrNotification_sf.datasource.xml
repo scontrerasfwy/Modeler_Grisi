@@ -8,7 +8,7 @@
     <Attribute name="subject" table="Task" column="Description" />
     <Attribute name="category" table="Task" column="Subject" />
     <Attribute name="dueDate" table="Task" column="ActivityDate" />
-    <DerivedAttribute name="priorityCardImage" value="'TaskPriority_' || CASE WHEN Task.Priority = 'High' THEN 'A' WHEN Task.Priority = 'Normal' THEN 'B' WHEN Task.Priority = 'Low' THEN 'C' ELSE 'A' END" />
+    <DerivedAttribute name="priorityCardImage" value="'TaskPriority_' || CASE WHEN Task.Priority = 'High' THEN 'A' WHEN Task.Priority = 'Normal' THEN 'B' WHEN Task.Priority = 'Low' THEN 'Low' ELSE 'A' END" />
   </Attributes>
   <Entities>
     <Entity name="Task" alias="" idAttribute="Id" />

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCustomerTasksForCard
@@ -60,29 +59,16 @@ var customerSqlQuery = "";
 
 var minDate = Utils.convertForDBParam(Utils.getMinDate(), "DomDate");
 var currentUsrMainPKey = ApplicationContext.get('user').getPKey();
-var loadLoCustomerOverviewObj = Facade.myProxy.getLoadStatement("LoMyCustomerOverview2", jsonQueryCustomerOverview);
+var loadLoCustomerOverviewObj = AppManager.getDataSource("LoCustomerOverview").getLoadStatement(jsonQueryCustomerOverview);
 
 jsonQueryCustomerOverview.params = jsonParamsCustomerOverview;
 jsonQuery.params = jsonParams;
 
-if (Utils.isSfBackend()){
-  dCardDate = Utils.convertForDBParam(cardDate, "DomDate");
+dCardDate = Utils.convertForDBParam(cardDate, "DomDate");
 
-  jsonQueryCustomerOverview.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #cardDate# AND SubBpaRelValidThru >= #cardDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
-
-  jsonQuery.cond = " AND issuePhase IN ('initial', 'Released') AND Account_Task__c.Due_Date__c <> #minDate# AND Account_Task__c.Due_Date__c <= #cardDate# ";
-  jsonQuery.cond += " AND ((Account_Task__c.Responsible__c =  #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
-}
-else{
-  dCardDate = Utils.convertAnsiDate2Date(cardDate);
-  dCardDate.setHours(0, 0, 0, 0);
-  dCardDate = Utils.convertForDBParam(dCardDate, "DomDate");
-
-  jsonQueryCustomerOverview.addCond_LeadTimeFollowUpTime = " (((DATETIME (SubBpaRelValidFrom) <= #cardDate# AND DATETIME (SubBpaRelValidThru) >= #cardDate#)) OR BpaManagement.Pkey IS NOT NULL ) AND ";
-
-  jsonQuery.cond = " AND SvcIssue.IssuePhase IN ('initial', 'Released') AND SvcIssue.DueDate <> #minDate# AND  SvcIssue.DueDate <= #cardDate# ";
-  jsonQuery.cond += " AND ((SvcIssue.ResponsiblePKey = #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
-}
+jsonQueryCustomerOverview.addCond_LeadTimeFollowUpTime = " ((SubBpaRelValidFrom <= #cardDate# AND SubBpaRelValidThru >= #cardDate#) OR Account_Manager__c.Id IS NOT NULL ) AND ";
+jsonQuery.cond = " AND issuePhase IN ('initial', 'Released') AND Account_Task__c.Due_Date__c <> #minDate# AND Account_Task__c.Due_Date__c <= #cardDate# ";
+jsonQuery.cond += " AND ((Account_Task__c.Responsible__c =  #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
 
 jsonParams.push({"field" : "cardDate", "value" : dCardDate});
 jsonParams.push({"field" : "minDate", "value" : minDate});

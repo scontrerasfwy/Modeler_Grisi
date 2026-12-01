@@ -58,6 +58,7 @@
         <AdvancedSearchAttribute label="Customer_OutOfStockIssue" property="outOfStockIssue" type="Boolean" />
         <AdvancedSearchAttribute label="Customer_Activities" property="hasActivity" type="Boolean" />
         <AdvancedSearchAttribute label="Customer_Promotions" property="hasPromotion" type="Boolean" />
+        <AdvancedSearchAttribute label="Customer_PlannedVisits" property="plannedVisits" type="Boolean" />
       </AdvancedSearchAttributes>
     </AdvancedSearchObject>
   </AdvancedSearchObjects>

@@ -42,54 +42,34 @@
             </Events>
           </MenuItem>
         </MenuItems>
-        <GroupedList name="QuestionsList" searchable="false" groupBy="jobDefinitionListText" hasBorder="true" master="true" flex="true" itemAnimation="leftToRight" dataSource="ProcessContext::MainBO.boJobManager.loQuestions.Items[]">
+        <GroupedList name="QuestionsList" searchable="false" groupBy="jobDefinitionListText" hasBorder="true" flex="true" itemAnimation="leftToRight" dataSource="ProcessContext::MainBO.boJobManager.loQuestions.Items[]">
           <Items name="Items" itemPattern="QuestionListItem">
             <ItemListLayout>
               <Tablet>
                 <Default>
                   <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
+                  <Col width="2em" height="0.1em" layoutType="Image itemRight" bindingId="nestedQuestionIcon" />
                   <Col width="2em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col width="27em" layoutType="itemName" bindingId="label" />
+                  <Col flex="1" layoutType="itemName" bindingId="label" />
                   <Col height="1em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
+                  <Col width="12em" layoutType="Dynamic itemRight" bindingId="question" />
                 </Default>
-                <Apple>
-                  <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
-                  <Col width="2em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col width="27em" layoutType="itemName" bindingId="label" />
-                  <Col height="1em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
-                </Apple>
-                <Android>
-                  <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
-                  <Col width="2em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col width="27em" layoutType="itemName" bindingId="label" />
-                  <Col height="1em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
-                </Android>
               </Tablet>
               <Phone>
                 <Default>
                   <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
-                  <Col width="0.1em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col flex="1" layoutType="itemName" bindingId="label" />
-                  <Col height="0.7em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
+                  <Col height="0.1em" width="0.1em" layoutType="Image itemRight" bindingId="nestedQuestionIcon" />
+                  <Col height="0.1em" width="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
+                  <Col>
+                    <Row>
+                      <Col flex="1" layoutType="itemNameSmall" bindingId="label" />
+                    </Row>
+                    <Row>
+                      <Col flex="1" layoutType="itemSecondary" bindingId="cameraIcon" />
+                      <Col flex="1" layoutType="Dynamic" bindingId="question" />
+                    </Row>
+                  </Col>
                 </Default>
-                <Apple>
-                  <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
-                  <Col width="0.1em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col flex="1" layoutType="itemNameSmall" bindingId="label" />
-                  <Col height="0.7em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
-                </Apple>
-                <Android>
-                  <Col height="1em" width="1em" layoutType="Image" bindingId="done" />
-                  <Col width="0.1em" height="0.1em" layoutType="Image itemRight" bindingId="mandatoryIcon" />
-                  <Col flex="1" layoutType="itemNameSmall" bindingId="label" />
-                  <Col height="0.7em" width="1.5em" layoutType="itemSecondary" bindingId="cameraIcon" />
-                  <Col width="9em" layoutType="Dynamic itemRight" bindingId="question" />
-                </Android>
               </Phone>
             </ItemListLayout>
             <Bindings>
@@ -97,6 +77,7 @@
               <Binding target="question" type="Dynamic" allowInitialValueEmpty="true" binding=".value" typeField="dataType" minBinding="minValue" maxBinding="maxValue" stepSizeBinding="stepSize" stepperEnabledBinding="useStepper" toggleId="toggleId" bindingMode="TWO_WAY" />
               <Binding target="label" type="Text" binding=".questionText" bindingMode="ONE_WAY" />
               <Binding target="mandatoryIcon" type="Image" binding=".mandatoryImageId" bindingMode="ONE_WAY" />
+              <Binding target="nestedQuestionIcon" type="Image" binding=".nestedQuestionIcon" bindingMode="ONE_WAY" />
               <Binding target="cameraIcon" type="Button" binding=".cameraIcon" bindingMode="TWO_WAY" imageType=".svg" longPressMenuId="longPressMenuOption" badgeText=".pictureCount" />
             </Bindings>
             <LongPressMenu name="longPressMenuOption" dataSource="ProcessContext::contextMenuList">

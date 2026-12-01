@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -39,8 +38,10 @@
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
  * @namespace CORE
- * @param {Object} context
+ * @param {Object} context - Execution context
  * @returns promise
+ * @description Asynchronously loads and initializes user data including settings, roles, attachments, 
+ * and supervisor status before the BoUser object is fully loaded
  */
 function beforeLoadAsync(context){
     var me = this;
@@ -51,21 +52,46 @@ function beforeLoadAsync(context){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
-  function (selfJson) {
-    context.selfJson = selfJson;
-    me.setProperties(selfJson);
+  function (user) {
+
+    if (!Utils.isDefined(user)) { 
+      AppLog.error('No user loaded from database. Please check records on database level and corresponding DataSource for conditions.');
+    }
+
+    context.selfJson = user;
+    me.setProperties(user);
+    if (Utils.isEmptyString(Utils.getToggleText('DomCurrency',me.getCurrency(),true))) {
+      //set text if no short text available
+      me.setTranslatedCurrency(Utils.getToggleText('DomCurrency',me.getCurrency(),false));
+    } else {
+      //set short text if available
+      me.setTranslatedCurrency(Utils.getToggleText('DomCurrency',me.getCurrency(),true));
+    }
+
+    // Obtain the translated short version for the distance unit. If a short version isn't available, use the full standard text.
+    var distanceUnit = Utils.getToggleText('DomRpsDistanceDimension', me.getDistanceUnit(), true);
+
+    if (Utils.isEmptyString(distanceUnit)) {
+      me.setTranslatedDistanceUnit(Utils.getToggleText('DomRpsDistanceDimension', me.getDistanceUnit(), false));
+    } else {
+      me.setTranslatedDistanceUnit(distanceUnit);
+    }
     //set temporary FW language, to be able to execute LoDataTypesForPicklistCache (setting whole user into context is not allowed before addPicklistValuesToToggleCache)
     Utils.setFallbackSalesforceLangPostfix(me.getSfLanguagePostfix());
-    return Facade.getListAsync("LoDataTypesForPicklistCache", {});
+    return Facade.getListAsync(LO_DATATYPESFORPICKLISTCACHE, {});
   }).then(    
-  function (loDatatype) {
+    function (loDatatype) {
+
     //Add further toggles into toggle cache - these are not coming from Picklist Repo, but from DataType (used in call survey as dynamic picklists for which no real backend field - and picklist - exists)
     SalesforceTools.addPicklistValuesToToggleCache(loDatatype);
     
     // put user in app context so that macro replacement is already available during rest of load
     ApplicationContext.set('user', me);
 
-    return BoFactory.loadObjectByParamsAsync("BoUserSettings", me.getQueryBy("usrMainPKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync(
+      BO_USERSETTINGS,
+      { "params": [{ "field": "usrMainPKey", value: me.getPKey(), "operator": "EQ" }] } 
+    );
   }).then(
   function (settings) {
     me.setBoUserSettings(settings);
@@ -75,10 +101,33 @@ var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
       me.setShowCockpitInDashboard(false);
     }
 
-    return BoFactory.loadObjectByParamsAsync("BoUserSales", me.getQueryBy("usrMainPKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync(
+      BO_USERSALES, 
+      { "params": [{ "field": "usrMainPKey", value : me.getPKey(), "operator": "EQ" }] } 
+    );
   }).then(
   function (boUserSales) {
     me.setBoUserSales(boUserSales);
+
+    // Custom
+    var salesOrg = me.getSalesOrg();
+    window["console"]["log"]("SC LOG ORDER DASHBOARD SALES ORG:",salesOrg);
+    me.setShowOrdersInDashboard(salesOrg != "0003");
+     // CUSTOM GRISI: Hide Customer Tasks in the main dashboard for Sales Org 0003.
+    me.setShowCustomerTasksInDashboard(salesOrg != "0003");
+    // CUSTOM GRISI: Hide Create Customer for Sales Org 0003.
+    me.setShowCreateCustomer(salesOrg != "0003");
+    // CUSTOM GRISI: Hide Update Location for Promotor.
+    var profileName = String(  me.getProfileName() || "" ).trim().toLowerCase();
+    me.setShowUpdateCustomerLocation( profileName !== "grisi_promotor");
+
+    // CUSTOM GRISI: Hide Daily Report context menu for Supervisor.
+    me.setShowDailyReportContextMenu(profileName !== "grisi_supervisor");
+        window['console']['log']( "[GRISI][DAILY REPORT] Profile:", profileName,"| Show context menu:", me.getShowDailyReportContextMenu());
+
+    
+    // CUSTOM GRISI: Reporting is hidden for all users.
+    me.setShowReportingInDashboard(false);
 
     var jsonParams = [];
 
@@ -95,12 +144,15 @@ var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
     var jsonQuery = {};
     jsonQuery.params = jsonParams;
 
-    return BoFactory.loadObjectByParamsAsync("LuUserHasRoleById", jsonQuery);
+    return BoFactory.loadObjectByParamsAsync(LU_USERHASROLEBYID, jsonQuery);
   }).then(
   function (luUserHasRoleById) {
     me.setLuUserHasRoleById(luUserHasRoleById);
 
-    return BoFactory.loadListAsync(LO_USRATTACHMENTS, me.getQueryBy("usrMainPKey", me.getPKey()));
+    return BoFactory.loadListAsync(
+      LO_USRATTACHMENTS, 
+      { "params": [{ "field": "usrMainPKey", "value": me.getPKey(), "operator": "EQ" }] }
+    );
   }).then(
   function (loUsrAttachments) {
     if (Utils.isDefined(loUsrAttachments)) {
@@ -110,7 +162,10 @@ var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
       } 
     }
 
-    return BoFactory.loadObjectByParamsAsync("LuIsSupervisor", me.getQueryBy("usrPKey", me.getPKey()));
+    return BoFactory.loadObjectByParamsAsync(
+      LU_ISSUPERVISOR, 
+      { "params": [{ "field": "usrPKey", "value": me.getPKey(), "operator": "EQ" }] }
+    );
   }).then(
   function (luIsSupervisor) {
 

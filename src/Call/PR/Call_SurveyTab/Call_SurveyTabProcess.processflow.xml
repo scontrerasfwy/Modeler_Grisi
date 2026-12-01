@@ -1,4 +1,4 @@
-<Process name="Call::SurveyTabProcess" defaultAction="Backend_Decision" schemaVersion="0.0.0.5">
+<Process name="Call::SurveyTabProcess" defaultAction="resetCurrentPOS" schemaVersion="0.0.0.5">
   <Entry>
     <ProcessContext>
       <Declarations>
@@ -16,17 +16,12 @@
         <Declaration name="isPromotionFilterSet" type="String" />
         <Declaration name="isDiscrepanciesFilterSet" type="String" />
         <Declaration name="ScanProcessCompleted" type="String" />
-        <Declaration name="isSfBackend" type="DomBool" />
       </Declarations>
       <Parameters>
         <Input name="MainBO" type="BoCall" />
       </Parameters>
     </ProcessContext>
     <EntryActions>
-      <!-- sf/casdif -->
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::isSfBackend" />
-      </Action>
       <Action name="loadAndSetPrerequisites" actionType="LOGIC" call="ProcessContext::MainBO.boJobManager.loadAndSetPrerequisites">
         <Parameters>
           <Input name="loadType" value="Surveys" type="Literal" />
@@ -50,9 +45,8 @@
   </Entry>
   <Body>
     <Actions>
-      <Action actionType="DECISION" name="Backend_Decision" parameter="ProcessContext::isSfBackend">
-        <Case value="false" action="ShowSurvey" />
-        <CaseElse action="SetScanProcessCompletedInitial" />
+      <Action actionType="LOGIC" name="resetCurrentPOS" call="ProcessContext::MainBO.boJobManager.loPOS.resetCurrent">
+        <TransitionTo action="SetScanProcessCompletedInitial" />
       </Action>
       <Action actionType="LOGIC" name="SetScanProcessCompletedInitial" call="Utils.identity">
         <Parameters>
@@ -67,7 +61,7 @@
         </Parameters>
         <TransitionTo action="ShowSurvey" />
       </Action>
-      <Action actionType="View" name="ShowSurvey">
+      <Action actionType="VIEW" name="ShowSurvey">
         <UIDescription>Call::SurveyTabUI</UIDescription>
         <Events>
           <Event name="itemSelected" action="GetSurveysForProduct_Decision" />
@@ -186,6 +180,7 @@
       </Action>
       <Action name="GetSurveysForProduct_Decision" actionType="DECISION" parameter="ProcessContext::MainBO.clbStatus">
         <Case value="Planned" action="GetSurveysForProduct" />
+        <Case value="InProgress" action="GetSurveysForProduct" />
         <CaseElse action="GetSurveysForProductExisting" />
       </Action>
       <Action name="GetSurveysForProductExisting" actionType="LOGIC" call="ProcessContext::MainBO.boJobManager.getSurveysExisting">
@@ -250,6 +245,7 @@
       </Action>
       <Action name="GetJobProducts_Decision" actionType="DECISION" parameter="ProcessContext::MainBO.clbStatus">
         <Case value="Planned" action="GetProductSurveyMatrix" />
+        <Case value="InProgress" action="GetProductSurveyMatrix" />
         <CaseElse action="GetProductSurveyExistingMatrix" />
       </Action>
       <Action name="nextProductAction" actionType="LOGIC" call="ProcessContext::MainBO.boJobManager.setNextProduct">

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeCreateAsync
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} context
  * @returns promise
+ * @description Function to pre-populate item setting fields (for example scan behavior and the currently selected item template)
  */
 function beforeCreateAsync(context){
     var me = this;
@@ -50,13 +50,15 @@ function beforeCreateAsync(context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise;
-var curItemMetPKey = "";
+var promise = when.resolve(me);
+var curOrderItemMetaList;
+var isScanIncrementQuantitySetThroughParams = false;
 
 for (var index in context.jsonQuery.params) {              
   switch (context.jsonQuery.params[index].field) {
     case "currentScanIncrementQuantity":
       me.setCurrentScanIncrementQuantity(context.jsonQuery.params[index].value);
+      isScanIncrementQuantitySetThroughParams = true;
       break;
     case "scanBehavior":
       me.setUoMScanBehavior(context.jsonQuery.params[index].value);
@@ -66,28 +68,47 @@ for (var index in context.jsonQuery.params) {
       break;
     case "barcodeScanBehavior":
       me.setBarcodeScanBehavior(context.jsonQuery.params[index].value);
-      me.setEARight(context.jsonQuery.params[index].value);
       break;
     case "currentItemMeta":
-      curItemMetPKey = context.jsonQuery.params[index].value;
+      me.setCurrentItemMeta(context.jsonQuery.params[index].value);
+      break;
+    case "orderItemMetaList":
+      curOrderItemMetaList = context.jsonQuery.params[index].value;
       break;
   }
 }    
-if(Utils.isDefined(curItemMetPKey)){
-  promise = BoFactory.loadObjectByParamsAsync("LuOrderItemMeta", me.getQueryBy("pKey", curItemMetPKey))
-    .then(function(luItemMeta){
+
+//check if current item meta is valid (means in the item meta list)
+//or item meta list is undefined (this is the case if current document is not a delivery document)
+if(
+  !Utils.isEmptyString(me.getCurrentItemMeta()) && 
+  (!Utils.isDefined(curOrderItemMetaList) || curOrderItemMetaList.getItems().filter((itemTemplate) => itemTemplate.pKey === me.getCurrentItemMeta()).length > 0)
+ ){
+  promise = BoFactory.loadObjectByParamsAsync(LU_ORDERITEMMETA, {
+    params: [
+      {
+        field: "pKey",
+        value: me.getCurrentItemMeta(),
+        operator: "EQ"
+      }
+    ]
+  }).then(function(luItemMeta){
     if(Utils.isDefined(luItemMeta)){
       me.setLuOrderItemMeta(luItemMeta);
-      if(me.getCurrentScanIncrementQuantity() === null){
-        me.setCurrentScanIncrementQuantity(luItemMeta.getScanIncrementQuantity());						
-      }				
+      if(!isScanIncrementQuantitySetThroughParams){
+        // if CREATION is invoked without ScanIncrementQuantity parameter default the ScanIncrementQuantity to Item Template's ScanIncrementQuantity.
+        me.setCurrentScanIncrementQuantity(luItemMeta.getScanIncrementQuantity());
+      }								
+      me.setEARight();
     }
     me.onUoMScanBehaviorChanged();
     return me;
   });
 } else {
+  me.setLuOrderItemMeta(BoFactory.instantiate(LU_ORDERITEMMETA,{}));
+  me.setCurrentItemMeta(' ');
   me.onUoMScanBehaviorChanged();
-  promise = when.resolve(me);
+  me.setEARight();
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

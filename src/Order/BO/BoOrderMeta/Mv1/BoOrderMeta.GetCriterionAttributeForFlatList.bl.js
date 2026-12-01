@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCriterionAttributeForFlatList
@@ -58,14 +57,7 @@ if (mappingItems.length > 0)
 else 
 {
   //Fallback
-  if(Utils.isSfBackend())
-  {
-    criterionAttribute = "Criterion_3_Product_Code__c";              
-  }
-  else
-  {
-    criterionAttribute = "criterion3";
-  }
+  criterionAttribute = "Criterion_3_Product_Code__c";              
 }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

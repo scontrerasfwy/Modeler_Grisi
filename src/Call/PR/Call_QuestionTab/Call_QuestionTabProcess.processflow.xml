@@ -1,4 +1,4 @@
-<Process name="Call::QuestionTabProcess" defaultAction="Backend_Decision" schemaVersion="0.0.0.5">
+<Process name="Call::QuestionTabProcess" defaultAction="FilterPOSAndShowQuestions" schemaVersion="0.0.0.5">
   <Entry>
     <ProcessContext>
       <Declarations>
@@ -17,7 +17,6 @@
         <Declaration name="ConsiderMaxValue" type="DomBool" />
         <Declaration name="MaxValue" type="DomString" />
         <Declaration name="StepSize" type="DomDecimal" />
-        <Declaration name="isSfBackend" type="DomBool" />
         <Declaration name="CapturePictureSucceeded" type="String" />
         <Declaration name="jDTPKey" type="DomPKey" />
         <Declaration name="pictureTaking" type="DomBool" />
@@ -30,10 +29,6 @@
       </Parameters>
     </ProcessContext>
     <EntryActions>
-      <!-- sf/casdif -->
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::isSfBackend" />
-      </Action>
       <Action name="loadAndSetPrerequisites" actionType="LOGIC" call="ProcessContext::MainBO.boJobManager.loadAndSetPrerequisites">
         <Parameters>
           <Input name="loadType" type="Literal" value="Questions" />
@@ -48,24 +43,21 @@
           <Input name="posId" value="ProcessContext::posId" />
         </Parameters>
       </Action>
+      <Action name="IsCallReadOnly" actionType="LOGIC" call="ProcessContext::MainBO.isReadOnly">
+        <Return name="ProcessContext::isReadOnly" />
+      </Action>
       <Action actionType="LOGIC" name="FilterQuestionsByDeterminedPOS" call="ProcessContext::MainBO.boJobManager.filterQuestions">
         <Parameters>
           <Input name="posId" value="ProcessContext::posId" />
+          <Input name="isReadOnly" value="ProcessContext::isReadOnly" />
         </Parameters>
         <Return name="ProcessContext::posId" />
-      </Action>
-      <Action name="IsCallReadOnly" actionType="LOGIC" call="ProcessContext::MainBO.isReadOnly">
-        <Return name="ProcessContext::isReadOnly" />
       </Action>
       <Action actionType="LOGIC" name="UpdatePictureCountOnLoad" call="ProcessContext::MainBO.updatePictureCountOnLoad"/>
     </EntryActions>
   </Entry>
   <Body>
     <Actions>
-      <Action actionType="DECISION" name="Backend_Decision" parameter="ProcessContext::isSfBackend">
-        <Case value="false" action="HandleEARights" />
-        <CaseElse action="FilterPOSAndShowQuestions" />
-      </Action>
       <Action name="FilterPOSAndShowQuestions" actionType="LOGIC" call="ProcessContext::MainBO.boJobManager.filterPOS">
         <Parameters>
           <Input name="loadType" type="Literal" value="questions" />
@@ -78,7 +70,7 @@
         </Parameters>
         <TransitionTo action="ShowQuestions" />
       </Action>
-      <Action actionType="View" name="ShowQuestions">
+      <Action actionType="VIEW" name="ShowQuestions">
         <UIDescription>Call::QuestionTabUI</UIDescription>
         <Events>
           <Event name="posSelected" action="GetQuestions" />
@@ -97,6 +89,7 @@
       <Action actionType="LOGIC" name="FilterQuestionsByPOS" call="ProcessContext::MainBO.boJobManager.filterQuestions">
         <Parameters>
           <Input name="posId" value="Event.posId" />
+          <Input name="isReadOnly" value="ProcessContext::isReadOnly" />
         </Parameters>
         <Return name="ProcessContext::posId" />
       </Action>

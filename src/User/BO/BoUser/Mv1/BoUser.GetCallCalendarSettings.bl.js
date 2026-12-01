@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getCallCalendarSettings
@@ -40,6 +39,8 @@
  * @async
  * @namespace CORE
  * @returns promise
+ * @description Prepares calendar-related user settings including view preferences, map display options, 
+ * time intervals, and first day of week setting and links it to user BO.
  */
 function getCallCalendarSettings(){
     var me = this;
@@ -82,9 +83,9 @@ var loUserSettingsList = [
   }
 ];
 
-var loUserSettings = BoFactory.instantiate("LoUserSetting");
+var loUserSettings = BoFactory.instantiate(LO_USERSETTING);
 
-var promise = Facade.getObjectAsync("LuSysSettingById", Utils.convertDsParamsNewToOld({ "iD" : "FirstDayOfWeek" })).then(
+var promise = Facade.getObjectAsync(LU_SYSSETTINGBYID, {iD: 'FirstDayOfWeek'}).then(
   function (settingLookup) {
     var liUserSetting = {
       "name" : "FirstDayOfWeek",
@@ -97,7 +98,7 @@ var promise = Facade.getObjectAsync("LuSysSettingById", Utils.convertDsParamsNew
     //Reset object state after adding item to keep Lo "clean" and prevent saving
     loUserSettings.setObjectStatus(STATE.PERSISTED);
     
-    return loUserSettings;
+    return when.resolve(loUserSettings);
   }
 );
 

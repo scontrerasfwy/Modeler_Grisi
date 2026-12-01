@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterCreateAsync
@@ -42,6 +41,7 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function afterCreateAsync(result, context){
     var me = this;
@@ -54,9 +54,9 @@ function afterCreateAsync(result, context){
 me.setLoModReasonCache(Utils.createDictionary());
 
 var runningTour = " ";
-if (Utils.isDefined(ApplicationContext.get("currentTourPKey"))) {
+/* if (Utils.isDefined(ApplicationContext.get("currentTourPKey"))) {
   runningTour = ApplicationContext.get("currentTourPKey");
-}
+} */
 
 me.setTmgMainPKey(runningTour);
 
@@ -144,7 +144,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       "BoWorkflow",
-      me.getQueryBy("pKey", me.getWfeWorkflowPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getWfeWorkflowPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (boWorkflow) {
@@ -166,7 +174,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       "LuInitialAndNextState",
-      me.getQueryBy("wfeWorkflowPKey", me.getWfeWorkflowPKey())
+      {
+        params: [
+          {
+            field: "wfeWorkflowPKey",
+            value: me.getWfeWorkflowPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luInitialAndNextState) {
@@ -220,12 +236,6 @@ var promise = me
     }
   })
   .then(function (invoicenumber) {
-    if (!Utils.isSfBackend()) {
-      if (Utils.isDefined(invoicenumber)) {
-        me.setInvoiceId(invoicenumber);
-      }
-    }
-
     if (me.getBoOrderMeta().getDocNumberGenBehavior() == "Creation") {
       return SysNumber.getSysNumberAsync(
         me.getBoOrderMeta().getSysNumberPKey()
@@ -240,7 +250,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       LU_USER,
-      me.getQueryBy("pKey", me.getResponsiblePKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getResponsiblePKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luResponsible) {
@@ -248,7 +266,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       LU_USER,
-      me.getQueryBy("pKey", me.getOwnerPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getOwnerPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luOwner) {
@@ -256,7 +282,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       LU_USER,
-      me.getQueryBy("pKey", me.getSenderPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getSenderPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luSender) {
@@ -264,7 +298,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       LU_ETPWAREHOUSE,
-      me.getQueryBy("pKey", me.getEtpWarehousePKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getEtpWarehousePKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luWarehouse) {
@@ -272,7 +314,15 @@ var promise = me
 
     return BoFactory.loadObjectByParamsAsync(
       LU_TOURINFORMATION,
-      me.getQueryBy("pKey", me.getTmgMainPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getTmgMainPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luTourInformation) {

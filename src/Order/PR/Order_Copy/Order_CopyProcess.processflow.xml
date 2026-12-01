@@ -8,9 +8,7 @@
         <Declaration name="ClbMainPKey" type="DomPKey" />
         <Declaration name="CallInContext_clbMainPKey" type="DomPKey" />
         <Declaration name="CallOutOfStockProducts" type="String" />
-        <!-- SF/CASDIF -->
         <Declaration name="SfReplicationCallbacks" type="BoSfReplicationCallbacks" />
-        <!-- SF/CASDIF -->
         <Declaration name="isOrderDataAvailable" type="DomBool" />
         <Declaration name="DelRole" type="BoDeliveryRole" />
         <Declaration name="CopyLu" type="LuCopyOrderLookup" />
@@ -80,7 +78,6 @@
         <Case value="1" action="End" />
         <CaseElse action="CopyOrderItems" />
       </Action>
-      <!-- SF/CASDIF Start -->
       <Action name="CopyOrderItems" actionType="LOGIC" call="ProcessContext::OrderBo.copyBo">
         <Parameters>
           <Input name="oldBo" value="ProcessContext::CopyLu" />

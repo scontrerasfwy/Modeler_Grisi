@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cancelDeliveries
+ * @description Handles order cancellations based on mobility relevance and phase. Cancels and saves orders if they meet conditions; otherwise, maintains status.  
  * @this BoCall
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -68,7 +68,7 @@ var promise = BoFactory.loadObjectByParamsAsync("BoOrder", jqueryQuery).then(
     if(objBoOrder.getBoOrderMeta().getMobilityRelevant() == "1" && objBoOrder.getPhase() === "Initial"){
       objBoOrder.cancel(reasonCode);
       objBoOrder.setObjectStatusFrozen(false);
-      objBoOrder.setObjectStatus(this.self.STATE_DIRTY);
+      objBoOrder.setObjectStatus(STATE.DIRTY | STATE.PERSISTED);
       objBoOrder.getACL().addRight(AclObjectType.OBJECT, "BoCall", AclPermission.EDIT);
       return objBoOrder.saveAsync();
     }

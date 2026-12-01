@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function executeRequestsAsync
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {Object} requests
+ * @returns promise
  */
 function executeRequestsAsync(requests){
     var me = this;
@@ -60,7 +60,7 @@ for (var i = 0; i < requests.length; i++) {
     var requestQuery = dataSource.getCustomStatement(requestObject.dataSourceMethod)(requestObject.jsonParams);
     requestQueryArray.push(requestQuery);
 }
-return Facade.executeQueries(requestQueryArray).then(
+promise = Facade.executeQueries(requestQueryArray).then(
     function (requestQueryArrayResult) {
         for (var i = 0; i < requests.length; i++) {
             var requestObject = requests[i];

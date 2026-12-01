@@ -2,7 +2,7 @@
   <Declarations>
     <DataDeclaration name="order" type="BoOrder" />
     <DataDeclaration name="salesOrg" type="LuSalesOrg" />
-    <DataDeclaration name="myImageName" type="Image" mimeType="image/png" imageId="CoralSpringLogo" />
+    <DataDeclaration name="myImageName" type="Image" mimeType="image/png" imageId="CompanyLogo" />
     <DataDeclaration name="textItems" type="BoOrderPrintTextItems" />
     <DataDeclaration name="signature1" type="Signature" /> 
   </Declarations>
@@ -121,10 +121,10 @@
             <filter fieldName="movementDirection" value="In" operator="NE" />
           </filters>
           <orderCriteria>
-            <orderCriterion fieldName="eAN" direction="ASC" compareMode="NUMBER" />
+            <orderCriterion fieldName="prdId" direction="ASC" compareMode="NUMBER" />
           </orderCriteria>
           <tr>
-            <td>{{.eAN}}</td>
+            <td>{{.prdId}}</td>
             <td>{{.text1}}</td>
             <td alignment="center">{{.quantityLogisticUnit; toggleId=DomPrdLogisticUnit; toggleField=shortText}}</td>
             <td alignment="right">{{.quantity}}</td>

@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateDeliveryDate
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {messageCollector} messageCollector
+ * @description Validate the delivery date of the order
  * @returns promise
  */
 function validateDeliveryDate(messageCollector){
@@ -54,17 +54,9 @@ var promise = when.resolve();
 
 if(me.getPhase() != BLConstants.Order.PHASE_RELEASED && me.getPhase() != BLConstants.Order.PHASE_CANCELED && me.getSyncStatus() !== BLConstants.Order.NOT_SYNCABLE && me.getBoOrderMeta().getCheckDeliveryDate() == 1) {
   var newError;
-  var level;
+  var level = "error";
   var deliveryDate = Utils.convertAnsiDate2Date(me.getDeliveryDate());
   var maxDeliveryDate = Utils.convertAnsiDate2Date(Utils.addDays2AnsiFullDate(Utils.createAnsiToday(), me.getBoOrderMeta().getMaxLeadTime()));
-
-  // Determine level of error message
-  if (me.getBoOrderMeta().getCheckDeliveryDate() == 1) {
-    level = "error";
-  }
-  else {
-    level = "warning";
-  }
 
   // Check Order.DeliveryDate > Order.CommitDate
   if(Utils.isDefined(deliveryDate)) {

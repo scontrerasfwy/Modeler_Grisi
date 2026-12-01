@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadOnDemand
@@ -53,7 +52,15 @@ function loadOnDemand(loadMode){
 var promise = when.resolve();
 
 if (loadMode === "Logistics" && !Utils.isDefined(me.getLoLogistics())) {
-  promise = BoFactory.loadObjectByParamsAsync(LO_LOGISTICS, me.getQueryBy("ProductPKey", me.getPKey()))
+  promise = BoFactory.loadObjectByParamsAsync(LO_LOGISTICS, {
+    params: [
+      {
+        field: "ProductPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  })
     .then(function (loLogistics) {
     if (Utils.isDefined(loLogistics)) {
       me.setLoLogistics(loLogistics);
@@ -64,7 +71,15 @@ if (loadMode === "Logistics" && !Utils.isDefined(me.getLoLogistics())) {
 }
 
 if (loadMode === "Attachments" && !Utils.isDefined(me.getLoPrdAttachments())) {
-  promise = BoFactory.loadObjectByParamsAsync(LO_PRDATTACHMENTS, me.getQueryBy("ProductPKey", me.getPKey()))
+  promise = BoFactory.loadObjectByParamsAsync(LO_PRDATTACHMENTS, {
+    params: [
+      {
+        field: "ProductPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  })
     .then(function (loPrdAttachments) {
     if (Utils.isDefined(loPrdAttachments)) {
       me.setLoPrdAttachments(loPrdAttachments);
@@ -75,7 +90,15 @@ if (loadMode === "Attachments" && !Utils.isDefined(me.getLoPrdAttachments())) {
 }
 
 if (loadMode === "BoM" && !Utils.isDefined(me.getLoProductBoM())) {
-  promise = BoFactory.loadObjectByParamsAsync(LO_PRODUCTBOM, me.getQueryBy("ProductPKey", me.getPKey()))
+  promise = BoFactory.loadObjectByParamsAsync(LO_PRODUCTBOM, {
+    params: [
+      {
+        field: "ProductPKey",
+        value: me.getPKey(),
+        operator: "EQ"
+      }
+    ]
+  })
     .then(function (loProductBoM) {
     if (Utils.isDefined(loProductBoM)) {
       me.setLoProductBoM(loProductBoM);

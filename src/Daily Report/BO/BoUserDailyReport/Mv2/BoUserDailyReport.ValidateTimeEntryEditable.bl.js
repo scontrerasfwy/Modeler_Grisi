@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function validateTimeEntryEditable
@@ -39,6 +38,7 @@
  * @kind businessobject
  * @async
  * @namespace CORE
+ * @description This function validates and show a message if selected time entry is work time entry
  * @returns promise
  */
 function validateTimeEntryEditable(){
@@ -54,8 +54,8 @@ var promise;
 //if selected time entry is work time entry show message
 if(Utils.isDefined(me.getLoUsrTimeEntry().getCurrent()) && (me.getLoUsrTimeEntry().getCurrent().getUsrTimeEntryMetaPKey() === me.getBoUserDocMeta().getWorkUsrTimeEntryMetaPKey())){
   var buttonValues = {};
-  buttonValues[Locale.translate("OK")] = "ok";
-  promise = MessageBox.displayMessage(Locale.translate("MessageBox_Title_Warning"), Locale.translate("BoDailyReport_UsrTimeEntryNotEditable"), buttonValues).then(
+  buttonValues[Localization.resolve("OK")] = "ok";
+  promise = MessageBox.displayMessage(Localization.resolve("MessageBox_Title_Warning"), Localization.resolve("BoDailyReport_UsrTimeEntryNotEditable"), buttonValues).then(
     function(){
       return "";
     }

@@ -23,8 +23,8 @@
     <Attribute name="priceReceipt" table="Order_Item__c" column="Price_Receipt__c" />
     <Attribute name="value" table="Order_Item__c" column="Value__c" />
     <Attribute name="valueReceipt" table="Order_Item__c" column="Value_Receipt__c" />
-    <Attribute name="basePrice" table="Order_Item__c" column="Price__c" />
-    <Attribute name="basePriceReceipt" table="Order_Item__c" column="Base_Price__c" />
+    <Attribute name="basePrice" table="Order_Item__c" column="Base_Price__c" />
+    <Attribute name="basePriceReceipt" table="Order_Item__c" column="Base_Price_Receipt__c" />
     <!--Attribute name="grossValue" table="Order_Item__c" column="Gross_Value__c" /-->
     <Attribute name="grossValueReceipt" table="Order_Item__c" column="Gross_Value_Receipt__c" />
     <DerivedAttribute name="grossValue" value="'0'" />
@@ -40,8 +40,8 @@
     <Attribute name="movementDirection" table="Order_Item_Template__c" column="Movement_Direction__c" />
     <Attribute name="promotionPKey" table="Order_Item__c" column="Promotion__c" />
     <Attribute name="rewardPKey" table="Order_Item__c" column="Promotion_Reward__c" />
-    <DerivedAttribute name="targetQuantity" value="''" />
-    <DerivedAttribute name="modReason" value="''" />
+    <Attribute name="targetQuantity" table="Order_Item__c" column="Target_Quantity__c" />
+    <Attribute name="modReason" table="Order_Item__c" column="Modification_Reason__c" />
     <DerivedAttribute name="isPersistedItem" value="'1'" />
     <DerivedAttribute name="allowCriticalStock" value="''" />
     <DerivedAttribute name="splittingGroup" value="''" />
@@ -55,8 +55,6 @@
     <Attribute name="pricingInfo8" table="Order_Item__c" column="Pricing_Info_8__c" />
     <Attribute name="pricingInfo9" table="Order_Item__c" column="Pricing_Info_9__c" />
     <Attribute name="pricingInfo10" table="Order_Item__c" column="Pricing_Info_10__c" />
-
-    <Attribute name="stockCustom" table="GCG_Inventario__c" column="GCG_InventarioReal__c" />
   </Attributes>
   <Entities>
     <Entity name="Order_Item__c" alias="" idAttribute="Id" />
@@ -64,28 +62,6 @@
       <Join Type="inner">
         <SimpleJoin>
           <Condition leftSideValue="Order_Item__c.Order_Item_Template__c" comparator="eq" rightSideType="Attribute" rightSideValue="Order_Item_Template__c.Id" />
-        </SimpleJoin>
-      </Join>
-    </Entity>
-    <Entity name="Order__c" alias="">
-      <Join Type="inner">
-        <SimpleJoin>
-          <Condition leftSideValue="Order__c.Id" comparator="eq" rightSideType="Literal" rightSideValue="'#sdoMainPKey#'" />
-        </SimpleJoin>
-      </Join>
-    </Entity>
-    <Entity name="Account" alias="">
-      <Join Type="left outer">
-        <SimpleJoin>
-          <Condition leftSideValue="Account.Id" comparator="eq" rightSideType="Literal" rightSideValue="#customerPKey#" />
-        </SimpleJoin>
-      </Join>
-    </Entity>
-    <Entity name="GCG_Inventario__c" alias="">
-      <Join Type="left outer">
-        <SimpleJoin>
-          <Condition leftSideValue="GCG_Inventario__c.GCG_Representante__c" comparator="eq" rightSideType="Attribute" rightSideValue="Account.OwnerId" />
-          <Condition leftSideValue="GCG_Inventario__c.GCG_ProductGhost__c" comparator="eq" rightSideType="Attribute" rightSideValue="Order_Item__c.Product__c" />
         </SimpleJoin>
       </Join>
     </Entity>
@@ -107,7 +83,6 @@
   </OrderCriteria>
   <Parameters>
     <Parameter name="sdoMainPKey" type="TEXT" />
-    <Parameter name="customerPKey" type="TEXT" />
     <Parameter name="addCond" treatAs="sqlSnippet" />
   </Parameters>
 </DataSource>

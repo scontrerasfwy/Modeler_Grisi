@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cancelAllVisit
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} reasonCode
  * @returns promise
+ * @description this function cancel all the visits which are in planned or in-progress state.
  */
 function cancelAllVisit(reasonCode){
     var me = this;
@@ -62,7 +62,7 @@ BusyIndicator.show();
 
 if(Utils.isDefined(visits) && visits.length > 0){
   for(var index = 0; index < visits.length; index++){
-    if(visits[index].getClbStatus() === "Planned"){
+    if(visits[index].getClbStatus() === BLConstants.VISIT.STATUS_PLANNED || visits[index].getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS){
       deferreds.push(me.cancelVisit(visits[index].getPKey(), reasonCode, true));
     }
   }

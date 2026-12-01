@@ -113,9 +113,7 @@
         <Declaration name="IsPhone" type="String" />
         <!-- On Demand Data check  -->
         <Declaration name="CurrentCustomerPKey" type="String" />
-        <!-- SF/CASDIF -->
         <Declaration name="SfReplicationCallbacks" type="BoSfReplicationCallbacks" />
-        <Declaration name="IsSfBackend" type="DomBool" />
         <Declaration name="CurrentDate" type="String" />
       </Declarations>
       <Parameters>
@@ -127,7 +125,7 @@
         <Return name="ProcessContext::CurrentUser" />
       </Action>
       <!-- Card Controller-->
-      <Action name="CreateCardController" actionType="Create" type="BoSalesCockpitHelper">
+      <Action name="CreateCardController" actionType="CREATE" type="BoSalesCockpitHelper">
         <Parameters>
           <Input name="mode" value="ProcessContext::Mode" />
         </Parameters>
@@ -193,14 +191,9 @@
       <Action name="CardCustomersOverdue_GetList" actionType="CREATE" type="LoOverdueCustomers">
         <Return name="ProcessContext::CardCustomersOverdue_List" />
       </Action>
-      <!-- SF/CASDIF Start-->
       <Action name="CreateReplicationCallBacksBo" actionType="CREATE" type="BoSfReplicationCallbacks">
         <Return name="ProcessContext::SfReplicationCallbacks" />
       </Action>
-      <Action actionType="LOGIC" name="SetIsSfBackend" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>
-      <!-- SF/CASDIF End-->
       <!-- Initiate CardDate as Current Date-->
       <Action actionType="LOGIC" name="SetCardDate" call="Utils.createAnsiDateToday">
         <Return name="ProcessContext::CardDate" />
@@ -273,7 +266,7 @@
           <Event name="openUsrSettings" action="UsrSettings" />
           <Event name="openProductOverview" action="ProductOverview" />
           <Event name="openReporting" action="ReportingOverview" />
-          <Event name="openSalesFolder" action="LoadSalesFolder_Decision" />
+          <Event name="openSalesFolder" action="CheckIfSalesFolderDataIsAvailable" />
           <Event name="openTodo" action="TodoOverview" />
           <Event name="openIssue" action="IssueOverview" />
           <Event name="openTourOverview" action="TourOverview" />
@@ -310,10 +303,6 @@
       </Action>
       <Action actionType="PROCESS" name="ProductOverview" process="Product::OverviewProcess" />
       <Action actionType="PROCESS" name="ReportingOverview" process="Reporting::OverviewProcess" />
-      <Action name="LoadSalesFolder_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="CheckIfSalesFolderDataIsAvailable" />
-        <CaseElse action="SalesFolderOverview" />
-      </Action>
       <Action name="CheckIfSalesFolderDataIsAvailable" actionType="LOGIC" call="ProcessContext::SfReplicationCallbacks.isSalesFolderOnDemandDataAvailable">
         <Return name="ProcessContext::IsSalesFolderDataAvailable" />
         <TransitionTo action="CanLoadSalesFolderDecision" />
@@ -399,7 +388,7 @@
       <Action actionType="LOGIC" name="CardVisits_LoadCallsOfToday" call="ProcessContext::CardVisits_VisitList.getCallsForCard">
         <Parameters>
           <Input name="setDateFunction" value="none" type="Literal" />
-          <Input name="filterCalls" value="'Planned'" type="Literal" />
+          <Input name="filterCalls" value="'Planned','InProgress'" type="Literal" />
           <Input name="currentDate" value="ProcessContext::CardDate" />
           <Input name="currentResponsible" value="ProcessContext::CurrentUser" />
           <Input name="numberOfListItems" value="ProcessContext::CardController.numberOfListItems" />
@@ -503,6 +492,7 @@
           <Input name="pKey" value="Event.pKey" />
           <Input name="clbStatus" value="Event.clbStatus" />
           <Input name="deleteAllowed" value="Event.deleteAllowed" />
+          <Input name="isStartVisitRqrToCheckIn" value="Event.isStartVisitRqrToCheckIn" />
           <Input name="referenceUserPKey" value="ProcessContext::CurrentUser" />
           <Input name="responsiblePKey" value="Event.responsiblePKey" />
           <Input name="referenceDate" value="Event.dateFrom" />
@@ -523,6 +513,8 @@
         <Case value="Re-Schedule" action="CardVisits_RescheduleVisit" />
         <Case value="Info" action="CardVisits_VisitInfo" />
         <Case value="NavigateToCustomer" action="CardVisits_NavigateToCustomer" />
+        <Case value="Open" action="CardVisits_LoadCall_Decision" />
+        <Case value="Start" action="CardVisits_LoadCall_Decision" />
         <CaseElse action="ShowCockpit" />
       </Action>
       <Action name="CardVisits_LoadCall_Decision" actionType="DECISION" parameter="Event.customerOnDevice">
@@ -574,6 +566,7 @@
         <Parameters>
           <Input name="CallPKey" value="Event.pKey" />
           <Input name="ResponsiblePKey" value="ProcessContext::CurrentUser" />
+          <Input name="ActionName" value="Event.selected" />
         </Parameters>
         <TransitionTo action="CardVisits_refresh" />
       </Action>
@@ -701,7 +694,7 @@
       <Action actionType="LOGIC" name="CardReportingVisitRate_loadData" call="ProcessContext::CardReportingVisitRate_Visits.getVisitRateForCard">
         <Parameters>
           <Input name="setDateFunction" value="NONE" type="Literal" />
-          <Input name="filterCalls" value="'Completed','Planned','Abandoned'" type="Literal" />
+          <Input name="filterCalls" value="'Completed','Planned','Abandoned','InProgress'" type="Literal" />
           <Input name="currentResponsible" value="ProcessContext::CurrentUser" />
           <Input name="cardMode" value="VisitRate" type="Literal" />
           <Input name="currentDate" value="ProcessContext::CardDate" />
@@ -732,7 +725,7 @@
       <Action actionType="LOGIC" name="CardReportingVisitRate_refreshData" call="ProcessContext::CardReportingVisitRate_Visits.getVisitRateForCard">
         <Parameters>
           <Input name="setDateFunction" value="NONE" type="Literal" />
-          <Input name="filterCalls" value="'Completed','Planned','Abandoned'" type="Literal" />
+          <Input name="filterCalls" value="'Completed','Planned','Abandoned','InProgress'" type="Literal" />
           <Input name="currentResponsible" value="ProcessContext::CurrentUser" />
           <Input name="cardMode" value="VisitRate" type="Literal" />
           <Input name="currentDate" value="ProcessContext::CardDate" />
@@ -1146,7 +1139,7 @@
       <Action actionType="LOGIC" name="CardVisitsGuideMap_LoadCallsOfToday" call="ProcessContext::CardVisits_VisitList.getCallsForCard">
         <Parameters>
           <Input name="setDateFunction" value="none" type="Literal" />
-          <Input name="filterCalls" value="'Planned'" type="Literal" />
+          <Input name="filterCalls" value="'Planned','InProgress'" type="Literal" />
           <Input name="currentDate" value="ProcessContext::CardDate" />
           <Input name="currentResponsible" value="ProcessContext::CurrentUser" />
           <Input name="numberOfListItems" value="ProcessContext::CardController.numberOfListItems" />

@@ -31,10 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterDoValidateAsync
+ * @description Ensures correct visit duration updates for all-day and time-based vists.Handles completion actions like updating last visit dates, capturing location,  
+ * setting completion times, and resetting magnetization on validation errors. Updates planned times if required by vist template.
  * @this BoCall
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -63,7 +64,7 @@ if(me.getAllDay() == '1'){
   me.setDuration(me.getCallDuration(me.getDateFrom(), me.getTimeFrom(), me.getDateThru(), me.getTimeThru()));
 }
 
-if (me.getClbStatus() === "Completed" && me.getOriginalClbStatus() !== "Completed") {
+if (me.isCallCompletion()) {
   //On Error reset ClbStatus & Magnetization
   if (context.messageCollector.getMessages().length > 0) {
     me.setClbStatus(me.getOriginalClbStatus());
@@ -91,7 +92,6 @@ if (me.getClbStatus() === "Completed" && me.getOriginalClbStatus() !== "Complete
     //update call times
     me.captureProceedingTime("true");
     me.setCompletedDate(Utils.createAnsiDateToday());
-
     //Get Effective Duration
     if (me.getLuCallMeta().getCaptureProceedingTime() == "1") {
       var startDate = me.getStartTimeEffective();

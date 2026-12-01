@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function showProductsOfLevel
@@ -59,9 +58,7 @@ me.setIsSkuLevel("1");
 if (me.isLevelLoaded(levelId) == "0") {
 
   var jsonQuery = me.getBoOrder().getJsonQueryForLoItems();
-  if (Utils.isCasBackend() || !jsonQuery.useMergeEngine){
-    jsonQuery.params = me.getBoOrder().getLoItems().buildQueryCondition(jsonQuery, levelId);
-  }
+  jsonQuery.params = me.getBoOrder().getLoItems().buildQueryCondition(jsonQuery, levelId);
   promise = me.getBoOrder().getLoItems().loadAsyncIncremental(jsonQuery, levelId).then(
     function() {
       // Mark level as loaded

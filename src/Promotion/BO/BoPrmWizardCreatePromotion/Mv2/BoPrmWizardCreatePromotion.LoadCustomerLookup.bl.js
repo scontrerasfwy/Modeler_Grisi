@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadCustomerLookup
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {String} customerPKey
+ * @description Loads the customer lookup for the given customerPKey
  * @returns promise
  */
 function loadCustomerLookup(customerPKey){
@@ -49,14 +49,25 @@ function loadCustomerLookup(customerPKey){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-me.setCustomerPKey(customerPKey);
 
-var promise = BoFactory.loadObjectByParamsAsync("LuCustomer", me.getQueryBy("pKey", customerPKey)).then(
-  function (lookup) {
-    me.setLuCustomer(lookup);
-    me.setObjectStatus(STATE.NEW);
+  me.setCustomerPKey(customerPKey);
+
+  var jsonQuery = {};
+  var jsonParams = [];
+
+  jsonParams.push({
+    field: "pKey",
+    operator: "EQ",
+    value: customerPKey,
   });
+  jsonQuery.params = jsonParams;
+
+  var promise = BoFactory.loadObjectByParamsAsync(LU_CUSTOMER, jsonQuery).then(
+    function (lookup) {
+      me.setLuCustomer(lookup);
+      me.setObjectStatus(STATE.NEW);
+    }
+  );
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

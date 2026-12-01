@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function assignTripListCustomers
@@ -57,7 +56,11 @@ var customerList = overviewList.getItemsByParamArray([{"bpaMainPKey": " ", "op":
 
 var j = 0;
 for(var i=0; i < customerList.length; i++) {
-  if(customerList[i].getClbStatus() === "Planned" || customerList[i].getClbStatus() === "Completed") {
+  if (
+    customerList[i].getClbStatus() === BLConstants.VISIT.STATUS_PLANNED ||
+    customerList[i].getClbStatus() === BLConstants.VISIT.STATUS_COMPLETED ||
+    customerList[i].getClbStatus() === BLConstants.VISIT.STATUS_INPROGRESS
+  ) {
     var dateFrom = Utils.convertAnsiDate2Date(customerList[i].getDateFrom());
     var dayOfWeek = dateFrom.getDay();
     if(metaType === "Daily" && selectedDay == dayOfWeek) {

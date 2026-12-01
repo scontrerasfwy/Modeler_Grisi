@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function cpCreateSdoConditionRecords
+ * @deprecated
  * @this BoOrder
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @async
@@ -54,15 +54,9 @@ function cpCreateSdoConditionRecords(PrintRelevantOnly){
 var promise = when.resolve();
 
 if (Utils.isDefined(me.getLoSdoConditions())){
-  if(Utils.isSfBackend()){
-    me.getLoSdoConditions().removeAllItems();
-  }
-  else{
-    var items = me.getLoSdoConditions().getAllItems();
-    for (var index = 0; index < items.length; index++){
-      items[index].setObjectStatus(STATE.DIRTY | STATE.DELETED);
-    }
-  }
+
+  me.getLoSdoConditions().removeAllItems();
+  
   // we do not generate pricing conditions if the generatePricingInformation on OrderMeta flag is set to no or undefined
   if (me.getCalculationStatus() == "1" && me.getDocTaType() !== "NonValuatedDeliveryNote" &&
       me.getBoOrderMeta().getGeneratePricingInformation() === "Yes"){

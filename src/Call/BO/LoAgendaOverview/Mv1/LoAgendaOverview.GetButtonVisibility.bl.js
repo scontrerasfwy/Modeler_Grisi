@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getButtonVisibility
@@ -39,6 +38,7 @@
  * @kind listobject
  * @namespace CORE
  * @param {String} token
+ * @description this function determines the visibility of button based on token and application context
  */
 function getButtonVisibility(token){
     var me = this;
@@ -57,7 +57,6 @@ function getButtonVisibility(token){
       if (token === "btnBreak"){
           if( !Utils.isDefined(ApplicationContext.get("openTimeCardPKey")) ||
               Utils.isEmptyString(ApplicationContext.get("openTimeCardPKey"))  ||
-              Utils.isEmptyString(ApplicationContext.get("openTimeCardBreakMetaPKey")) ||
               Utils.isEmptyString(ApplicationContext.get("openTimeCardBreakMetaPKey"))
             ){
               return false;
@@ -69,12 +68,13 @@ function getButtonVisibility(token){
 
       if (token === "btnScanCustomer"){
 		if(ApplicationContext.get('user').hasRole('TourUser')){
-			if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
+/* 			if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
 			   Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus') === "Running"){
 				return true;
 			}else{ 
 				return false;
-			}
+			} */
+      return false;
 		}else{
 			return true;			
 		}		

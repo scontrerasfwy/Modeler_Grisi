@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForProductInformation
+ * @deprecated
  * @this LoOrderItems
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -57,8 +57,12 @@ function getDSForProductInformation(mergeProperty, allowForeignProducts, conside
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// Datasource name (required by merge engine)
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+
 var LO_MEPRODUCTINFORMATION = "LoMeProductInformation";
 
 var dsParams = "";
@@ -73,41 +77,15 @@ if (itemListOption == "Hierarchy") {
 }
 
 //Build datasource params depending on input parameters
-
-//SF/CASDiff: General Difference
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
-{
-  dsParams_array.push({ "field": "addCond_ProductState", "value": " Product2.State__c='4' " });
-
-  if ((typeof allowForeignProducts != "undefined") && (allowForeignProducts != 1)) {
-    dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND Product2.Competitive_Product__c = '0' " });
-  }
-
-  if ((typeof considerFieldState != "undefined") && (considerFieldState == 1)) {
-    dsParams_array.push({ "field": "addCond_FieldState", "value": " AND (#compareAsDate('Product2.Field_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.Field_Valid_Thru__c', 'Date','>=',#TodayAsDate#, 'Date')#) " });
-  }
-
-  if ((typeof considerNewProducts != "undefined") && (considerNewProducts === 0)) {
-    dsParams_array.push({ "field": "addCond_NewState", "value": " AND (#compareAsDate('Product2.New_Item_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.New_Item_Valid_Thru__c', 'Date','>=',#TodayAsDate#, 'Date')# ) " });
-  }
-
+dsParams_array.push({ "field": "addCond_ProductState", "value": " Product2.State__c='4' " });
+if ((typeof allowForeignProducts != "undefined") && (allowForeignProducts != 1)) {
+  dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND Product2.Competitive_Product__c = '0' " });
 }
-else
-{
-  if ((typeof allowForeignProducts != "undefined") && (allowForeignProducts != 1)) {
-
-    dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND PrdProduct.ForeignProduct = '0' " });
-  }
-
-  if ((typeof considerFieldState != "undefined") && (considerFieldState == 1)) {
-
-    dsParams_array.push({ "field": "addCond_FieldState", "value": " AND PrdStateAbstract.FieldState = 'Available' " });
-  }
-
-  if ((typeof considerNewProducts != "undefined") && (considerNewProducts === 0)) {
-
-    dsParams_array.push({ "field": "addCond_NewState", "value": " AND PrdStateAbstract.NewState = 'NotAvailable' " });
-  }
+if ((typeof considerFieldState != "undefined") && (considerFieldState == 1)) {
+  dsParams_array.push({ "field": "addCond_FieldState", "value": " AND (#compareAsDate('Product2.Field_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.Field_Valid_Thru__c', 'Date','>='#TodayAsDate#, 'Date')#) " });
+}
+if ((typeof considerNewProducts != "undefined") && (considerNewProducts === 0)) {
+  dsParams_array.push({ "field": "addCond_NewState", "value": " AND (#compareAsDate('Product2.New_Item_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.New_Item_Valid_Thru__c', 'Date','>='#TodayAsDate#, 'Date')# ) " });
 }
 dsParams = { "params": dsParams_array };
 
@@ -159,7 +137,7 @@ var datasourceDefiniton = {
   "matchingColumn": "pKey",
   "dataSourceColumns": dsColumns_array,
   "mergeProperty": mergeProperty,
-  "lookupDataSource": Utils.isSfBackend().toString()
+  "lookupDataSource": "true"
 };
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

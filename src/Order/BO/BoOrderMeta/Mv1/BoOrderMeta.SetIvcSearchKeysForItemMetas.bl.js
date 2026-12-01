@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setIvcSearchKeysForItemMetas
@@ -53,7 +52,7 @@ function setIvcSearchKeysForItemMetas(ordererPKey, ivcRef1PKey, ivcRef2PKey, ivc
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects();
+var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItems();
     var liInventoryMetaByItemMeta;
 
     var actualUsrPKey = " ";
@@ -75,7 +74,7 @@ var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects()
                 tmgTourPKey = ivcRef1PKey;
               } else if (this.getIvcRefPKey1Usage() == "DefaultVehicle") {
                 defaultEtpVehiclePKey = ivcRef1PKey;
-              } else if (this.getIvcRefPKey1Usage() == "ActualVehicle") {
+              } else if (this.getIvcRefPKey1Usage() == "ActualVehicle" || this.getIvcRefPKey1Usage() == "Vehicle") {
                 actualEtpVehiclePKey = ivcRef1PKey;
               }
           }
@@ -89,7 +88,7 @@ var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects()
                 tmgTourPKey = ivcRef2PKey;
               } else if (this.getIvcRefPKey2Usage() == "DefaultVehicle") {
                 defaultEtpVehiclePKey = ivcRef2PKey;
-              } else if (this.getIvcRefPKey2Usage() == "ActualVehicle") {
+              } else if (this.getIvcRefPKey2Usage() == "ActualVehicle" || this.getIvcRefPKey2Usage() == "Vehicle") {
                 actualEtpVehiclePKey = ivcRef2PKey;                
               }
           }
@@ -103,7 +102,7 @@ var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects()
                 tmgTourPKey = ivcRef3PKey;
               } else if (this.getIvcRefPKey3Usage() == "DefaultVehicle") {
                 defaultEtpVehiclePKey = ivcRef3PKey;
-              } else if (this.getIvcRefPKey3Usage() == "ActualVehicle") {
+              } else if (this.getIvcRefPKey3Usage() == "ActualVehicle" || this.getIvcRefPKey3Usage() == "Vehicle") {
                 actualEtpVehiclePKey = ivcRef3PKey;
               }
           }
@@ -117,7 +116,7 @@ var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects()
                 tmgTourPKey = ivcRef4PKey;
               } else if (this.getIvcRefPKey4Usage() == "DefaultVehicle") {
                 defaultEtpVehiclePKey = ivcRef4PKey;
-              } else if (this.getIvcRefPKey4Usage() == "ActualVehicle") {
+              } else if (this.getIvcRefPKey4Usage() == "ActualVehicle" || this.getIvcRefPKey4Usage() == "Vehicle") {
                 actualEtpVehiclePKey = ivcRef4PKey;
               }
           }
@@ -131,7 +130,7 @@ var loInventoryByItemMeta = this.getLoInventoryMetaByItemMeta().getItemObjects()
                 tmgTourPKey = ivcRef5PKey;
               } else if (this.getIvcRefPKey5Usage() == "DefaultVehicle") {
                 defaultEtpVehiclePKey = ivcRef5PKey;
-              } else if (this.getIvcRefPKey5Usage() == "ActualVehicle") {
+              } else if (this.getIvcRefPKey5Usage() == "ActualVehicle" || this.getIvcRefPKey5Usage() == "Vehicle") {
                 actualEtpVehiclePKey = ivcRef5PKey;
               }
           }

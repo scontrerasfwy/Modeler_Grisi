@@ -19,8 +19,8 @@ var tmgMainPKey = "";
 var companyRequired = "";
 
 //Get Tour from Context
-if (Utils.isDefined(ApplicationContext.get('currentTourPKey')))
-	tmgMainPKey = ApplicationContext.get('currentTourPKey');
+//if (Utils.isDefined(ApplicationContext.get('currentTourPKey')))
+//	tmgMainPKey = ApplicationContext.get('currentTourPKey');
 
 if (Utils.isDefined(jsonQuery.companyRequired)){
 	companyRequired = jsonQuery.companyRequired;

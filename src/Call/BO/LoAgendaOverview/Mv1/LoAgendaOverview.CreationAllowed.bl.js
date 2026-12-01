@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function creationAllowed
@@ -39,6 +38,7 @@
  * @kind listobject
  * @namespace CORE
  * @returns creationAllowed
+ * @description this function determines if the creation is allowed
  */
 function creationAllowed(){
     var me = this;
@@ -49,19 +49,6 @@ function creationAllowed(){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var creationAllowed = "1";
-
-if(ApplicationContext.get('user').hasRole('TourUser')){
-  if(!Utils.isDefined(ApplicationContext.get('currentTourPKey')) ||
-     Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))){
-    //check if no tour in context
-    creationAllowed = "0";
-  }
-  else if(!Utils.isDefined(ApplicationContext.get('currentTourPKey')) ||
-          ApplicationContext.get('currentTourStatus') !== "Running"){
-    //check status of tour in context - if != Running -> false
-    creationAllowed = "0";
-  }
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

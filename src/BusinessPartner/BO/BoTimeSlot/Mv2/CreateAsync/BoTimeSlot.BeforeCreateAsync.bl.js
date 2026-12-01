@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeCreateAsync
@@ -41,6 +40,9 @@
  * @namespace CORE
  * @param {Object} context
  * @returns promise
+ * @description Function takes care of time formats while loading from DB
+ *  DB Format: 15:08:00.000Z 
+ *  --> Format needed by time picker control: 15:08
  */
 function beforeCreateAsync(context){
     var me = this;
@@ -52,23 +54,17 @@ function beforeCreateAsync(context){
     
 var promise=when.resolve(context);
 
-//handling time formats for date control
-//if not time availavle set to now
-//if time format like 15:08:00.000Z (SF Time format) --> convert to 15:08
-
 if(!Utils.isDefined(context.jsonQuery.startTime)){
   me.setStartTime(Utils.createAnsiTimeNow());
 }else if(context.jsonQuery.startTime.length > 5){
   context.jsonQuery.startTime = context.jsonQuery.startTime.substring(0,5);
 }
 
-
 if(!Utils.isDefined(context.jsonQuery.endTime)){
   me.setEndTime(Utils.createAnsiTimeNow());
 }else if(context.jsonQuery.endTime.length > 5){
   context.jsonQuery.endTime = context.jsonQuery.endTime.substring(0,5);
 }
-
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

@@ -1,9 +1,9 @@
 <BusinessObject name="BoIssueNote"  generateLoadMethod="true" generateCreateMethod="true" schemaVersion="1.1">
   <DataSource name="DsBoIssueNote" />
   <SimpleProperties>
-    <SimpleProperty id="true" name="pKey" type="DomPKey" storable="false" dataSourceProperty="pKey" />
-    <SimpleProperty name="text" type="DomText" storable="false" dataSourceProperty="text" />
-    <SimpleProperty name="svcIssuePKey" type="DomPKey" storable="false" dataSourceProperty="svcIssuePKey" />
+    <SimpleProperty id="true" name="pKey" type="DomPKey" dataSourceProperty="pKey" />
+    <SimpleProperty name="text" type="DomText" dataSourceProperty="text" />
+    <SimpleProperty name="svcIssuePKey" type="DomPKey" dataSourceProperty="svcIssuePKey" />
   </SimpleProperties>
   <NestedObjects></NestedObjects>
   <ObjectLookups></ObjectLookups>

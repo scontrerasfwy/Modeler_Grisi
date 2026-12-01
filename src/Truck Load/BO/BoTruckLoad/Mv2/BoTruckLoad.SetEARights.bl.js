@@ -31,13 +31,13 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setEARights
  * @this BoTruckLoad
  * @kind businessobject
  * @namespace CORE
+ * @deprecated 'Truck Load' module no longer used 
  */
 function setEARights(){
     var me = this;
@@ -61,7 +61,8 @@ if (lockedPhases.indexOf(me.getPhase().toLowerCase()) > -1) {
 //If the product check in document has SdoMain.Phase in ('Released', 'Canceled', 'Ready', 'Feedback', 'Voided'), the document is not editable anymore.
 //If the user is not responsible of the product check in document (SdoMain.ResponsiblePKey <> current user), the document is not editable.
 
-if ((Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus').toLowerCase() !== "running") ||
+if (
+    //(Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus').toLowerCase() !== "running") ||
     me.getBoOrderMeta().getMobilityRelevant() === "0" || lockedByPhase || me.getResponsiblePKey() != ApplicationContext.get('user').getPKey()) {
   acl.removeRight(AclObjectType.OBJECT, "BoTruckLoad", AclPermission.EDIT);
   me.getLoItems().getACL().removeRight(AclObjectType.PROPERTY, "modReason", AclPermission.EDIT);
@@ -76,14 +77,14 @@ var nloAcl = me.getLoUnitOfMeasure().getACL();
 var loItemAcl;
 
 // Hide the Type selection box
-if (me.getDocumentType() === "ProductCheckOut") {
+if (me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT) {
   for(var i = 0; i < items.length; i++) {
     loItemAcl = items[i].getACL();
     loItemAcl.removeRight(AclObjectType.PROPERTY, "sdoItemMetaPKey", AclPermission.VISIBLE);
   }
 }
 
-if (Utils.isDefined(me.getBoOrderMeta()) && me.getDocumentType() === "ProductCheckOut" && (me.getPhase() == "Canceled" || me.getPhase() == "Released")) {
+if (Utils.isDefined(me.getBoOrderMeta()) && me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT && (me.getPhase() == "Canceled" || me.getPhase() == "Released")) {
   nloAcl.removeRight(AclObjectType.PROPERTY, "modReason", AclPermission.EDIT);
 } 
 
@@ -96,7 +97,7 @@ if ((me.getDocumentType() == "TruckIvcTransferInward" && me.getRecipientPKey() =
 } 
 
 if (me.isEditable() && me.getActualPrdCheckOutType() !== "Express") {
-  if (Utils.isDefined(me.getBoOrderMeta()) && me.getDocumentType() === "ProductCheckOut" && me.getBoOrderMeta().getItemPresettingPolicy() !== "Prepopulated") {
+  if (Utils.isDefined(me.getBoOrderMeta()) && me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_PRODUCT_CHECK_OUT && me.getBoOrderMeta().getItemPresettingPolicy() !== "Prepopulated") {
     loAcl.removeRight(AclObjectType.PROPERTY, "modReasonEntered", AclPermission.VISIBLE);
     qsAcl.removeRight(AclObjectType.PROPERTY, "targetQuantity", AclPermission.VISIBLE);
     qsAcl.removeRight(AclObjectType.PROPERTY, "qtyDifference", AclPermission.VISIBLE);

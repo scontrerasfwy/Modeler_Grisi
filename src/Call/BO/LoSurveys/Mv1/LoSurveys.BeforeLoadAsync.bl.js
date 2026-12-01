@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -51,7 +50,7 @@ function beforeLoadAsync(context){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var promise = when.resolve(context);
-var params = Utils.convertDsParamsOldToNew(context.jsonQuery);
+var params = context.jsonQuery;
 var posIdParam = params.posId;
 var boJobManager = params.boJobManager;
 var skipPresettingJobs = params.skipPresettingJobs;
@@ -91,7 +90,7 @@ if (loCurrentPOS.length > 0) {
   });
 
   //LastValue finding
-  if (boJobManager.getOriginalClbStatus() !== "Completed") {
+  if (boJobManager.getOriginalClbStatus() !== BLConstants.VISIT.STATUS_COMPLETED) {
     //Determine POSBpaMainPKeys
     var posList = boJobManager.getLoPOS().getAllItems();
     var posIdx = posList.length;

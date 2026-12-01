@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getAllCustomerTasksForCard
@@ -62,14 +61,8 @@ var customerSqlQuery = "'"+ currentCustomerPKey +"'";
 jsonQuery.loadLoCustomerOverview = customerSqlQuery;
 jsonQuery.params = jsonParams;
 
-if (Utils.isSfBackend()){
-  jsonQuery.cond = " AND issuePhase IN ('initial', 'Released') AND Account_Task__c.Due_Date__c <> #minDate# AND Account_Task__c.Due_Date__c <= #dateTimeToday# ";
-  jsonQuery.cond += " AND ((Account_Task__c.Responsible__c =  #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
-}
-else{
-  jsonQuery.cond = " AND SvcIssue.IssuePhase IN ('initial', 'Released') AND SvcIssue.DueDate <> #minDate# AND SvcIssue.DueDate <= #dateTimeToday# ";
-  jsonQuery.cond += " AND ((SvcIssue.ResponsiblePKey = #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
-}
+jsonQuery.cond = " AND issuePhase IN ('initial', 'Released') AND Account_Task__c.Due_Date__c <> #minDate# AND Account_Task__c.Due_Date__c <= #dateTimeToday# ";
+jsonQuery.cond += " AND ((Account_Task__c.Responsible__c =  #currentUsrMainPKey# AND (Sub.SubMainUsrMainPKey IS NULL OR Sub.SubIsLeadFollowUpTime = #subIsLeadFollowUpTime#)) OR Sub.SubBpaRelUsrMainPKey = #currentUsrMainPKey#) ";
 
 jsonParams.push({"field" : "minDate", "value" : minDate});
 jsonParams.push({"field" : "dateTimeToday", "value" : dateTimeToday});
@@ -111,12 +104,7 @@ var promise = Facade.getListAsync("LoIssueOverview", jsonQuery).then(
         issue[i].dueDateText = "";
       }
       else{
-        if(Utils.isSfBackend()) {
-          issue[i].dueDateText = Localization.localize(Utils.unixepochToAnsiDate(issue[i].dueDate), "date");
-        }
-        else {
-          issue[i].dueDateText = Localization.localize(issue[i].dueDate, "date");
-        }
+        issue[i].dueDateText = Localization.localize(Utils.unixepochToAnsiDate(issue[i].dueDate), "date");
         if(issue[i].dueDateText === Localization.localize(currentDate, "date")){
           issue[i].dueDateText = Localization.resolve("CardCustomerTasks_CreatedToday");
         }else if(issue[i].dueDateText === Localization.localize(Utils.addDays2AnsiFullDate(currentDate, -1), "date")){

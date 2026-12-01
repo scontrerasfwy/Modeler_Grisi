@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function addToHistory
@@ -52,15 +51,13 @@ function addToHistory(prdMainPKey, posPKey, clbMetaPKey, bpaCustomerPKey){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var me = this;
-var liNewbpaHistSurveyProduct = null;
 var bpaHistSurveyProductItemData = null;
 
-var aHistPrdForProduct = this.getItemsByParamArray([{
+var aHistPrdForProduct = me.getItemsByParamArray([{
   "prdMainPKey" : prdMainPKey,
   "op" : "EQ"
 }, {
-  "objectStatus" : this.self.STATE_DELETED,
+  "objectStatus" : me.self.STATE_DELETED,
   "op" : "NE"
 }
                                                    ]);
@@ -78,7 +75,7 @@ if (posPKey === " ") {
       "objectStatus" : this.self.STATE_NEW_DIRTY
     };
 
-    this.addListItem(bpaHistSurveyProductItemData);
+    me.addListItem(bpaHistSurveyProductItemData);
   }
 } else {
   // For POS entry check if store exists
@@ -107,10 +104,10 @@ if (posPKey === " ") {
         "bpaPOSPKey" : posPKey,
         "prdMainPKey" : prdMainPKey,
         "clbMetaPKey" : clbMetaPKey,
-        "objectStatus" : this.self.STATE_NEW_DIRTY
+        "objectStatus" : me.self.STATE_NEW_DIRTY
       };
 
-      this.addListItem(bpaHistSurveyProductItemData);
+      me.addListItem(bpaHistSurveyProductItemData);
     }
   }
 }

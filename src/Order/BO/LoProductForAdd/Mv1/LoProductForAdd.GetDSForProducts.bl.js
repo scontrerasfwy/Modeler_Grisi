@@ -31,10 +31,10 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getDSForProducts
+ * @deprecated
  * @this LoProductForAdd
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
  * @namespace CORE
@@ -51,35 +51,28 @@ function getDSForProducts(mergeProperty, commitDate, addCond_ProductPKeys, crite
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-// Datasource name (required by merge engine)
+
+  //#########################################################
+  //###                OBSOLETE!!                         ###
+  //###     Related to no longer supported merge engine   ###
+  //#########################################################
+
 var LO_MEPRODUCTS = "LoMeProducts";
 
 var dsParams = "";
 var dsParams_array = [];
 
-//SF/CASDiff: General Difference
-if(Utils.isSfBackend()) // <!-- CW-REQUIRED: Framework is now Utils -->
-{
-  dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND Product2.Competitive_Product__c = '0' " });  
-  dsParams_array.push({ "field": "addCond_FieldState", "value": " AND (#compareAsDate('Product2.Field_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.Field_Valid_Thru__c', 'Date','>=',#TodayAsDate#, 'Date')#) " }); 
-  
- // Add additional conditions for restricting products, e.g. invalid product check (called from LoOrderItems.processInvalidItems());  
-  if (!Utils.isEmptyString(addCond_ProductPKeys)) {
-    dsParams_array.push({ "field": "addCond_productPKeys", "value": " AND Product2.Id IN (" + addCond_ProductPKeys + ") " });
-  }
-  
-  dsParams_array.push({ "field": "criterionAttribute", "value": criterionAttribute });
-}else{
-  
-  dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND PrdProduct.ForeignProduct = '0' " });  
-  dsParams_array.push({ "field": "addCond_FieldState", "value": " AND PrdStateAbstract.FieldState = 'Available' " });  
 
-  // Add additional conditions for restricting products, e.g. invalid product check (called from LoOrderItems.processInvalidItems());  
-  if (!Utils.isEmptyString(addCond_ProductPKeys)) {
-    dsParams_array.push({ "field": "addCond_productPKeys", "value": " AND PrdMainPKey IN (" + addCond_ProductPKeys + ") " });
-  }
+dsParams_array.push({ "field": "addCond_ForeignProduct", "value": " AND Product2.Competitive_Product__c = '0' " });  
+dsParams_array.push({ "field": "addCond_FieldState", "value": " AND (#compareAsDate('Product2.Field_Valid_From__c ', 'Date','<=',#TodayAsDate#, 'Date')#  AND #compareAsDate('Product2.Field_Valid_Thru__c', 'Date','>=',#TodayAsDate#'Date')#) " }); 
+
+// Add additional conditions for restricting products, e.g. invalid product check (called from LoOrderItems.processInvalidItems());  
+if (!Utils.isEmptyString(addCond_ProductPKeys)) {
+  dsParams_array.push({ "field": "addCond_productPKeys", "value": " AND Product2.Id IN (" + addCond_ProductPKeys + ") " });
 }
+
+dsParams_array.push({ "field": "criterionAttribute", "value": criterionAttribute });
+
 
 dsParams_array.push({ "field": "commitDate", "value": commitDate });   
 dsParams = { "params": dsParams_array };

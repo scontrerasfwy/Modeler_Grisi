@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getProductHierarchyForAddItem
@@ -54,9 +53,15 @@ function getProductHierarchyForAddItem(fieldName, productPKey, numberOfLevels){
     
 var luPrdSales;
 
-var promise = Facade.getObjectAsync("LuPrdSales", me.getQueryBy("productPKey", productPKey))
-  .then(function (lookupData) {
-
+var promise = Facade.getObjectAsync("LuPrdSales", {
+  params: [
+    {
+      field: "productPKey",
+      value: productPKey,
+      operator: "EQ"
+    }
+  ]
+}).then(function (lookupData) {
   luPrdSales = BoFactory.instantiate("LuPrdSales", lookupData);
   var criterionAttribute;            
   var productHierarchy = {"fieldName" : fieldName, "values" : []};
@@ -65,42 +70,35 @@ var promise = Facade.getObjectAsync("LuPrdSales", me.getQueryBy("productPKey", p
     for (var i=1; i <= numberOfLevels; i++) {
       criterionAttribute = me.getCriterionAttributeForLevel("" + i);
 
-      if(Utils.isSfBackend())
+      switch (criterionAttribute) 
       {
-        switch (criterionAttribute) 
-        {
-          case "criterion_1_product_code__c":
-            criterionAttribute = "criterion1";
-            break;
-          case "criterion_2_product_code__c":
-            criterionAttribute = "criterion2";
-            break;
-          case "criterion_3_product_code__c":
-            criterionAttribute = "criterion3";
-            break;
-          case "criterion_4_product_code__c":
-            criterionAttribute = "criterion4";
-            break;
-          case "criterion_5_product_code__c":
-            criterionAttribute = "criterion5";
-            break;
-          case "criterion_6_product_code__c":
-            criterionAttribute = "criterion6";
-            break;
-          default:
-            criterionAttribute = "criterion1";
-
-            break;
-        }
+        case "criterion_1_product_code__c":
+          criterionAttribute = "criterion1";
+          break;
+        case "criterion_2_product_code__c":
+          criterionAttribute = "criterion2";
+          break;
+        case "criterion_3_product_code__c":
+          criterionAttribute = "criterion3";
+          break;
+        case "criterion_4_product_code__c":
+          criterionAttribute = "criterion4";
+          break;
+        case "criterion_5_product_code__c":
+          criterionAttribute = "criterion5";
+          break;
+        case "criterion_6_product_code__c":
+          criterionAttribute = "criterion6";
+          break;
+        default:
+          criterionAttribute = "criterion1";  
+          break;
       }
-
+      
       productHierarchy.values.push(luPrdSales.get(criterionAttribute));
     }
-
   }
-
   return productHierarchy;
-
 });
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

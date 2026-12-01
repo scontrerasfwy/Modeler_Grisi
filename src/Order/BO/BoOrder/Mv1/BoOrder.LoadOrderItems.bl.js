@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadOrderItems
@@ -39,6 +38,8 @@
  * @kind businessobject
  * @async
  * @namespace CORE
+ * @description Handles the loading of order items by merging them into a temporary table, applying filtering conditions, 
+ * and retrieving relevant products. It also considers quantity suggestions and create the display information accordingly.
  * @returns promise
  */
 function loadOrderItems(){
@@ -56,33 +57,28 @@ var jsonQuery = {
 };
 
 var orderItemsQuery = me.getJsonQueryForLoItems();
-var useMergeEngine = orderItemsQuery.useMergeEngine;
 var loOrderItems;
 
-// Instantiate LoOrderItems to call "static" mergeOrderItemList() function
+//#######################################################
+//### Temp table handling (TmpOrderItemMergeResult_T) ###
+//### Fill Temp Table and read from Temp Table        ###
+//#######################################################
 var promise = BoFactory.createListAsync("LoOrderItems", {}).then(
   function (loItems) {
+
     loOrderItems = loItems;
-    if (Utils.isCasBackend() || !useMergeEngine) {
+
+      //filling the temp table (orderItemsQuery is calculated in getJsonQueryForLoItems)
       return loOrderItems.mergeOrderItemList(orderItemsQuery).then(
         function () {
+
+          //get params to load from temp table
           jsonQuery.params= loOrderItems.buildQueryCondition(orderItemsQuery, "ALL");
 
+          //reading relevant products from temp table
           return BoFactory.loadObjectByParamsAsync("LoOrderItems", jsonQuery);
         }
       );
-    } else {
-      return BoFactory.loadObjectByParamsAsync("LoOrderItems", orderItemsQuery).then(
-        function (items) {
-          return me.addMissingUoMsForAllItems(items, items.getAllItems()).then(
-            function () {
-              items.orderByDefaultOrder();
-              return items;
-            }
-          );
-        }
-      );
-    }
   }).then(
   function (result) {
     loOrderItems = result;

@@ -31,10 +31,11 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function setGalleryIcon
+ * @description Sets the appropriate gallery icon based on job definitions and attachment status. Updates the `cameraIcon` field for relevant questions, ensuring the correct icon is displayed  
+ * depending on job parameters and available attachments.
  * @this BoCall
  * @kind businessobject
  * @namespace CORE
@@ -50,7 +51,6 @@ function setGalleryIcon(jDTPKey, showGalleryIcon){
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
 var questions = me.getBoJobManager().getLoQuestions();
-
 if(Utils.isDefined(jDTPKey)){
   var currentJDT = questions.getItemByPKey(jDTPKey);
   if(showGalleryIcon === "true" && currentJDT.cameraIcon != "PictureDetailwithPictures"){

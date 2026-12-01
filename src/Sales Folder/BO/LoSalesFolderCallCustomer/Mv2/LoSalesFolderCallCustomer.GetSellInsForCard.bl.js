@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getSellInsForCard
@@ -42,8 +41,9 @@
  * @param {DomInteger} numberOfListItems
  * @param {String} currentCustomerPKey
  * @param {String} callDate
- * @param {String} leadTime
+ * @param {String} leadTime - Not used in this function
  * @param {String} callDateThru
+ * @description This function is used to get the sell-ins for a card.
  * @returns promise
  */
 function getSellInsForCard(numberOfListItems, currentCustomerPKey, callDate, leadTime, callDateThru){
@@ -65,19 +65,11 @@ jsonQuery.params = [{
   "value" : callDate
 }];
 
-if(Utils.isSfBackend()) {
-  jsonQuery.params.push({
-    "field" : "callDateThru",
-    "operator" : "EQ",
-    "value" : callDateThru
-  });
-} else {
-  jsonQuery.params.push({
-    "field" : "leadTime",
-    "operator" : "EQ",
-    "value" : leadTime
-  });
-}
+jsonQuery.params.push({
+  "field" : "callDateThru",
+  "operator" : "EQ",
+  "value" : callDateThru
+});
 
 var promise = Facade.getListAsync("LoSalesFolderCallCustomer", jsonQuery)
 .then(function(sellIns) {
@@ -92,14 +84,9 @@ var promise = Facade.getListAsync("LoSalesFolderCallCustomer", jsonQuery)
   sellIns = sellIns.splice(0, numberVisibleCalls);
 
   for(var i = 0; i < sellIns.length; i++){	
-    if(Utils.isSfBackend()){
-      dateFrom = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByMilliSec(Utils.unixepochToTicks(sellIns[i].dateFrom))), "date");
-      dateThru = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByMilliSec(Utils.unixepochToTicks(sellIns[i].dateThru))), "date");
-    }
-    else{
-      dateFrom = Localization.localize(sellIns[i].dateFrom, "date");
-      dateThru = Localization.localize(sellIns[i].dateThru, "date");
-    }
+    dateFrom = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByMilliSec(Utils.unixepochToTicks(sellIns[i].dateFrom))), "date");
+    dateThru = Localization.localize(Utils.convertFullDate2Ansi(Utils.createDateByMilliSec(Utils.unixepochToTicks(sellIns[i].dateThru))), "date");
+
     sellIns[i].dateText = dateFrom + " - " + dateThru;
   }
 

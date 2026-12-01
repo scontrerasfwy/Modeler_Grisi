@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -49,7 +48,8 @@ function loadAsync(jsonParams){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    //Unwarp jsonParams
+
+//Unwarp jsonParams
 var phase;
 var mobilityRelevant;
 
@@ -61,11 +61,13 @@ var bCallIsReadOnly;
 var responsiblePKey;
 var orderId = "";
 var syncStatus;
+var isDSDMode = false;
+var documentType;
 
 var enableCancel = "1";
 var enableDelete = "1";
 var enableCopy = "1";
-
+var isVisitReadOnly = false;
 var index = 0;
 for (index in jsonParams.params) {
   switch (jsonParams.params[index].field) {
@@ -96,9 +98,17 @@ for (index in jsonParams.params) {
     case "syncStatus":
       syncStatus = jsonParams.params[index].value;
       break;
-    
+    case "isVisitReadOnly":
+      isVisitReadOnly = jsonParams.params[index].value;
+      break;
+    case "documentType":
+      documentType = jsonParams.params[index].value;
+      break;
   }
 }
+
+if(ApplicationContext.get('user').hasRole('TourUser')) 
+  isDSDMode = true;
 
 // Validations for additional parameters sent for deliveries, for others setting it to empty string
 if(Utils.isDefined(callStatus)){
@@ -117,8 +127,8 @@ if(!Utils.isDefined(sdoSubtype)){
 }
 var isResponsible = responsiblePKey === ApplicationContext.get('user').getPKey();
 
-if ((phase != "Initial" && phase != "HoldBack") || (mobilityRelevant === "0") || (sdoSubtype==="Delivery" && clbMainPKey != callPKey) || 
-    (sdoSubtype==="Delivery" && bCallIsReadOnly) || !isResponsible || syncStatus === BLConstants.Order.NOT_SYNCABLE){
+if ((phase != "Initial" && phase != "HoldBack") || (mobilityRelevant === "0") || (sdoSubtype===BLConstants.Order.DOCUMENT_TYPE_DELIVERY && clbMainPKey != callPKey) || 
+    (sdoSubtype===BLConstants.Order.DOCUMENT_TYPE_DELIVERY && bCallIsReadOnly) || !isResponsible || syncStatus === BLConstants.Order.NOT_SYNCABLE || (callStatus === "Planned" && isDSDMode)){
   enableCancel = "0";
 }
 
@@ -126,12 +136,12 @@ if (syncStatus === BLConstants.Order.NOT_SYNCABLE && orderId.startsWith("Local_"
   enableDelete = "1";
 }
 
-else if ((phase != "Initial") || (mobilityRelevant === "0") || (sdoSubtype==="Delivery" && clbMainPKey != callPKey)|| 
-         (sdoSubtype==="Delivery" && bCallIsReadOnly) || !isResponsible || (syncStatus === BLConstants.Order.NOT_SYNCABLE && !orderId.startsWith("Local_"))){
+else if ((phase != "Initial") || (mobilityRelevant === "0") || (sdoSubtype===BLConstants.Order.DOCUMENT_TYPE_DELIVERY && clbMainPKey != callPKey)|| 
+    (sdoSubtype===BLConstants.Order.DOCUMENT_TYPE_DELIVERY && bCallIsReadOnly) || !isResponsible || (syncStatus === BLConstants.Order.NOT_SYNCABLE && !orderId.startsWith("Local_") || (callStatus === "Planned" && isDSDMode)) || documentType === BLConstants.Order.DOCUMENT_TYPE_DELIVERY){
   enableDelete = "0";
 }
 
-if ((mobilityRelevant === "0") || (sdoSubtype==="Delivery")){
+if ((mobilityRelevant === "0") || (sdoSubtype===BLConstants.Order.DOCUMENT_TYPE_DELIVERY) || ((callStatus === "Planned" || callStatus === "Completed") && isDSDMode) || isVisitReadOnly || documentType === BLConstants.Order.DOCUMENT_TYPE_DELIVERY){
   enableCopy = "0";
 }
 
@@ -141,7 +151,7 @@ var contextMenuItemList = [];
 var menuEntry0 = {
   "id": "0000001",
   "actionImg": "ExecuteDarkGrey24",
-  "actionId": "Execute",
+  "actionId": "Open",
   "processEvent": "Execute",
   "actionEnabled": "1"
 };
@@ -169,12 +179,16 @@ var menuEntry3 = {
 
 contextMenuItemList.push(menuEntry0);
 contextMenuItemList.push(menuEntry1);
-contextMenuItemList.push(menuEntry2);
-contextMenuItemList.push(menuEntry3);
 
-this.addItems(contextMenuItemList);
+// Disabling Delete and Copy for Delivery Doc Type
+if(documentType !== BLConstants.Order.DOCUMENT_TYPE_DELIVERY) {
+  contextMenuItemList.push(menuEntry2);
+  contextMenuItemList.push(menuEntry3);
+}
 
-var items = this.getItemObjects();
+me.addItems(contextMenuItemList);
+
+var items = me.getItems();
 
 for (var i = 0; i < items.length; i++) {
   if (items[i].getActionEnabled() == "0") {
@@ -183,7 +197,7 @@ for (var i = 0; i < items.length; i++) {
   }
 }
 
-var result = when.resolve(this);
+var result = when.resolve(me);
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

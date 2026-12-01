@@ -42,30 +42,8 @@
               <Resource target="Spacer" type="Label" id="Spacer" defaultLabel="    " />
             </Bindings>
             <ItemListLayout>
-              <Default>
-                <Col width="0.5em" height="1.4em" layoutType="Image" bindingId="priority" />
-                <Col width="0.8em" height="1.4em" layoutType="Image" bindingId="IsRead" />
-                <Col width="7.9em">
-                  <Row layoutType="itemIdentifier" bindingId="Subject" />
-                  <Row layoutType="itemSecondary" bindingId="Category" />
-                </Col>
-                <Col width="3.7em">
-                  <Row layoutType="itemSecondary" bindingId="DueDate" />
-                </Col>
-              </Default>
               <Tablet>
                 <Default>
-                  <Col width="0.5em" height="1.4em" layoutType="Image" bindingId="priority" />
-                  <Col width="0.8em" height="1.4em" layoutType="Image" bindingId="IsRead" />
-                  <Col width="7.9em">
-                    <Row layoutType="itemIdentifier" bindingId="Subject" />
-                    <Row layoutType="itemSecondary" bindingId="Category" />
-                  </Col>
-                  <Col width="3.7em">
-                    <Row layoutType="itemSecondary" bindingId="DueDate" />
-                  </Col>
-                </Default>
-                <Apple>
                   <Col width="0.5em" height="1.4em" layoutType="Image" bindingId="priority" />
                   <Col width="0.7em" height="1.4em" layoutType="Image" bindingId="IsRead" />
                   <Col width="7.8em">
@@ -75,7 +53,7 @@
                   <Col width="3.9em">
                     <Row layoutType="itemSecondary" bindingId="DueDate" />
                   </Col>
-                </Apple>
+                </Default>
               </Tablet>
               <Phone>
                 <Default>
@@ -89,17 +67,6 @@
                     <Row layoutType="itemSecondary" bindingId="DueDate" />
                   </Col>
                 </Default>
-                <Apple>
-                  <Col width="0.5em" height="1.4em" layoutType="Image" bindingId="priority" />
-                  <Col width="1em" height="1.4em" layoutType="Image" bindingId="IsRead" />
-                  <Col width="8em">
-                    <Row layoutType="itemIdentifier" bindingId="Subject" />
-                    <Row layoutType="itemSecondary" bindingId="Category" />
-                  </Col>
-                  <Col width="3.5em">
-                    <Row layoutType="itemSecondary" bindingId="DueDate" />
-                  </Col>
-                </Apple>
               </Phone>
             </ItemListLayout>
           </Items>

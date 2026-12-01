@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeCreateAsync
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Cash' module no longer used 
  */
 function beforeCreateAsync(context){
     var me = this;
@@ -49,7 +49,7 @@ function beforeCreateAsync(context){
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    var jParams;
+var jParams;
 var jQuery;
 
 me.beginEdit();
@@ -71,10 +71,10 @@ me.setSalesOrg(user.getBoUserSales().getSalesOrg());
 var runningTourPKey = " ";
 var etpWarehousePKey = " ";
 
-if (Utils.isDefined(ApplicationContext.get("currentTourPKey"))) {
+/* if (Utils.isDefined(ApplicationContext.get("currentTourPKey"))) {
   runningTourPKey = ApplicationContext.get("currentTourPKey");
 
-  var runningTour = ApplicationContext.get("currentTour");
+  var runningTour = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR);
 
   if (Utils.isEmptyString(me.getEtpWarehousePKey())) {
     if (Utils.isDefined(runningTour)) {
@@ -82,7 +82,7 @@ if (Utils.isDefined(ApplicationContext.get("currentTourPKey"))) {
     }
     me.setEtpWarehousePKey()(etpWarehousePKey);
   }
-}
+} */
 me.setTmgMainPKey(runningTourPKey);
 
 me.endEdit();
@@ -95,7 +95,15 @@ var promise = Facade.loadLookupsAsync(jsonParams)
 
     return BoFactory.loadObjectByParamsAsync(
       BO_ORDERMETA,
-      me.getQueryBy("pKey", me.getSdoMetaPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getSdoMetaPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (object) {
@@ -109,7 +117,7 @@ var promise = Facade.loadLookupsAsync(jsonParams)
     }
 
     if (
-      me.getDocumentType() == "CashCheckIn" ||
+      me.getDocumentType() == BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_IN  ||
       me.getDocumentType() == "Expenses"
     ) {
       me.setDebitCredit("Credit");
@@ -120,7 +128,15 @@ var promise = Facade.loadLookupsAsync(jsonParams)
     me.setWfeWorkflowPKey(me.getBoCashMeta().getWfeWorkflowPKey());
     return BoFactory.loadObjectByParamsAsync(
       "BoWorkflow",
-      me.getQueryBy("pKey", me.getWfeWorkflowPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getWfeWorkflowPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (boWorkflow) {
@@ -142,7 +158,15 @@ var promise = Facade.loadLookupsAsync(jsonParams)
 
     return BoFactory.loadObjectByParamsAsync(
       "LuInitialAndNextState",
-      me.getQueryBy("wfeWorkflowPKey", me.getWfeWorkflowPKey())
+      {
+        params: [
+          {
+            field: "wfeWorkflowPKey",
+            value: me.getWfeWorkflowPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luInitialAndNextState) {
@@ -169,7 +193,15 @@ var promise = Facade.loadLookupsAsync(jsonParams)
 
     return BoFactory.loadObjectByParamsAsync(
       LU_USER,
-      me.getQueryBy("pKey", me.getResponsiblePKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getResponsiblePKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luResponsible) {
@@ -177,7 +209,15 @@ var promise = Facade.loadLookupsAsync(jsonParams)
 
     return BoFactory.loadObjectByParamsAsync(
       LU_USER,
-      me.getQueryBy("pKey", me.getOwnerPKey())
+      {
+        params: [
+          {
+            field: "pKey",
+            value: me.getOwnerPKey(),
+            operator: "EQ"
+          }
+        ]
+      }
     );
   })
   .then(function (luOwner) {
@@ -208,7 +248,7 @@ var promise = Facade.loadLookupsAsync(jsonParams)
     }
 
     if (
-      me.getDocumentType() === "CashCheckIn" ||
+      me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_IN  ||
       me.getDocumentType() == "Expenses"
     ) {
       var jsonQuery = {};

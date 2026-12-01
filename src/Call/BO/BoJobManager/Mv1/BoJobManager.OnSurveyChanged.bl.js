@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function onSurveyChanged
@@ -40,6 +39,7 @@
  * @async
  * @namespace CORE
  * @param {Object} handlerParams
+ * @description Handles survey changes in BoJobManager, updating survey status, and performing necessary actions based on survey changes.
  * @returns promise
  */
 function onSurveyChanged(handlerParams){
@@ -87,7 +87,6 @@ for (var i = 0; i < handlerParams.modified.length; i++) {
         "displayColumnName" : columnName,
         "measureType" : measureType
       });
-
       if (surveyColumns.length > 0) {
         isMatrixSurveyColumn = true;
         surveyColumn = surveyColumns[0];
@@ -332,7 +331,6 @@ for (var i = 0; i < handlerParams.modified.length; i++) {
       });
       var productList = me.getLoCurrentSurveyProducts().getItemsByParam({"prdMainPKey" : prdMainPKey, "posId" : posId});
       var posList = me.getLoPOS().getItemsByParam({"posId" : posId});
-
       if (loSurveyItems.length > 0) {
         //Set Done Flage and Value for all identical Surveys
         for (var idxSurvey = 0; idxSurvey < loSurveyItems.length; idxSurvey++) {
@@ -348,7 +346,6 @@ for (var i = 0; i < handlerParams.modified.length; i++) {
             var prdPOSContentPKey = pos.getPosContentPKey();
             me.assimilateSurvey(survey, listed, planned, prdPOSContentPKey);
           }
-
           survey.setDone("1");
           survey.setValue(value);
           //Check if Survey is MatrixSurvey and set to unmodified, to not save it

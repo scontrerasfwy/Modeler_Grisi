@@ -292,12 +292,14 @@
         <Parameters>
           <Input name="includeLists" type="Literal" value="1" />
         </Parameters>
-        <TransitionTo action="setOnlyOpenFilterAfterComplete" />
+        <TransitionTo action="GetOverviewListWithFilter" />
       </Action>
-      <Action name="setOnlyOpenFilterAfterComplete" actionType="LOGIC" call="ProcessContext::OverviewList.setOnlyOpenFilterAfterComplete">
+      <Action name="GetOverviewListWithFilter" actionType="LOAD" type="LoToDoOverview">
         <Parameters>
-          <Input name="todoDetail" value="ProcessContext::TodoDetail" />
+          <Input name="asoName" value="AsoToDoOverview" type="Literal" />
+          <Input name="teamList" value="ProcessContext::TeamList" />
         </Parameters>
+        <Return name="ProcessContext::OverviewList" />
       </Action>
       <!-- 1. Save and reload Todo with marking -->
       <Action name="SaveReloadLoToDoWithMarking" actionType="SAVE">

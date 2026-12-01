@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function createAttrMappingProductCheckIn
@@ -39,7 +38,9 @@
  * @kind businessobject
  * @namespace CORE
  * @returns attributes
+ * @description creates a map of attributes to be displayed/stored as part of Signature summary for ProductCheckIn Signature Template.
  */
+
 function createAttrMappingProductCheckIn(){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -50,58 +51,50 @@ function createAttrMappingProductCheckIn(){
     
 var attributes = Utils.createDictionary();
 var ref = this.getReferenceObject();
-var tour = ApplicationContext.get('currentTour');
+var tour = ApplicationContext.get(BLConstants.APPCTX.DSD.CURRENT_TOUR);
 
-var tourId;
+var tourName;
 var warehouse;
+var actualAmount;
+var currency;
 var date;
-var time;
-var lineItems;
-var oAmount;
-var aAmount;
-var difference;
+
+if (Utils.isDefined(ref.getReleaseTime) && Utils.isDefined(ref.getReleaseTime()) && ref.getBoOrderTemplate().getCaptureReleaseTime() == "1") {  
+  date = Localization.localize(ref.getReleaseTime(), "dateTime");
+}
 
 if (tour) {
-  tourId = tour.getId();
+  tourName = tour.getName();
 }
 
-if (ref.getLuEtpWarehouse) {
-  warehouse = ref.getLuEtpWarehouse().getText();
+if (Utils.isDefined(ref.getLuTourEndWarehouse())) {
+  warehouse = ref.getLuTourEndWarehouse().getDescription();
 }
 
-if (ref.getCommitDate) {  
-  date = Localization.localize(ref.getCommitDate(), "date");
+if (Utils.isDefined(ref.getTotalValue())) {  
+  actualAmount = Localization.localize(ref.getTotalValue().toFixed(2), "number");
 }
 
-//if (ref.getReleaseTime) {
-// Set to Current Time
-time = Localization.localize(Utils.createDateNow(), "time");
-//}
 
-if (ref.getLoItems) {  
-  lineItems = ref.getLoItems().getItemObjects().length;
+if (ApplicationContext.get('user') && ApplicationContext.get('user').getCurrency()) {  
+  currency = Utils.getToggleText("DomCurrency", ApplicationContext.get('user').getCurrency(), false);
 }
 
-if (ref.getBookInventoryValue) {  
-  oAmount = Localization.localize(ref.getBookInventoryValue().toFixed(2), "number");
+if (!Utils.isEmptyString(date)) {
+  attributes.add("Date", date);
 }
 
-if (ref.getGrossTotalValueReceipt) {  
-  aAmount = Localization.localize(ref.getGrossTotalValueReceipt().toFixed(2), "number");
+if(!Utils.isEmptyString(tourName)){
+  attributes.add("TourName", tourName);
 }
 
-if (ref.getAmountDifference) {  
-  difference = Localization.localize(ref.getAmountDifference().toFixed(2), "number");
-}  
+if(!Utils.isEmptyString(warehouse)){  
+  attributes.add("Warehouse", warehouse);
+}
 
-attributes.add("TourId", tourId);
-attributes.add("Warehouse", warehouse);
-attributes.add("Date", date);
-attributes.add("Time", time);
-attributes.add("LineItems", lineItems);
-attributes.add("oAmount", oAmount);
-attributes.add("aAmount", aAmount);
-attributes.add("Difference", difference);
+if(!Utils.isEmptyString(actualAmount) && !Utils.isEmptyString(currency)){
+  attributes.add("aAmount", actualAmount+" "+currency);
+}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

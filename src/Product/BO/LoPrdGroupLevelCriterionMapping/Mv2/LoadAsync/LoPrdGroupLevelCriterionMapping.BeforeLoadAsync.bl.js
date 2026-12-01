@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -56,58 +55,27 @@ var item2;
 var item3;
 var item4;
 
-if (Utils.isSfBackend()){
-  item0 = {
-    "groupLevel": "Category",
-    "criterion": "Criterion_1_Product_Code__c"
-  };
+item0 = {
+  "groupLevel": "Category",
+  "criterion": "Criterion_1_Product_Code__c"
+};
+item1 = {
+  "groupLevel": "SubCategory",
+  "criterion": "Criterion_2_Product_Code__c"
+};
+item2 = {
+  "groupLevel": "Brand",
+  "criterion": "Criterion_3_Product_Code__c"
+};
+item3 = {
+  "groupLevel": "Flavor",
+  "criterion": "Criterion_4_Product_Code__c"
+};
+item4 = {
+  "groupLevel": "Package",
+  "criterion": "Criterion_5_Product_Code__c"
+};
 
-  item1 = {
-    "groupLevel": "SubCategory",
-    "criterion": "Criterion_2_Product_Code__c"
-  };
-
-  item2 = {
-    "groupLevel": "Brand",
-    "criterion": "Criterion_3_Product_Code__c"
-  };
-
-  item3 = {
-    "groupLevel": "Flavor",
-    "criterion": "Criterion_4_Product_Code__c"
-  };
-
-  item4 = {
-    "groupLevel": "Package",
-    "criterion": "Criterion_5_Product_Code__c"
-  };
-}
-else {
-  item0 = {
-    "groupLevel": "Category",
-    "criterion": "Criterion1"
-  };
-
-  item1 = {
-    "groupLevel": "SubCategory",
-    "criterion": "Criterion2"
-  };
-
-  item2 = {
-    "groupLevel": "Brand",
-    "criterion": "Criterion3"
-  };
-
-  item3 = {
-    "groupLevel": "Flavor",
-    "criterion": "Criterion4"
-  };
-
-  item4 = {
-    "groupLevel": "Package",
-    "criterion": "Criterion5"
-  };
-}
 
 var listItems = [];
 listItems.push(item0);

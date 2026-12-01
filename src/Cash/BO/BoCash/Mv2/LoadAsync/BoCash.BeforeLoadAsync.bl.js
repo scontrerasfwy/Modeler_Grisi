@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function beforeLoadAsync
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Cash' module no longer used 
  */
 function beforeLoadAsync(context){
     var me = this;
@@ -83,7 +83,15 @@ var promise = Facade.getObjectAsync(BO_CASH, jsonQuery).then(
     if (Utils.isDefined(lookups)){
       me.assignLookups(lookups);
     }
-    return BoFactory.loadObjectByParamsAsync(BO_ORDERMETA, me.getQueryBy("pKey", me.getSdoMetaPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_ORDERMETA, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getSdoMetaPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boOrderMeta) {
     if (Utils.isDefined(boOrderMeta)) {
@@ -118,7 +126,15 @@ var promise = Facade.getObjectAsync(BO_CASH, jsonQuery).then(
       }
     }
 
-    return BoFactory.loadObjectByParamsAsync(BO_WORKFLOW, me.getQueryBy("pKey", me.getWfeWorkflowPKey()));
+    return BoFactory.loadObjectByParamsAsync(BO_WORKFLOW, {
+      params: [
+        {
+          field: "pKey",
+          value: me.getWfeWorkflowPKey(),
+          operator: "EQ"
+        }
+      ]
+    });
   }).then(
   function (boWorkflow) {
     if (Utils.isDefined(boWorkflow)) {
@@ -138,7 +154,15 @@ var promise = Facade.getObjectAsync(BO_CASH, jsonQuery).then(
   }).then(
   function (sysReleaseProcessPKey) {   
     if(!Utils.isEmptyString(sysReleaseProcessPKey)){
-      return BoFactory.loadListAsync("LoSysReleaseProcessStep", me.getQueryBy("sysReleaseProcessPKey", sysReleaseProcessPKey));
+      return BoFactory.loadListAsync("LoSysReleaseProcessStep", {
+        params: [
+          {
+            field: "sysReleaseProcessPKey",
+            value: sysReleaseProcessPKey,
+            operator: "EQ"
+          }
+        ]
+      });
     }else{
       return undefined;
     }
@@ -160,7 +184,7 @@ var promise = Facade.getObjectAsync(BO_CASH, jsonQuery).then(
   }).then(
   function () {
 
-    if(me.getDocumentType() === "CashCheckIn"){
+    if(me.getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_CASH_CHECK_IN ){
       var jsonQuery = {};
       var jsonParams = [];
 

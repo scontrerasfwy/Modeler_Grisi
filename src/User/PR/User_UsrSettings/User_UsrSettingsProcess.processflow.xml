@@ -1,11 +1,10 @@
-<Process name="User::UsrSettingsProcess" defaultAction="LoadUserSettings_Decision" schemaVersion="0.0.0.5">
+<Process name="User::UsrSettingsProcess" defaultAction="LoadUserSettingsOnDemand" schemaVersion="0.0.0.5">
   <Entry>
     <ProcessContext>
       <Declarations>
         <Declaration name="callMetaLookup" type="LuCallMeta" />
         <Declaration name="callMetaPKey" type="DomPKey" />
         <Declaration name="currentTabPage" type="String" />
-        <Declaration name="IsSfBackend" type="String" />
       </Declarations>
     </ProcessContext>
     <EntryActions>
@@ -15,24 +14,20 @@
         </Parameters>
         <Return name="ProcessContext::callMetaLookup" />
       </Action>
-      <Action name="SetSfBackend_Logic" actionType="LOGIC" call="Utils.isSfBackend">
-        <Return name="ProcessContext::IsSfBackend" />
-      </Action>
     </EntryActions>
   </Entry>
   <Body>
     <Actions>
-      <Action name="LoadUserSettings_Decision" actionType="DECISION" parameter="ProcessContext::IsSfBackend">
-        <Case value="true" action="LoadUserSettingsOnDemand" />
-        <CaseElse action="ShowView" />
-      </Action>
       <Action actionType="LOGIC" name="LoadUserSettingsOnDemand" call="ApplicationContext::User.boUserSettings.loadOnDemand">
         <Parameters>
           <Input name="pKey" value="ApplicationContext::User" />
         </Parameters>
+        <TransitionTo action="SetEARights" />
+      </Action>
+      <Action actionType="LOGIC" name="SetEARights" call="ApplicationContext::User.boUserSettings.setEARights">
         <TransitionTo action="ShowView" />
       </Action>
-      <Action actionType="View" name="ShowView">
+      <Action actionType="VIEW" name="ShowView">
         <UIDescription>User::UsrSettingsUI</UIDescription>
         <Events>
           <Event name="OpenCallMetaLookup" action="OpenCallMetaLookup" />

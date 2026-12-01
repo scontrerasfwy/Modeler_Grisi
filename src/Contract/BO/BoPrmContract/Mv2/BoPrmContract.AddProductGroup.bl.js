@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function addProductGroup
@@ -69,7 +68,15 @@ if (existingProducts.length > 0)
 
 if(!Utils.isDefined(liProduct))
 {
-  promise = BoFactory.loadObjectByParamsAsync("LuProductGroup", me.getQueryBy('pKey', productGroupPKey)).then(
+  promise = BoFactory.loadObjectByParamsAsync("LuProductGroup", {
+    params: [
+      {
+        field: "pKey",
+        value: productGroupPKey,
+        operator: "EQ"
+      }
+    ]
+  }).then(  
     function(luProductGroup){
       var pKey = PKey.next();
       var liProduct = {
@@ -95,7 +102,7 @@ if(!Utils.isDefined(liProduct))
         "objectStatus": STATE.NEW | STATE.DIRTY
       };
 
-      me.getLoPrmCttProducts().addObjectItems([liProduct]);
+      me.getLoPrmCttProducts().addItems([liProduct]);
       me.getLoPrmCttProducts().sortList();
       me.getLoPrmCttProducts().setCurrentByPKey(pKey);
       me.getLuPrmCttTacticProductCount().setProductCount(me.getLuPrmCttTacticProductCount().getProductCount() + 1);  // SF/CASDIFF: set and validate does not exist in CGCloud

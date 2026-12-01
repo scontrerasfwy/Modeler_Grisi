@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function isDateBetween
@@ -42,6 +41,7 @@
  * @param {String} start
  * @param {String} end
  * @returns result
+ * @description this function checks if a given date is defined and falls within a specified start and end date range, returning "1" if true, otherwise "0".
  */
 function isDateBetween(date, start, end){
     var me = this;
@@ -51,10 +51,10 @@ function isDateBetween(date, start, end){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
+/* if(Utils.isDefined(ApplicationContext.get('currentTourPKey')) && !Utils.isEmptyString(ApplicationContext.get('currentTourPKey')) &&
    Utils.isDefined(ApplicationContext.get('currentTourStatus')) && ApplicationContext.get('currentTourStatus') === "Running"){
  return "0"; 
-}
+} */
 
 var result = Utils.isDefined(start) && Utils.isDefined(end) && Utils.isDefined(date) ? "1" : "0";
 

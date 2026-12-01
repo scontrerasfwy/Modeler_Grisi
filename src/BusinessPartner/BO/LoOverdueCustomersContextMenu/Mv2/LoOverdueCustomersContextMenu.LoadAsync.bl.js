@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -53,10 +52,6 @@ function loadAsync(context){
 var contextMenuItemList = [];
 var newParams  = context.jsonQuery;
 
-if (Utils.isOldParamsFormat(context.jsonQuery)) {
-  newParams = Utils.convertDsParamsOldToNew(context.jsonQuery);
-  context.jsonQuery = newParams;
-} 
 
 var menuEntry0 = {
   "id" : "0000001",
@@ -67,9 +62,9 @@ var menuEntry0 = {
   "actionEnabled" : "1"
 };
 
-if(ApplicationContext.get('user').hasRole('TourUser')) {
+if(ApplicationContext.get('runningInDSDMode')) {
 
-  //check if no tour in context
+/*   //check if no tour in context
   if(!Utils.isDefined(ApplicationContext.get('currentTourPKey')) || Utils.isEmptyString(ApplicationContext.get('currentTourPKey'))) {
     menuEntry0.actionEnabled = "0";
   }
@@ -77,7 +72,9 @@ if(ApplicationContext.get('user').hasRole('TourUser')) {
   //check status of tour in context - if != Running -> false
   else if(!Utils.isDefined(ApplicationContext.get('currentTourPKey')) || ApplicationContext.get('currentTourStatus') !== "Running") {
     menuEntry0.actionEnabled = "0";
-  }
+  } */
+
+  menuEntry0.actionEnabled = "0";
 }
 
 contextMenuItemList.push(menuEntry0);

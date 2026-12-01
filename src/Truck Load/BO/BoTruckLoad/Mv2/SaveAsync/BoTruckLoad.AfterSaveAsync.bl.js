@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterSaveAsync
@@ -42,6 +41,7 @@
  * @param {Object} result
  * @param {Object} context
  * @returns promise
+ * @deprecated 'Truck Load' module no longer used 
  */
 function afterSaveAsync(result, context){
     var me = this;
@@ -68,11 +68,11 @@ if (me.getMode() !== "ReviewStock") {
 
   var syncOption = me.getBoOrderMeta().getSyncOptions();
 
-  if (me.getPhase() === "Released" && Utils.isEmptyString(me.getInwardTransferDocumentPKey()) && syncOption == "Release" || syncOption == "ReleaseCancel") {
+  if (me.getPhase() === "Released" && Utils.isEmptyString(me.getInwardTransferDocumentPKey()) && syncOption == BLConstants.SYNC.SYNC_OPTION_RELEASE || syncOption == BLConstants.SYNC.SYNC_OPTION_RELEASE_CANCEL) {
     deferreds.push(Facade.startBackgroundReplication());
   }
 
-  if (me.getPhase() === "Canceled" && syncOption == "Cancel" || syncOption == "ReleaseCancel") {
+  if (me.getPhase() === "Canceled" && syncOption == BLConstants.SYNC.SYNC_OPTION_CANCEL || syncOption == BLConstants.SYNC.SYNC_OPTION_RELEASE_CANCEL) {
     deferreds.push(Facade.startBackgroundReplication());
   }
 

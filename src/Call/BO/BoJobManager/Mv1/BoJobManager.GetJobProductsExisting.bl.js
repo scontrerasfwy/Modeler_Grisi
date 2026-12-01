@@ -31,12 +31,12 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function getJobProductsExisting
  * @this BoJobManager
  * @kind TODO_ADD_BUSINESS_OBJECT_TYPE
+ * @description Used to get job products for a given POS, for a completed visit
  * @async
  * @namespace CORE
  * @param {String} posId
@@ -125,10 +125,10 @@ if (loCurrentPOS.length > 0) {
                 }
               }
               else if (liSurveyColumn.getPresetting() === "TargetValue") {
-                if (currentJobProduct.svyFacingsDataWareHouseKey === "Facings" && valueHasDiscrepance(currentJobProduct.svyFacingsTargetValue !== currentJobProduct.svyFacings)) {
+                if (currentJobProduct.svyFacingsDataWareHouseKey === "Facings" && valueHasDiscrepance(currentJobProduct.svyFacingsTargetValue, currentJobProduct.svyFacings)) {
                   hasDiscrepance = "1";
                 }
-                else if (currentJobProduct.svyPriceDataWareHouseKey === "PriceSurvey" && valueHasDiscrepance(currentJobProduct.svyPriceTargetValue !== currentJobProduct.svyPrice)) {
+                else if (currentJobProduct.svyPriceDataWareHouseKey === "PriceSurvey" && valueHasDiscrepance(currentJobProduct.svyPriceTargetValue, currentJobProduct.svyPrice)) {
                   hasDiscrepance = "1";
                 }
               }
@@ -162,7 +162,7 @@ if (loCurrentPOS.length > 0) {
           var loProducts = liCurrentPOS.getSurveyProducts();
           loProducts.addItems(productList);
 
-          loProducts.SLO.orderBy({
+          loProducts.orderBy({
             "prdGroupId" : "ASC",
             "prdGroupText" : "ASC",
             "shortText":"ASC"
@@ -178,6 +178,9 @@ if (loCurrentPOS.length > 0) {
   else {
     promise = when.resolve(0);
   }
+}
+else {
+  promise = when.resolve(0);
 }
 
 function valueHasDiscrepance (value, referenceValue) {

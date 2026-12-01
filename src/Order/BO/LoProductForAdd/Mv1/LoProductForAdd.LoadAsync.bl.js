@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function loadAsync
@@ -41,6 +40,7 @@
  * @namespace CORE
  * @param {Object} jsonParams
  * @returns promise
+ * @description Function is loading LoProductForAdd and ads the asoName for advanced search.
  */
 function loadAsync(jsonParams){
     var me = this;
@@ -50,48 +50,28 @@ function loadAsync(jsonParams){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var loadPromise;
 var params = jsonParams.params;
-var filterByBpaAssortment;
-var customerPKey;
-var filterBySdoAssortment;
-var sdoMetaPKey;
 var considerListing;
-var commitDate;
 var listing;
 var listingWithModules;
-var addCond_ProductPKeys;
-var criterionAttribute;
 var hitClosedListing;
 var collectClosedListing;
 var useClosedListing;
-var considerPromotion;
-var useConsiderModule;
+var considerInventory;
+var filterCurrentInventory;
 var index = 0;
 
 for (index in params) {
 
   switch (params[index].field) {
-    case "filterByBpaAssortment":
-      filterByBpaAssortment = params[index].value;
-      break;
-    case "customerPKey":
-      customerPKey = params[index].value;
-      break;
-    case "filterBySdoAssortment":
-      filterBySdoAssortment = params[index].value;
-      break;
-    case "sdoMetaPKey":
-      sdoMetaPKey = params[index].value;
-      break;
+    case "filterCurrentInventory":
+      filterCurrentInventory = params[index].value;
+        break;
     case "considerListing":
       considerListing = params[index].value;
       break;
     case "useClosedListing":
       useClosedListing = params[index].value;
-      break;
-    case "commitDate":
-      commitDate = params[index].value;
       break;
     case "listing":
       listing = params[index].value;
@@ -99,51 +79,25 @@ for (index in params) {
     case "listingWithModules":
       listingWithModules = params[index].value;
       break;
-    case "addCond_ProductPKeys":
-      addCond_ProductPKeys = params[index].value;
-      break;
-    case "criterionAttribute":
-      criterionAttribute = params[index].value;
-      break;
-    case "considerPromotion":
-      considerPromotion = params[index].value;
-      break;
     case "hitClosedListing":
       hitClosedListing = params[index].value;
       break;
     case "collectClosedListing":
       collectClosedListing = params[index].value;
       break;
-    case "useConsiderModule":
-      useConsiderModule = params[index].value;
+    case "considerInventory":
+      considerInventory = params[index].value;
       break;
   }
 }
-var useMergeEngine = jsonParams.useMergeEngine;
 
-if (Utils.isCasBackend() || !useMergeEngine) {
-  // Load items from temporary table containing the merge result
-  loadPromise = Facade.getListAsync("LoProductForAdd", jsonParams);
-}
-else {
-  //Get merge engine parameters
-  var mergeEngineParams = me.getMEParams(filterByBpaAssortment, customerPKey, filterBySdoAssortment, sdoMetaPKey, considerListing,
-                                         listing, listingWithModules, commitDate, addCond_ProductPKeys, criterionAttribute, considerPromotion,
-                                         useClosedListing, hitClosedListing, collectClosedListing, useConsiderModule);
-
-  //Call merge engine
-  loadPromise = Facade.getMergedListAsync(mergeEngineParams);
-}
-
-var promise = loadPromise.then(
+var promise = Facade.getListAsync(LO_PRODUCTFORADD, jsonParams).then(
   function (items) {
     me.addItems(items);
     me.orderBy({"text1":"ASC"});
     if(considerListing == '1' && useClosedListing == '1') {
       me.setClosedListingFilter(listing, listingWithModules, hitClosedListing,collectClosedListing);
     }
-    // SF/CASDIF
-    if (Utils.isCasBackend()) {
       jsonParams.params.push({
         "field" : "listing",
         "value" : listing
@@ -152,49 +106,29 @@ var promise = loadPromise.then(
         "field" : "listingWithModules",
         "value" : listingWithModules
       });
-      jsonParams.params.push({
-        "field" : "hitClosedListing",
-        "value" : hitClosedListing
-      });
-      jsonParams.params.push({
-        "field" : "collectClosedListing",
-        "value" : collectClosedListing
-      });
-      jsonParams.params.push({
-        "field" : "considerListing",
-        "value" : considerListing
-      });
-      jsonParams.params.push({
-        "field" : "useClosedListing",
-        "value" : useClosedListing
-      });
-      jsonParams.params.push({
-        "field" : "asoName",
-        "value" : "AsoProductForAdd"
-      });
-      return me.addAsoInformation(jsonParams);
-    }
-    else if(!useMergeEngine && Utils.isSfBackend()) {
-      jsonParams.params.push({
-        "field" : "listing",
-        "value" : listing
-      });
-      jsonParams.params.push({
-        "field" : "listingWithModules",
-        "value" : listingWithModules
-      });
-      jsonParams.params.push({
-        "field" : "asoName",
-        "value" : "AsoProductForAdd"
-      });
-      return me.addAsoInformation(jsonParams);
-    }
-    else {
-      return when.resolve();
-    }
+      //do only show inventory filter in advanced search if
+      // DSD +
+      // Inventory is considered +
+      // Inventory Filter is not enabled
+      if(
+        ApplicationContext.get(BLConstants.APPCTX.DSD.DSDMODE) && 
+        considerInventory == '1' &&
+        filterCurrentInventory == '0'
+      ) {
+        jsonParams.params.push({
+          "field" : "asoName",
+          "value" : "AsoProductForAddDSD"
+        });
+      } else {
+        jsonParams.params.push({
+          "field" : "asoName",
+          "value" : "AsoProductForAdd"
+        });
+      }
+      return when.resolve(me.addAsoInformation(jsonParams));
   })
 .then(function() {
-  return me;
+  return when.resolve(me);
 });
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

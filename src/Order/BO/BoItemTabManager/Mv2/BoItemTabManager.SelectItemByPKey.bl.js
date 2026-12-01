@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function selectItemByPKey
@@ -141,21 +140,17 @@ if(Utils.isDefined(curItem)) {
     acl = me.getLoUnitOfMeasure().getACL();
     acl.removeRight(AclObjectType.PROPERTY, "modReason", AclPermission.VISIBLE);
 
-    if (me.getBoOrder().getDocumentType() === "Delivery") {
+    if (me.getBoOrder().getDocumentType() === BLConstants.Order.DOCUMENT_TYPE_DELIVERY) {
+      acl.addRight(AclObjectType.PROPERTY, "modReason", AclPermission.VISIBLE);
       if (Utils.isDefined(considerQtySuggestion) && considerQtySuggestion.getId() == "No") {
-        acl.removeRight(AclObjectType.PROPERTY, "targetQuantity", AclPermission.VISIBLE);
+        if(!ApplicationContext.get(BLConstants.APPCTX.DSD.DSDMODE))
+           acl.removeRight(AclObjectType.PROPERTY, "targetQuantity", AclPermission.VISIBLE);
         BindingUtils.refreshEARights();
       }
     }
 
     if (Utils.isDefined(curItem)) {
       var sdoItemMeta = me.getBoOrder().getBoOrderMeta().getLoOrderItemMetas().getItemByPKey(curItem.getSdoItemMetaPKey());
-
-      if (Utils.isDefined(sdoItemMeta)) {
-        if (Utils.isCasBackend() && me.getBoOrder().getBoOrderMeta().getConsiderItemModReason() == "1" && sdoItemMeta.getModReasonRequired() !== "NotReq") {
-          acl.addRight(AclObjectType.PROPERTY, "modReason", AclPermission.VISIBLE);
-        }
-      }
     }
 
   }).then(function() {
@@ -178,7 +173,15 @@ if(Utils.isDefined(curItem)) {
         return me.getBoCallCache();
       } 
       else {
-        return Facade.getObjectAsync("BoCall", me.getQueryBy("pKey", me.getBoOrder().getCallInContext_clbMainPKey()));
+        return Facade.getObjectAsync("BoCall", {
+          params: [
+            {
+              field: "pKey",
+              value: me.getBoOrder().getCallInContext_clbMainPKey(),
+              operator: "EQ"
+            }
+          ]
+        });
       }
     } 
     else {
@@ -189,12 +192,6 @@ if(Utils.isDefined(curItem)) {
       me.setBoCallCache(boCall);
     }
 
-    if (Utils.isDefined(boCall) && me.getBoOrder().getBoOrderMeta().getSdoSubType() === "Delivery") {
-      var bCallIsReadOnly = boCall.clbStatus === "Completed" || boCall.clbStatus === "Canceled";
-      if (bCallIsReadOnly) {
-        me.getBoOrder().getLoItems().getACL().removeRight(AclObjectType.PROPERTY, "modReason", AclPermission.EDIT);
-      }
-    }
     BindingUtils.refreshEARights();
     return me.getReasonCodesForItemMeta();
   }).then( function () {

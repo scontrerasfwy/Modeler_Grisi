@@ -31,7 +31,6 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> module: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
  * @function afterCreateAsync
@@ -55,7 +54,7 @@ var params = Utils.convertDsParamsOldToNew(context.jsonQuery);
 var documentTransactionType = params.documentTransactionType;
 
 // Set end of print message
-if(params.subType === "OrderEntry"){
+if(params.subType === BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY){
   switch(documentTransactionType){
     case "CashOrder":
     case "CreditOrder":
@@ -63,6 +62,12 @@ if(params.subType === "OrderEntry"){
       me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint1") + " (" +
                        Localization.resolve("Order_Print_EndOfPrint2") + " " +
                        Localization.localize(Utils.createDateNow(), "date") + ")");
+      break;
+    case "VanSalesCashInvoice":
+    case "VanSalesNoPaymentInvoice":
+      me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint3") + " (" +
+                        Localization.resolve("Order_Print_EndOfPrint2") + " " +
+                        Localization.localize(Utils.createDateNow(), "date") + ")");
       break;
   }
 }  else if  (params.subType === "Invoice"){
@@ -80,16 +85,25 @@ if(params.subType === "OrderEntry"){
                        Localization.localize(Utils.createDateNow(), "date") + ")");
       break;
   }
-}  else if (params.subType === "Delivery" && params.reportPolicy === "Confirmation"){
-  me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint1") + " (" +
-                   Localization.resolve("Order_Print_EndOfPrint2") + " " +
-                   Localization.localize(Utils.createDateNow(), "date") + ")");
+}  else if (params.subType === BLConstants.Order.DOCUMENT_TYPE_DELIVERY){
+  switch(documentTransactionType) {
+    case "CashInvoice":
+    case "CreditInvoice":
+      me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint3") + " (" +
+      Localization.resolve("Order_Print_EndOfPrint2") + " " +
+      Localization.localize(Utils.createDateNow(), "date") + ")");
+      break;
+    default:
+      me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint1") + " (" +
+      Localization.resolve("Order_Print_EndOfPrint2") + " " +
+      Localization.localize(Utils.createDateNow(), "date") + ")");
+  }
 }
 
 if(Utils.isEmptyString(me.getEndOfPrint())){
   switch(params.subType){
-    case "OrderEntry":
-    case "Delivery":
+    case BLConstants.Order.DOCUMENT_TYPE_ORDER_ENTRY:
+    case BLConstants.Order.DOCUMENT_TYPE_DELIVERY:
       me.setEndOfPrint(Localization.resolve("Order_Print_EndOfPrint1") + " (" +
                        Localization.resolve("Order_Print_EndOfPrint2") + " " +
                        Localization.localize(Utils.createDateNow(), "date") + ")");

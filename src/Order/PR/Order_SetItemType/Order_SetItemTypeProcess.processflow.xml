@@ -10,12 +10,15 @@
         <Input name="OrderItemMetaList" type="LoOrderItemMetas" />
         <Input name="CurrentItemMeta" type="LiOrderItemMeta" />
         <Input name="scanSettings" type="BoItemSettings" />
+        <Input name="OrderDocumentType" type="DomSdoSubType" />
       </Parameters>
     </ProcessContext>
     <EntryActions>
+      <Action name="FilterItemMetas" actionType="LOGIC" call="ProcessContext::OrderItemMetaList.filterInvalidOrderItemMetas"></Action>
       <Action actionType="CREATE" name="LoadSettings" type="BoItemSettings">
         <Parameters>
           <Input name="currentItemMeta" value="ProcessContext::CurrentItemMeta.pKey" />
+          <Input name="orderItemMetaList" value="ProcessContext::OrderItemMetaList" />
           <Input name="currentScanIncrementQuantity" value="ProcessContext::scanSettings.currentScanIncrementQuantity" />
           <Input name="barcodeScanBehavior" value="ProcessContext::scanSettings.barcodeScanBehavior" />
           <Input name="scanBehavior" value="ProcessContext::scanSettings.uoMScanBehavior" />
@@ -27,7 +30,7 @@
   </Entry>
   <Body>
     <Actions>
-      <Action actionType="View" name="ShowView">
+      <Action actionType="VIEW" name="ShowView">
         <UIDescription>Order::SetItemTypeUI</UIDescription>
         <Events>
           <Event name="itemMetaLookup" action="SetActiveFilterBeforeOrderMetaLookup" />
@@ -70,7 +73,7 @@
         <Parameters>
           <Input name="value" value="ProcessContext::boItemSettings.luOrderItemMeta.scanIncrementQuantity" />
         </Parameters>
-        <Return name="ProcessContext::CurrentScanIncrementQuantity" />
+        <Return name="ProcessContext::boItemSettings.currentScanIncrementQuantity" />
       </Action>
       <!-- End action -->
       <Action actionType="END" name="EndSetItemType">
