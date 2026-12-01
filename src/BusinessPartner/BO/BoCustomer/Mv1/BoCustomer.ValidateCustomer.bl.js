@@ -54,26 +54,169 @@ The customer Name must not be empty.
 The Id must be unique within the sales organization. 
 */
 
-if (Utils.isEmptyString(me.getName().trim()))
-{
-  messageCollector.add({
-    "level": "error", 
-    "objectClass": "BoCustomer", 
-    "messageID": "CasBpaMainCustomerNameMustNotBeEmpty",
-    "messageParams": {}
-  });
+/*
+     * CUSTOM GRISI
+     * Sales Org 0003 no ejecuta las validaciones custom de Customer
+     */
+    var salesOrg = null;
+
+    try {
+        salesOrg = ApplicationContext.get('user')
+            .getBoUserSales()
+            .getSalesOrg();
+    } catch (e) {
+        // Si no podemos determinar Sales Org,
+        // mantenemos el comportamiento actual.
+        salesOrg = null;
+    }
+
+    if (salesOrg !== "0003") {
+
+      var emailvalidate = me.getEmail1();
+      if (me.getEmailEditable() == '1' && !Utils.isEmptyString(emailvalidate) && !SalesforceTools.isValidEmail(emailvalidate))
+      {
+        messageCollector.add({
+          "level": "error", 
+          "objectClass": "BoContactPartner", 
+          "messageID": "CasBpaMainContactPartnerEmailInvalid",
+          "messageParams": {}
+        });
+      }
+
+      var phone1Val = me.getPhone1();
+      if (!Utils.isEmptyString(phone1Val)) {
+        if (/^[0-9]{1,10}$/.test(+phone1Val) && phone1Val.length == 10) {
+        } else {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer", 
+            "messageID": "CasCustomerTel1",
+            "messageParams": {}
+          });
+        }
+      }
+
+      var telefono2Val = me.getTelefono2();
+      if (!Utils.isEmptyString(telefono2Val)) {
+        if (/^[0-9]{1,10}$/.test(+telefono2Val) && telefono2Val.length == 10) {
+        } else {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer", 
+            "messageID": "CasCustomerTel2",
+            "messageParams": {}
+          });
+        }
+      }
+
+      var celularVal = me.getCelular();
+      if (!Utils.isEmptyString(celularVal)) {
+        if (/^[0-9]{1,10}$/.test(+celularVal) && celularVal.length == 10) {
+        } else {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCelular",
+            "messageParams": {}
+          });
+        }
+      }
+
+      var rfcVal = me.getRfc();
+      if (!Utils.isEmptyString(rfcVal)) {
+        if (rfcVal.length <= 13) {
+        } else {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerRfc",
+            "messageParams": {}
+          });
+        }
+      }
+
+      if (me.getBoBpaMeta().getId() == "Médico") {
+        var nombre = me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
+        var especialidad = me.especialidad != undefined ? Utils.isEmptyString(me.getEspecialidad().trim()) : true;
+        var pacientesPorSemana = me.pacientes_por_semana != undefined ? Utils.isEmptyString(me.getPacientes_por_semana().trim()) : true;
+        var honorarios = me.honorarios != undefined ? Utils.isEmptyString(me.getHonorarios().trim()) : true;
+        var cedulaProfesional = me.cedulaProfesional != undefined ? Utils.isEmptyString(me.getCedulaProfesional().trim()) : true;
+        var email1fd = me.email1 != undefined ? Utils.isEmptyString(me.getEmail1().trim()) : true;
+        if (nombre || especialidad || pacientesPorSemana || honorarios || cedulaProfesional || email1fd) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer", 
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      } else if (me.getBoBpaMeta().getId() == "Hospital") {
+        var tipoH = me.tipo_de_institucion != undefined ? Utils.isEmptyString(me.getTipo_de_institucion().trim()) : true;
+        var nombreH = me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
+        if (tipoH || nombreH ) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      } else if (me.getBoBpaMeta().getId() == "Farmacias Digrimex") {
+        var nombreFD = me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
+        var formato = me.formato_de_farmacia != undefined ? Utils.isEmptyString(me.getFormato_de_farmacia().trim()) : true;
+        var subtipoFarmacia = me.subtipoFarmacia != undefined ? Utils.isEmptyString(me.getSubtipoFarmacia().trim()) : true;
+        var tipoF = me.tipo != undefined ? Utils.isEmptyString(me.getTipo().trim()) : true; nombreFD ||formato || subtipoFarmacia || tipoF
+        if (nombreFD || formato || subtipoFarmacia || tipoF) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      } else if (me.getBoBpaMeta().getId() == "Farmacia Independiente") {
+        var nombreFarInd= me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
+        var territorioF1D = me.territorio != undefined ? Utils.isEmptyString(me.getTerritorio().trim()) : true;
+        if (nombreFarInd || territorioF1D) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      } else if (me.getBoBpaMeta().getId() == "Farmacia Farma") {
+        var nombreFIF= me.name != undefined ? Utils.isEmptyString(me.getName().trim()) : true;
+        var cadenaF1 = me.grupo_Cadena != undefined ? Utils.isEmptyString(me.getGrupo_Cadena().trim()) : true;
+        var territorioF1 = me.territorio != undefined ? Utils.isEmptyString(me.getTerritorio().trim()) : true;
+        if (nombreFIF ||cadenaF1 || territorioF1) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      } 
+
+      if (!Utils.isEmptyString(me.getName().trim())) {
+        var street01 = me.loCustomerAddress.current.street != undefined ? Utils.isEmptyString(me.getLoCustomerAddress().getCurrent().getStreet().trim()) : true;
+        var zipCode01 = me.loCustomerAddress.current.zipCode != undefined ? Utils.isEmptyString(me.getLoCustomerAddress().getCurrent().getZipCode().trim()) : true;
+        var city01 = me.loCustomerAddress.current.city != undefined ? Utils.isEmptyString(me.getLoCustomerAddress().getCurrent().getCity().trim()) : true;
+        var countryState01 = me.loCustomerAddress.current.countryState != undefined ? Utils.isEmptyString(me.getLoCustomerAddress().getCurrent().getCountryState().trim()) : true;
+        var colonia_custom01 = me.colonia_custom != undefined ? Utils.isEmptyString(me.getColonia_custom().trim()) : true;
+        if (street01 || zipCode01 || city01 || countryState01 || colonia_custom01) {
+          messageCollector.add({
+            "level": "error",
+            "objectClass": "BoCustomer",
+            "messageID": "CasCustomerCamposRequeridos",
+            "messageParams": {}
+          });
+        }
+      }
+
 }
 
-var email1 = me.getEmail1();
-if (me.getEmailEditable() == '1' && !Utils.isEmptyString(email1) && !SalesforceTools.isValidEmail(email1))
-{
-  messageCollector.add({
-    "level": "error", 
-    "objectClass": "BoCustomer", 
-    "messageID": "CasBpaMainCustomerEmailInvalid",
-    "messageParams": {}
-  });
-}
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

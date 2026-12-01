@@ -24,62 +24,70 @@
                 <Resource target="text" type="Label" id="MapId" defaultLabel="Map" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
+            <!--Account Harmonization: obsolete
+            <Tab tabName="OpeningHours" backendSystem="both">
+              <Bindings>
+                <Resource target="image" type="Image" id="ClockGrey24" defaultImage="ClockGrey24" bindingMode="ONE_TIME" />
+                <Resource target="text" type="Label" id="OpeningHoursId" defaultLabel="OpeningHours" bindingMode="ONE_TIME" />
+              </Bindings>
+            </Tab>
+            Account Harmonization: obsolete-->
             <!-- Open Hours Tab -->
-            <Tab tabName="OpenHours" backendSystem="both">
+            <!-- <Tab tabName="OpenHours" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="ClockGrey24" defaultImage="ClockGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="OpenHoursId" defaultLabel="Open Hours" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
+            </Tab> -->
             <Tab tabName="Contact" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="UserGrey24" defaultImage="UserGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="ContactId" defaultLabel="Contact" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
-            <Tab tabName="Revenue" backendSystem="both">
+            <!-- <Tab tabName="Revenue" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="DollarGrey24" defaultImage="DollarGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="SalesId" defaultLabel="Sales" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
-            <Tab tabName="POS" backendSystem="both">
+            </Tab> -->
+            <!-- <Tab tabName="POS" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="ShelfGrey24" defaultImage="ShelfGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="POSId" defaultLabel="POS" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
+            </Tab> -->
             <Tab tabName="Call" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="SuitcaseGrey24" defaultImage="SuitcaseGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="CallOverviewId" defaultLabel="Call" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
-            <Tab tabName="Roles" backendSystem="both">
+            <!-- <Tab tabName="Roles" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="UserClipboardGrey24" defaultImage="UserClipboardGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="BpaRolesId" defaultLabel="Roles" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
-            <Tab tabName="ListingClassification" backendSystem="sf">
+            </Tab> -->
+            <!-- <Tab tabName="ListingClassification" backendSystem="sf">
               <Bindings>
                 <Resource target="image" type="Image" id="ListingClassification" defaultImage="ListingClassification" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="ListingClassificationId" defaultLabel="Listing Classification" bindingMode="ONE_TIME" />
                 <Binding type="Visible" target="Visible" call="ProcessContext::CustomerDetail.getTabVisibility" />
               </Bindings>
-            </Tab>
-            <Tab tabName="Relations" backendSystem="both">
+            </Tab> -->
+            <!-- <Tab tabName="Relations" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="ConnectionGrey24" defaultImage="ConnectionGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="RelationsId" defaultLabel="Relations" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
-            <Tab tabName="Attachments" backendSystem="both">
+            </Tab> -->
+            <!-- <Tab tabName="Attachments" backendSystem="both">
               <Bindings>
                 <Resource target="image" type="Image" id="ClipGrey24" defaultImage="ClipGrey24" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="AttachmentId" defaultLabel="Attachments" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
+            </Tab> -->
           </Items>
           <Events>
             <ItemSelectedEvent event="tabSelected" storeTabNameIn="currentTabName" />
@@ -91,6 +99,7 @@
           <MenuItems>
             <MenuItem directlyVisible="false" itemId="UpdateGeoCoordinates">
               <Bindings>
+                <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showUpdateCustomerLocation" bindingMode="ONE_WAY"/>
                 <Resource target="Text" type="Label" id="UpdateGeoCoordinatesId" defaultLabel="Update Location" />
                 <Resource target="Icon" type="Image" id="ArrowsDarkGrey24" defaultImage="ArrowsDarkGrey24" />
               </Bindings>
@@ -112,194 +121,744 @@
               </Events>
             </MenuItem>
           </MenuItems>
-          <GroupElement name="IdentificationGroup">
+
+          <GroupElement name="Informacion_General_Group">
             <Bindings>
-              <Resource target="Title" type="Label" id="IdentificationId" defaultLabel="Identification" />
+              <Resource target="Title" type="Label" id="Informacion_General_id" defaultLabel="Información General" />
             </Bindings>
-            <InputArea name="Id" disabled="true">
+            <InputArea name="Id" editable="false">
               <Bindings>
-                <Resource target="Label" type="Label" id="IdId" defaultLabel="Id" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.customerId" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="Id" id="IdId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.customerId" bindingMode="ONE_WAY" />
               </Bindings>
             </InputArea>
             <InputArea name="Name">
               <Bindings>
-                <Resource target="Label" type="Label" id="NameId" defaultLabel="Name" />
+                <Resource target="Label" type="Label" defaultLabel="Nombre *" id="NameId" />
                 <Binding target="Value" binding="ProcessContext::CustomerDetail.name" bindingMode="TWO_WAY" />
               </Bindings>
             </InputArea>
-            <InputArea name="SecondName">
+
+            <!-- <InputArea name="Fecha Nacimiento">
               <Bindings>
-                <Resource target="Label" type="Label" id="Name2Id" defaultLabel="Second Name" />
+                <Resource target="Label" type="Label" defaultLabel="Fecha Nacimiento" id="fecha_nacimiento" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.fecha_nacimiento" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+           
+            <SelectionBox name="Sexo">
+              <Bindings>
+                <Resource target="Label" type="Label" id="SexoId" defaultLabel="Sexo" />
+                <Binding target="DataSource" toggleId="DomCusSex" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.sexo" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+             <DatePickerField name="Fecha Nacimiento" dateVisible="true" timeVisible="false">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Fecha Nacimiento" id="fecha_nacimiento" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.fecha_nacimiento" bindingMode="TWO_WAY" />
+              </Bindings>
+            </DatePickerField>
+            <InputArea name="CedulaProfesional">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Cédula Profesional *" id="cedulaProfesional" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.cedulaProfesional" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+           
+
+            <SelectionBox name="Especialidad">
+              <Bindings>
+                <Resource target="Label" type="Label" id="EspecialidadID" defaultLabel="Especialidad *" />
+                <Binding target="DataSource" toggleId="DomCusEspecialidad" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.especialidad" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Sub Especialidad">
+              <Bindings>
+                <Resource target="Label" type="Label" id="subEspecialidadID" defaultLabel="Sub Especialidad" />
+                <Binding target="DataSource" toggleId="DomCusSubEspecialidad" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.sub_especialidad" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <SelectionBox name="Tipo de Institucion">
+              <Bindings>
+                <Resource target="Label" type="Label" id="Tipo_de_InstitucionID" defaultLabel="Tipo de Institución *" />
+                <Binding target="DataSource" toggleId="DomCusTipoInstitucion" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.tipo_de_institucion" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Tipo">
+              <Bindings>
+                <Resource target="Label" type="Label" id="tipoID" defaultLabel="Tipo *" />
+                <Binding target="DataSource" toggleId="DomCusTipo" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.tipo" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <SelectionBox name="Subtipo">
+              <Bindings>
+                <Resource target="Label" type="Label" id="subtipoID" defaultLabel="Subtipo *" />
+                <Binding target="DataSource" toggleId="DomCusSubtipo" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.subtipo" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <InputArea name="Brick">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Brick" id="brick" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.brick" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <SelectionBox name="Tipo de Persona">
+              <Bindings>
+                <Resource target="Label" type="Label" id="Tipo_de_PersonaID" defaultLabel="Tipo de Persona" />
+                <Binding target="DataSource" toggleId="DomCustTipoPersona" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.tipo_de_persona" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Pacientes por semana">
+              <Bindings>
+                <Resource target="Label" type="Label" id="PacientesporsemanaID" defaultLabel="Pacientes por semana *" />
+                <Binding target="DataSource" toggleId="DomCusPacientesXsemana" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.pacientes_por_semana" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Honorarios">
+              <Bindings>
+                <Resource target="Label" type="Label" id="HonorariosID" defaultLabel="Honorarios *" />
+                <Binding target="DataSource" toggleId="DomCusHonorarios" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.honorarios" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Nivel de Influencia">
+              <Bindings>
+                <Resource target="Label" type="Label" id="NiveldeInfluenciaID" defaultLabel="Nivel de Influencia" />
+                <Binding target="DataSource" toggleId="DomCusNivelInfluencia" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.nivel_de_influencia" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Portafolio">
+              <Bindings>
+                <Resource target="Label" type="Label" id="portafolioID" defaultLabel="Portafolio" />
+                <Binding target="DataSource" toggleId="DomCusPortafolio" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.portafolio" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Accesibilidad">
+              <Bindings>
+                <Resource target="Label" type="Label" id="accesibilidadID" defaultLabel="Accesibilidad" />
+                <Binding target="DataSource" toggleId="DomCusAccesibilidad" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.accesibilidad" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <!-- <InputArea name="Lider de Opinion">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Lider de Opinion" id="lider_de_opinion" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.lider_de_opinion" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <CheckBox name="Lider de Opinion" disabled="false">
+              <Bindings>
+                <Resource target="Label" type="Label" id="lider_de_opinionID" defaultLabel="Lider de Opinión" />
+                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.lider_de_opinion" bindingMode="ONE_WAY" />
+              </Bindings>
+            </CheckBox>
+
+            <SelectionBox name="Uso de internet">
+              <Bindings>
+                <Resource target="Label" type="Label" id="UsodeinternetID" defaultLabel="Uso de internet" />
+                <Binding target="DataSource" toggleId="DomCusUsoInternet" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.uso_de_internet" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Adopcion">
+              <Bindings>
+                <Resource target="Label" type="Label" id="adopcionID" defaultLabel="Adopción" />
+                <Binding target="DataSource" toggleId="DomCusAdopcion" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.adopcion" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+            <SelectionBox name="Bancos">
+              <Bindings>
+                <Resource target="Label" type="Label" id="bancosID" defaultLabel="Bancos" />
+                <Binding target="DataSource" toggleId="DomCusBancos" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.bancos" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <!-- <SelectionBox name="MotivoDeBaja">
+              <Bindings>
+                <Resource target="Label" type="Label" id="MotivoDeBaja" defaultLabel="Motivo de baja" />
+                <Binding target="DataSource" toggleId="DomCusMotivoBaja" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.motivo" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox> -->
+
+            <InputArea name="Folio de tienda" disabled="true">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Folio Tienda" id="Folio_tiendaID" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.folio_tienda" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+
+          </GroupElement>
+
+
+            <GroupElement name="Informacion_Farmacia_Group">
+            <Bindings>
+              <Resource target="Title" type="Label" id="Informacion_Farmacia_id" defaultLabel="Información de farmacia" />
+            </Bindings>
+
+            <SelectionBox name="Grupo Cadena">
+              <Bindings>
+                <Resource target="Label" type="Label" id="grupo_CadenaID" defaultLabel="Grupo de Cadena*" />
+                <Binding target="DataSource" toggleId="DomCusGrupoCadena" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.grupo_Cadena" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <SelectionBox name="Territorio">
+              <Bindings>
+                <Resource target="Label" type="Label" id="territorioID" defaultLabel="Territorio *" />
+                <Binding target="DataSource" toggleId="DomCusTerritorio" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.territorio" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <SelectionBox name="Formato de farmacia">
+              <Bindings>
+                <Resource target="Label" type="Label" id="formato_de_farmaciaID" defaultLabel="Formato de farmacia *" />
+                <Binding target="DataSource" toggleId="DomCusFormatoFarmacia" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.formato_de_farmacia" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <SelectionBox name="subtipoFarmacia">
+              <Bindings>
+                <Resource target="Label" type="Label" id="subtipoFarmaciaID" defaultLabel="Subtipo Farmacia *" />
+                <Binding target="DataSource" toggleId="DomcusSubtipoFarmacia" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.subtipoFarmacia" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <!-- <CheckBox name="Cuenta con exhibición adicional" disabled="false">
+              <Bindings>
+                <Resource target="Label" type="Label" id="cuenta_con_exhibición_adicionalID" defaultLabel="Cuenta con exhibición adicional" />
+                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.cuenta_con_exhibición_adicional" bindingMode="ONE_WAY" />
+              </Bindings>
+            </CheckBox> -->
+
+            <!-- <CheckBox name="Cuenta con exhibición adicional" disabled="false">
+              <Bindings>
+                <Resource target="Label" type="Label" id="cuenta_con_exhibición_adicionalID" defaultLabel="Cuenta con exhibición adicional" />
+                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.cuenta_con_exhibición_adicional" bindingMode="ONE_WAY" />
+              </Bindings>
+            </CheckBox> -->
+
+            <!-- <InputArea name="Cuenta con exhibición adicional">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Cuenta con exhibición adicional" id="cuenta_con_exhibición_adicional" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.cuenta_con_exhibición_adicional" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <!-- <InputArea name="Costo renta exhibicion adicional">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Costo renta exhibición adicional" id="costo_renta_exhibicion_adicional" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.costo_renta_exhibicion_adicional" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+          </GroupElement>
+
+          <GroupElement name="Consumo_Group">
+            <Bindings>
+              <Resource target="Title" type="Label" id="Consumo_Grupo_id" defaultLabel="Consumo" />
+            </Bindings>
+
+              <!-- ================= CAMPOS NUEVOS DESPUÉS DE RFC - INICIO ================= -->
+
+            <InputArea name="GrupoClientesCadena">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Gpo. Ctes(Cad)" id="grupoClientesCadenaId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.grupoClientes" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="Cadena">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Cadena" id="cadenaId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.grupoCadena" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <!-- <InputArea name="Nombre1Nombre2">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Nombre 1 - Nombre 2" id="nombre1Nombre2Id" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.name" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <InputArea name="Nombre3Nombre4">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Nombre 3  - Nombre 4" id="nombre3Nombre4Id" />
                 <Binding target="Value" binding="ProcessContext::CustomerDetail.name2" bindingMode="TWO_WAY" />
               </Bindings>
             </InputArea>
-            <InputArea name="Matchcode">
+
+            <InputArea name="ClaveCliente">
               <Bindings>
-                <Resource target="Label" type="Label" id="MatchcodeId" defaultLabel="Matchcode" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.matchcode" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="Clave Cte" id="claveClienteId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.codeSap" bindingMode="TWO_WAY" />
               </Bindings>
             </InputArea>
-            <Merger name="Street" pattern="twoInputControls" labelHandling="Own" leftRatio="1" rightRatio="1">
+
+            <InputArea name="NoSucursal">
               <Bindings>
-                <Resource target="Label" type="Label" defaultLabel="Street No." id="Street" />
+                <Resource target="Label" type="Label" defaultLabel="No. Sucursal" id="noSucursalId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.branchNumber" bindingMode="TWO_WAY" />
               </Bindings>
-              <InputArea name="Street">
+            </InputArea>
+
+            <InputArea name="GrupoVendedores">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Grupo Vendedores" id="grupoVendedoresId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.sellerGroup" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="NombreGrupoVendedores">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Nombre Grupo Vendedores" id="nombreGrupoVendedoresId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.nameGroupSales" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <!-- <InputArea name="TelefonoVendedor">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Telefono Vendedor" id="telefonoVendedorId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.telefonoVendedor" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+           <SelectionBox name="officeSales">
+              <Bindings>
+                <Resource target="Label" type="Label" id="officeSalesID" defaultLabel="Oficina Ventas" />
+                <Binding target="DataSource" toggleId="DomCusOfficeSales" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.officeSales" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
                 <Bindings>
-                  <Resource target="Label" type="Label" id="StreetId" defaultLabel="Street" />
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <InputArea name="GlnCliente">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="GLN CLIENTE (Est.Trn)" id="glnClienteId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.gln" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <SelectionBox name="CanalDistribucion">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Canal de Dist" id="canalDistribucionId" />
+                <Binding target="DataSource" toggleId="DomCusCanalDistribucion" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.canalDistribucion" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <!-- <InputArea name="DireccionClienteCompleta">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Calle Cte &amp; Num. Int. &amp; Num. Ext. &amp; Localidad &amp; Población &amp; Cod. Postal &amp; Nombre Region &amp; Nombre pais." id="direccionClienteCompletaId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.direccionClienteCompleta" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <InputArea name="Telefono">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Telefono" id="telefonoId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.phone1" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <!-- <InputArea name="GrupoPrecios">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Grupo de Precios" id="grupoPreciosId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.grupoPrecios" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="ListaPrecios">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Lista de precios" id="listaPreciosId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.listaPrecios" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="CuentaDeudor">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Cuenta de Deudor" id="cuentaDeudorId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.numeroClienteSAP" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="RegimenFiscal">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Régimen fiscal" id="regimenFiscalId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.regimenFiscal" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="DiasCondicionesPago">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Días Condiciones Pago" id="diasCondicionesPagoId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.diasCondicionesPago" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="PrioridadPedido">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Prioridad de pedido" id="prioridadPedidoId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.priority" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="CentroSuministrador">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Centro Suministrador" id="centroSuministradorId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.centroSuministrador" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <InputArea name="OwnerName">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Owner Name" id="ownerNameId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.ownerName" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <!-- <DatePickerField name="FechaCreacionRegistro" dateVisible="true" timeVisible="false">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Fecha Creacion Reg" id="fechaCreacionRegistroId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.fechaCreacionRegistro" bindingMode="ONE_WAY" />
+              </Bindings>
+            </DatePickerField> -->
+
+            <!-- ================= CAMPOS NUEVOS DESPUÉS DE RFC - FIN ================= -->
+
+           
+
+
+
+             </GroupElement>
+
+
+
+
+
+
+          <GroupElement name="DireccionGroup">
+            <Bindings>
+              <Resource target="Title" type="Label" id="DireccionId" defaultLabel="Dirección" />
+            </Bindings>
+
+            <InputArea name="Street">
+                <Bindings>
+                  <Resource target="Label" type="Label" defaultLabel="Street *" id="StreetId" />
                   <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.street" bindingMode="TWO_WAY" />
                 </Bindings>
               </InputArea>
-              <InputArea name="House no">
+
+            <!--InputArea name="Num Interior">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Num Interior " id="numero_interior" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.numero_interior" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea-->
+
+            <InputArea name="House no">
                 <Bindings>
-                  <Resource target="Label" type="Label" id="HouseNumberId" defaultLabel="House No." />
+                  <Resource target="Label" type="Label" defaultLabel="House No." id="HouseNumberId" />
                   <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.houseNumber" bindingMode="TWO_WAY" />
                 </Bindings>
               </InputArea>
-            </Merger>
-            <Merger name="City" pattern="twoInputControls" labelHandling="Own" leftRatio="1" rightRatio="1">
+
+            <!-- <InputArea name="Colonia">
               <Bindings>
-                <Resource target="Label" type="Label" defaultLabel="ZIP City" id="City" />
+                <Resource target="Label" type="Label" defaultLabel="Colonia *" id="colonia" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.colonia" bindingMode="TWO_WAY" />
               </Bindings>
-              <InputArea name="ZIP">
+            </InputArea> --> 
+            <InputArea name="Colonia_custom">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Colonia *" id="colonia_custom" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.Colonia_custom" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <InputArea name="ZIP">
                 <Bindings>
-                  <Resource target="Label" type="Label" id="ZipCodeId" defaultLabel="ZIP" />
-                  <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.zipCode" bindingMode="TWO_WAY" />
+                  <Resource target="Label" type="Label" defaultLabel="Código postal" id="ZipCodeId" />
+                  <Binding target="Value" type="Number"  binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.zipCode" bindingMode="TWO_WAY" />
                 </Bindings>
               </InputArea>
               <InputArea name="City">
                 <Bindings>
-                  <Resource target="Label" type="Label" id="CityId" defaultLabel="City" />
+                  <Resource target="Label" type="Label" defaultLabel="City" id="CityId" />
                   <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.city" bindingMode="TWO_WAY" />
                 </Bindings>
               </InputArea>
-            </Merger>
-            <!--Account Harmonization: changed to simple InputArea
-            <SelectionBox name="State">
-              <Bindings>
-                <Resource target="Label" type="Label" id="CountryStateId" defaultLabel="State" />
-                <Binding target="DataSource" toggleId="CountryState" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.countryState" bindingMode="TWO_WAY" />
-              </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
-   Account Harmonization: changed to simple InputArea-->
-            <InputArea name="State">
+
+              <InputArea name="State">
               <Bindings>
                 <Resource target="Label" type="Label" id="CountryStateId" defaultLabel="State" />
                 <Binding target="Value" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.countryState" bindingMode="TWO_WAY" />
               </Bindings>
             </InputArea>
-          </GroupElement>
-          <GroupElement name="CommunicationGroup">
-            <Bindings>
-              <Resource target="Title" type="Label" id="CommunicationId" defaultLabel="Communication" />
-            </Bindings>
-            <Merger name="CustomerPhoneMerger" pattern="oneInputControlTwoButtonsMax">
-              <InputArea name="CustomerPhone">
-                <Bindings>
-                  <Resource target="Label" type="Label" defaultLabel="Phone" id="PhoneId" />
-                  <Binding target="Value" binding="ProcessContext::CustomerDetail.phone1" bindingMode="TWO_WAY" />
-                </Bindings>
-              </InputArea>
-              <ImageButton name="CustomerPhoneSMS">
-                <Bindings>
-                  <Resource target="Image" type="Image" id="SpeechBubbleGrey24" />
-                </Bindings>
-                <Events>
-                  <ButtonPressedEvent event="smsPressed" />
-                </Events>
-              </ImageButton>
-              <ImageButton name="CustomerPhoneImage">
-                <Bindings>
-                  <Resource target="Image" type="Image" id="PhoneGrey24" />
-                </Bindings>
-                <Events>
-                  <ButtonPressedEvent event="phonePressed" />
-                </Events>
-              </ImageButton>
-            </Merger>
-            <InputArea name="Fax">
+
+            
+            
+
+            <!-- <InputArea name="Pais">
               <Bindings>
-                <Resource target="Label" type="Label" id="FaxId" defaultLabel="Fax" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.fax1" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="País" id="pais" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.pais" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+          </GroupElement>
+
+
+          <GroupElement name="Medicion_medicoGroup">
+            <Bindings>
+              <Resource target="Title" type="Label" id="Medicion_medicoId" defaultLabel="Medicion del médico" />
+            </Bindings>
+
+
+            <SelectionBox name="Quintil del medico">
+              <Bindings>
+                <Resource target="Label" type="Label" id="quintil_del_medicoID" defaultLabel="Quintil del médico" />
+                <Binding target="DataSource" toggleId="DomCusQuintilMedico" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.quintil_del_medico" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <!-- <InputArea name="Prescripcion_1">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Prescripcion 1" id="prescripcion_1" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.prescripcion_1" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea> -->
+
+            <SelectionBox name="Prescripcion_1">
+              <Bindings>
+                <Resource target="Label" type="Label" id="prescripcion_1ID" defaultLabel="Prescripción 1" />
+                <Binding target="DataSource" toggleId="DomCusPrescripcion1" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.prescripcion_1" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <InputArea name="Categoria del medico" editable="false">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="Categoria del médico" id="categoria_del_medico" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.categoria_del_medico" bindingMode="TWO_WAY" />
               </Bindings>
             </InputArea>
-            <Merger name="CustomerEmailMerger" pattern="twoInputControls" labelHandling="Combined" separator="," leftRatio="10" rightRatio="1">
-              <InputArea name="CustomerEmail">
-                <Bindings>
-                  <Resource target="Label" type="Label" id="EmailId" defaultLabel="EMail" />
-                  <Binding target="Value" binding="ProcessContext::CustomerDetail.email1" bindingMode="TWO_WAY" />
-                </Bindings>
-              </InputArea>
-              <ImageButton name="CustomerEmailImage">
-                <Bindings>
-                  <Resource target="Image" type="Image" id="EnvelopeGrey24" />
-                </Bindings>
-                <Events>
-                  <ButtonPressedEvent event="mailPressed" />
-                </Events>
-              </ImageButton>
-            </Merger>
+
           </GroupElement>
-          <GroupElement name="ClassificationGroup">
+
+          <GroupElement name="Medios_contactoGroup">
             <Bindings>
-              <Resource target="Title" type="Label" id="ClassificationId" defaultLabel="Classification" />
+              <Resource target="Title" type="Label" id="Medicion_medicoId" defaultLabel="Medios de contacto del médico" />
             </Bindings>
-            <SelectionBox name="Prio">
+
+            <InputArea name="Phone_customer">
               <Bindings>
-                <Resource target="Label" type="Label" id="PrioId" defaultLabel="Prio" />
-                <Binding target="DataSource" toggleId="ABC" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.priority" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="Phone" id="PhoneId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.phone1" bindingMode="TWO_WAY" />
               </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
-            <SelectionBox name="ClassOfTrade">
+            </InputArea>
+
+            <InputArea name="Celular">
               <Bindings>
-                <Resource target="Label" type="Label" id="ClassOfTradeId" defaultLabel="Class Of Trade" />
-                <Binding target="DataSource" toggleId="BpaClassOfTrade" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.classOfTrade" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="Celular" id="celularId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.celular" bindingMode="TWO_WAY" />
               </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
-            <SelectionBox name="Type">
+            </InputArea>
+
+            <InputArea name="Telefono2">
               <Bindings>
-                <Resource target="Label" type="Label" id="TypeId" defaultLabel="Customer Type" />
-                <Binding target="DataSource" toggleId="BpaCompanyType" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.companyType" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" defaultLabel="Teléfono 2" id="telefono2Id" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.telefono2" bindingMode="TWO_WAY" />
               </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
+            </InputArea>
+
+            <InputArea name="CustomerEmail">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="EMail" id="EmailId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.email1" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
           </GroupElement>
-          <GroupElement name="StatusGroup">
+
+          <GroupElement name="Datos_facturcionGroup">
             <Bindings>
-              <Resource target="Title" type="Label" id="StatusId" defaultLabel="Status" />
+              <Resource target="Title" type="Label" id="Medicion_medicoId" defaultLabel="Datos para facturar" />
             </Bindings>
-            <SelectionBox name="Phase">
+
+            <!-- <SelectionBox name="Medico_galeno">
               <Bindings>
-                <Resource target="Label" type="Label" id="PhaseId" defaultLabel="Phase" />
-                <Binding target="DataSource" toggleId="BpaPhase" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.phase" bindingMode="TWO_WAY" />
+                <Resource target="Label" type="Label" id="medicoGalenoID" defaultLabel="Medico Galeno" />
+                <Binding target="DataSource" toggleId="DomCusMedicoGaleno" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.medicoGaleno" bindingMode="TWO_WAY" />
               </Bindings>
               <Items>
                 <Bindings>
@@ -307,84 +866,61 @@
                   <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
                 </Bindings>
               </Items>
-            </SelectionBox>
-            <SelectionBox name="SalesRelevant">
+            </SelectionBox> -->
+            <CheckBox name="medicoGaleno" disabled="false">
               <Bindings>
-                <Resource target="Label" type="Label" id="SalesRelevantId" defaultLabel="Sales Relevant" />
-                <Binding target="DataSource" toggleId="BpaSalesRelevant" bindingMode="TWO_WAY" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.salesRelevant" bindingMode="TWO_WAY" />
-              </Bindings>
-              <Items>
-                <Bindings>
-                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
-                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
-                </Bindings>
-              </Items>
-            </SelectionBox>
-            <DatePickerField name="DateClosure">
-              <Bindings>
-                <Resource target="Label" type="Label" defaultLabel="Closure Date" id="DateClosure" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.dateClosure" bindingMode="TWO_WAY" />
-              </Bindings>
-            </DatePickerField>
-            <CheckBox name="IsDeleted" disabled="true">
-              <Bindings>
-                <Resource target="Label" type="Label" id="Deleted" defaultLabel="Deleted" />
-                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.deleted" bindingMode="ONE_WAY" />
+                <Resource target="Label" type="Label" id="medicoGalenoID" defaultLabel="Médico Galeno" />
+                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.medicoGaleno" bindingMode="ONE_WAY" />
               </Bindings>
             </CheckBox>
-          </GroupElement>
-          <GroupElement name="LocationGroup">
-            <Bindings>
-              <Resource target="Title" type="Label" id="LocationId" defaultLabel="Location" />
-            </Bindings>
-            <Merger name="Coordinates" pattern="twoInputControls" labelHandling="Own" leftRatio="1" rightRatio="1">
+
+            <InputArea name="Razonsocial">
               <Bindings>
-                <Resource target="Label" type="Label" defaultLabel="Latitude / Longitude" id="Coordinates" />
+                <Resource target="Label" type="Label" defaultLabel="Razón Social" id="razonsocialId" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.razonsocial" bindingMode="TWO_WAY" />
               </Bindings>
-              <InputArea name="Latitude" disabled="true">
+            </InputArea>
+
+            <CheckBox name="Requiere_Factura" disabled="false">
+              <Bindings>
+                <Resource target="Label" type="Label" id="requiereFacturaID" defaultLabel="Requiere Factura" />
+                <Binding target="checkedValue" binding="ProcessContext::CustomerDetail.requiereFactura" bindingMode="ONE_WAY" />
+              </Bindings>
+            </CheckBox>
+            <InputArea name="RFC">
+              <Bindings>
+                <Resource target="Label" type="Label" defaultLabel="RFC" id="rfc" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.rfc" bindingMode="TWO_WAY" />
+              </Bindings>
+            </InputArea>
+
+            <!-- <SelectionBox name="Requiere_Factura">
+              <Bindings>
+                <Resource target="Label" type="Label" id="requiereFacturaID" defaultLabel="Requiere Factura" />
+                <Binding target="DataSource" toggleId="requiereFactura" bindingMode="TWO_WAY" />
+                <Binding target="Value" binding="ProcessContext::CustomerDetail.requiereFactura" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
                 <Bindings>
-                  <Resource target="Label" type="Label" id="LatitudeId" defaultLabel="Latitude" />
-                  <Binding target="Value" type="Decimal" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.latitude" bindingMode="TWO_WAY" />
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
                 </Bindings>
-              </InputArea>
-              <InputArea name="Longitude" disabled="true">
-                <Bindings>
-                  <Resource target="Label" type="Label" id="LongitudeId" defaultLabel="Longitude" />
-                  <Binding target="Value" type="Decimal" binding="ProcessContext::CustomerDetail.LoCustomerAddress.MainAddress.longitude" bindingMode="TWO_WAY" />
-                </Bindings>
-              </InputArea>
-            </Merger>
-          </GroupElement>
-          <GroupElement name="TradeOrgGroup">
-            <Bindings>
-              <Resource target="Title" type="Label" id="TradeOrgId" defaultLabel="Trade Org." />
-            </Bindings>
-            <InputArea name="Name" disabled="true">
-              <Bindings>
-                <Resource target="Label" type="Label" id="TradeOrgNameId" defaultLabel="Name" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.LuCustomerTradeOrg.name" bindingMode="TWO_WAY" />
-              </Bindings>
-            </InputArea>
-            <InputArea name="City" disabled="true">
-              <Bindings>
-                <Resource target="Label" type="Label" id="TradeOrgCityId" defaultLabel="City" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.LuCustomerTradeOrg.city" bindingMode="TWO_WAY" />
-              </Bindings>
-            </InputArea>
-            <InputArea name="ID" disabled="true">
-              <Bindings>
-                <Resource target="Label" type="Label" id="TradeOrgIdId" defaultLabel="ID" />
-                <Binding target="Value" binding="ProcessContext::CustomerDetail.LuCustomerTradeOrg.id" bindingMode="TWO_WAY" />
-              </Bindings>
-            </InputArea>
-          </GroupElement>
+              </Items>
+            </SelectionBox> -->
+
+
+            </GroupElement>
+      
+
+
+          
         </Area>
       </Area>
       <Area areaName="Map" areaPattern="SingleElementArea" lazyLoading="true">
         <MenuItems>
           <MenuItem directlyVisible="false" itemId="UpdateGeoCoordinates">
             <Bindings>
+              <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showUpdateCustomerLocation" bindingMode="ONE_WAY"/>
               <Resource target="Text" type="Label" id="UpdateGeoCoordinatesId" defaultLabel="Update Location" />
               <Resource target="Icon" type="Image" id="ArrowsDarkGrey24" defaultImage="ArrowsDarkGrey24" />
             </Bindings>

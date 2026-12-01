@@ -181,12 +181,12 @@
                 <Resource target="text" type="Label" id="VisitsId" defaultLabel="Visits" bindingMode="ONE_TIME" />
               </Bindings>
             </Tab>
-            <Tab tabName="FindCustomers">
+            <!-- <Tab tabName="FindCustomers">
               <Bindings>
                 <Resource target="image" type="Image" id="FindCustomers" defaultImage="FindCustomers" bindingMode="ONE_TIME" />
                 <Resource target="text" type="Label" id="FindCustomersId" defaultLabel="Find Customers" bindingMode="ONE_TIME" />
               </Bindings>
-            </Tab>
+            </Tab> -->
           </Items>
           <Events>
             <ItemSelectedEvent event="tabSelected" storeTabNameIn="currentTabName" />

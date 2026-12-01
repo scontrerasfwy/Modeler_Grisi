@@ -22,76 +22,55 @@
  * -> async: If declared as async then the function should return a promise.
  * -> param: List of parameters the function accepts. Make sure the parameters match the function signature.
  * -> namespace: Use CORE or CUSTOM. If you are a Salesforce client or an implementation partner, always use CUSTOM to enable a seamless release upgrade.
- * -> extends: Base class of the LO, BO, and LU objects that this function belongs to.
  * -> maxRuntime: Maximum time this function is allowed to run, takes integer value in ms. If the max time is exceeded, error is logged.
  * -> returns: Type and variable name in which the return value is stored.
- * @function myLoadInventario
- * @this LoOrderItems
+ *
+ * ------- METHOD RELEVANT GENERATOR PARAMETERS BELOW - ADAPT WITH CAUTION -------
+ * @function myGetCreateButtonVisibility
+ * @this LoIssueOverview
  * @kind listobject
- * @async
  * @namespace CUSTOM
- * @param {Object} orderItems
- * @param {Object} jsonParams
- * @returns promise
+ * @returns visible
  */
-function myLoadInventario(orderItems, jsonParams){
+function myGetCreateButtonVisibility(){
     var me = this;
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
+    
+    var visible = true;
+    var salesOrg = null;
 
-    var promise = new Promise((resolve, reject) => {
-
-    if(orderItems.length == 0) {
-      resolve();
+    try {
+        salesOrg = ApplicationContext.get('user')
+                    .getBoUserSales()
+                    .getSalesOrg();
+    } catch (e) {
+        salesOrg = null;
     }
 
-    var inventarioJsonParams = [];
-    var inventarioJsonQuery = {};
+    window['console']['log']('SC LOG CREATE BUTTON VISIBILITY');
 
-    var customerPKey = jsonParams.jsonQuerySelectPromotion.customerPKey;
+    window['console']['log']('SC LOG SALES ORG CREATE BUTTON : ', salesOrg);
 
-    inventarioJsonParams.push({
-        "field": "customerPKey",
-        "value": customerPKey
-    });
-    inventarioJsonParams.push({
-        "field": "prdMainPKey",
-        "value": " "
-    });
-
-    var contador = 0;
-
-    for (var i = 0; i < orderItems.length; i++) {
-        const orderItem = orderItems[i];
-        inventarioJsonParams[1].value = orderItems[i].prdMainPKey;
-        inventarioJsonQuery.params = inventarioJsonParams;
-
-        Facade.getObjectAsync("LuMyInventarioFromObject", inventarioJsonQuery)
-          .then(function (lookupData) {
-              if (lookupData !== undefined && lookupData.stockCustom !== undefined) {
-                const currentStock = lookupData.stockCustom;
-                orderItem.setStockCustom(currentStock);
-              } else {
-                orderItem.setStockCustom(0);
-              }
-
-              contador++;
-
-              if (contador === orderItems.length) {
-                resolve();
-              }
-            });
+    if (salesOrg == "0003") {
+        visible = false;
+        window['console']['log']('SC LOG RETURN  into If : ', visible);
     }
-
-});
+        window['console']['log']('SC LOG SALES ORG : ', salesOrg);
+        window['console']['log']('SC LOG RETURN : ', visible);
+    return visible;
+    
+		
+   
+  
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
 
-    return promise;
+    
 }

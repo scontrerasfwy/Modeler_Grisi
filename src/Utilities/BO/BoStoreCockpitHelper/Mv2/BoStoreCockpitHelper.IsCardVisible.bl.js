@@ -36,7 +36,7 @@
  * @function isCardVisible
  * @this BoStoreCockpitHelper
  * @kind businessobject
- * @namespace CORE
+ * @namespace CUSTOM
  * @param {String} cardName
  * @returns visible
  */
@@ -48,38 +48,60 @@ function isCardVisible(cardName){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var visible = false;
+      var visible = false;
 
-switch (cardName) {
+      switch (cardName) {
 
-  case 'CardHeader':
-  case 'CardReportingSurveyExceptions':
-  case 'CardActivities':
-  case 'CardCustomerTasks':
-  case 'CardPicture':
-  case 'CardCallNotes':
-  case 'CardActivityPerformance':
-  case 'CardAccountReceivables':
-  case 'VisitTasks':
-  case 'VisitDetails':
-  case 'RetailStoreCockpit_CardOrderHistory':
-    visible = true;
-    break;
-    
-  case 'CardFollowUpVisits':
-    visible = me.mobilityUserGuidance === 'Merchandizing' || me.mobilityUserGuidance === 'Sales';
-    break;
+        case 'CardHeader':
+        case 'CardReportingSurveyExceptions':
+        case 'CardActivities':
+        case 'CardCustomerTasks':
+        case 'CardPicture':
+        case 'CardCallNotes':
+        case 'CardActivityPerformance':
+        case 'CardAccountReceivables':
+        case 'VisitTasks':
+        case 'VisitDetails':
+        case 'RetailStoreCockpit_CardOrderHistory':
+          visible = true;
+          break;
+          
+        case 'CardFollowUpVisits':
+          visible = me.mobilityUserGuidance === 'Merchandizing' || me.mobilityUserGuidance === 'Sales';
+          break;
 
-  case 'CardSellIns':
-  case 'CardOrderHistory':
-    visible = me.mobilityUserGuidance == 'Sales';
-    break;
+        case 'CardSellIns':
+        case 'CardOrderHistory':
+          visible = me.mobilityUserGuidance == 'Sales';
+          break;
 
-  case 'CardMobileLinks':
-  case 'CardQuickAccess':
-    visible = true;
-    break;
-}
+        case 'CardMobileLinks':
+        case 'CardQuickAccess':
+          visible = true;
+          break;
+      }
+
+      var salesOrg = null;
+
+      try {
+        salesOrg = ApplicationContext.get('user')
+          .getBoUserSales()
+          .getSalesOrg();
+      } catch (e) {
+        salesOrg = null;
+      }
+
+      if (
+        salesOrg == "0003" &&
+        (
+          cardName == "CardActivityPerformance" ||
+          cardName == "CardMobileLinks" ||
+          cardName == "CardReportingSurveyExceptions" ||
+          cardName == "CardOrderHistory"
+        )
+      ) {
+        visible = false;
+      }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //

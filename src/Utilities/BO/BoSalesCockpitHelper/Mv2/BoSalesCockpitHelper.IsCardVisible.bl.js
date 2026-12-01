@@ -101,6 +101,23 @@ switch (cardName){
     visible = true;
     break;
 }
+
+
+// CUSTOM GRISI: Hide Tasks Due Today card for Sales Org 0003.
+var salesOrg = null;
+
+try {
+  salesOrg = ApplicationContext.get("user")
+    .getBoUserSales()
+    .getSalesOrg();
+} catch (e) {
+  salesOrg = null;
+}
+
+if (salesOrg == "0003" && cardName == "CardTasks") {
+  visible = false;
+}
+
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

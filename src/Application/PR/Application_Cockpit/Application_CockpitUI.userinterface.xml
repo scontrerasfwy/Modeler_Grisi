@@ -160,6 +160,11 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Products" />
               <Resource target="Title" type="Label" id="productOverviewLabelId" defaultLabel="Product" />
+              <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+              <Parameters>
+                <Input name="token" type="Literal" value="ProductMenu" />
+              </Parameters>
+               </Binding>
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openProductOverview" />
@@ -174,6 +179,12 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Clipboard_LM" />
               <Resource target="Title" type="Label" id="orderOverviewLabelId" defaultLabel="Order" />
+              <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+                <Parameters>
+                  <Input name="token" type="Literal" value="OrderMenu" />
+                </Parameters>
+              </Binding>
+
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openOrderOverview" />
@@ -225,6 +236,11 @@
             <Bindings>
               <Resource target="Image" type="Image" id="Report" />
               <Resource target="Title" type="Label" id="ReportingLabelId" defaultLabel="Reports" />
+               <Binding type="Visible" target="Visible" call="ProcessContext::CardController.getCockpitMenuVisibility">
+                <Parameters>
+                  <Input name="token" type="Literal" value="ReportingMenu" />
+                </Parameters>
+               </Binding>
             </Bindings>
             <Events>
               <ButtonPressedEvent event="openReporting" />
@@ -566,7 +582,7 @@
           </CardEventSubcription>
         </CardContainer>
         <!-- Reporting Card -->
-        <CardContainer name="CardReporting">
+        <!-- <CardContainer name="CardReporting">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -615,9 +631,9 @@
           <CardEventSubcription>
             <CardEvent name="onDateChange" />
           </CardEventSubcription>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Activities Card -->
-        <CardContainer name="CardActivities">
+        <!-- <CardContainer name="CardActivities">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -729,7 +745,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Visits Guide START -->
         <CardContainer name="CardUserVisitsGuide">
           <Bindings>
@@ -805,7 +821,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Mobile Links Card-->
-        <CardContainer name="CardMobileLinks">
+        <!-- <CardContainer name="CardMobileLinks">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -829,9 +845,9 @@
           </Events>
           <NoDataMessage name="CardNoDataMessageUiPlugin">
             <Bindings>
-              <Resource target="maintext" type="Label" id="CardMobileLinks_NoDataMessageMainText" defaultLabel="Sorry, no dashboard available" />
+              <Resource target="maintext" type="Label" id="CardMobileLinks_NoDataMessageMainText" defaultLabel="Sorry, no dashboard available" /> -->
               <!--Place holder image will be updated-->
-              <Resource id="EmptyChart" target="infoIcon" type="Image" />
+              <!-- <Resource id="EmptyChart" target="infoIcon" type="Image" />
             </Bindings>
           </NoDataMessage>
           <CockpitList name="MobileLinks" hasBorder="false" dataSource="ProcessContext::CardMobileLinks_List.Items[]">
@@ -884,7 +900,7 @@
               </ItemSelectedEvent>
             </Events>
           </CockpitList>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Quick Access Card-->
         <CardContainer name="CardQuickAccess">
           <Bindings>
@@ -962,7 +978,7 @@
           </CockpitList>
         </CardContainer>
         <!-- Notifications Card-->
-        <CardContainer name="CardUserNotifications">
+        <!-- <CardContainer name="CardUserNotifications">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1074,7 +1090,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Customer Tasks Card -->
         <CardContainer name="CardCustomerTasks">
           <Bindings>
@@ -1115,6 +1131,8 @@
               <Bindings>
                 <Resource target="Text" type="Label" id="AddNewCustomerTaskId" defaultLabel="Add new Customer Task" />
                 <Resource target="Image" type="Image" id="Plus" defaultImage="Plus" />
+                 <!-- CUSTOM GRISI: Hide Create Customer Task button for Sales Org 0003. -->
+                 <Binding type="Visible" target="Visible"  binding="ApplicationContext::User.showCustomerTasksInDashboard"/>
               </Bindings>
               <Events>
                 <ButtonPressedEvent event="CardCustomerTasks_addNewTaskPressed" />
@@ -1364,7 +1382,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Customer Overdue Card-->
-        <CardContainer name="CardCustomersOverdue">
+        <!-- <CardContainer name="CardCustomersOverdue">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1485,7 +1503,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Sync Card -->
         <SyncCardContainer name="cardSync">
           <Bindings>

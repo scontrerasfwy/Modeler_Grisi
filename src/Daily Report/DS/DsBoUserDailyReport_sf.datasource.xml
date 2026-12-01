@@ -6,6 +6,11 @@
     <Attribute name="usrDocMetaPKey" table="User_Document__c" column="User_Document_Template__c" />
     <Attribute name="phase" table="User_Document__c" column="Phase__c" />
     <Attribute name="initiationDate" table="User_Document__c" column="Creation_Date__c" />
+    <Attribute name="endDate" table="User_Document__c" column="GRISI_EndDate__c" />
+
+    
+
+
     <Attribute name="dateFrom" table="User_Document__c" column="Date__c" />
     <Attribute name="ownerUsrMainPKey" table="User_Document__c" column="Accountable__c" />
     <Attribute name="responsiblePKey" table="User_Document__c" column="Responsible__c" />

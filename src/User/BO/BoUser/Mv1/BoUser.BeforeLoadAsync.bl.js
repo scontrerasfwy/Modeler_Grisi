@@ -80,7 +80,8 @@ var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
     Utils.setFallbackSalesforceLangPostfix(me.getSfLanguagePostfix());
     return Facade.getListAsync(LO_DATATYPESFORPICKLISTCACHE, {});
   }).then(    
-  function (loDatatype) {
+    function (loDatatype) {
+
     //Add further toggles into toggle cache - these are not coming from Picklist Repo, but from DataType (used in call survey as dynamic picklists for which no real backend field - and picklist - exists)
     SalesforceTools.addPicklistValuesToToggleCache(loDatatype);
     
@@ -107,6 +108,26 @@ var promise = Facade.getObjectAsync(BO_USER, context.jsonQuery).then(
   }).then(
   function (boUserSales) {
     me.setBoUserSales(boUserSales);
+
+    // Custom
+    var salesOrg = me.getSalesOrg();
+    window["console"]["log"]("SC LOG ORDER DASHBOARD SALES ORG:",salesOrg);
+    me.setShowOrdersInDashboard(salesOrg != "0003");
+     // CUSTOM GRISI: Hide Customer Tasks in the main dashboard for Sales Org 0003.
+    me.setShowCustomerTasksInDashboard(salesOrg != "0003");
+    // CUSTOM GRISI: Hide Create Customer for Sales Org 0003.
+    me.setShowCreateCustomer(salesOrg != "0003");
+    // CUSTOM GRISI: Hide Update Location for Promotor.
+    var profileName = String(  me.getProfileName() || "" ).trim().toLowerCase();
+    me.setShowUpdateCustomerLocation( profileName !== "grisi_promotor");
+
+    // CUSTOM GRISI: Hide Daily Report context menu for Supervisor.
+    me.setShowDailyReportContextMenu(profileName !== "grisi_supervisor");
+        window['console']['log']( "[GRISI][DAILY REPORT] Profile:", profileName,"| Show context menu:", me.getShowDailyReportContextMenu());
+
+    
+    // CUSTOM GRISI: Reporting is hidden for all users.
+    me.setShowReportingInDashboard(false);
 
     var jsonParams = [];
 

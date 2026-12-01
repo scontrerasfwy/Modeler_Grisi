@@ -48,6 +48,17 @@ function checkButtonVisibility(mode){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
+
+// CUSTOM GRISI: The Complete action is hidden for all users.
+if (mode === "complete") {
+  return false;
+}
+
+// CUSTOM GRISI: Disable gallery access from Customer Tasks attachments.
+if (mode === "SelectPicture") {
+  return false;
+}
+
 var visible = false;
 var isResponsible = false;
 var customerManagementInfoLookup = me.getLuCustomerManagementInfo();

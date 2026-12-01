@@ -23,9 +23,26 @@
     <SimpleProperty name="showTimecardInfo" type="DomBool" dataSourceProperty="showTimecardInfo"/>
     <SimpleProperty name="employeeNumber" type="DomPKey" dataSourceProperty="employeeNumber"/>
     <SimpleProperty name="sfId" type="DomId"/>
+    <!-- CUSTOM GRISI: ProfileId para validaciones de permisos Offline. -->
+    <SimpleProperty name="profileId" type="DomString" dataSourceProperty="profileId"/>
+    <!-- CUSTOM GRISI: Nombre del perfil Salesforce del usuario conectado. -->
+    <SimpleProperty name="profileName" type="DomString" dataSourceProperty="profileName"/>
     <SimpleProperty name="sfLanguagePostfix" type="DomString"/>
     <SimpleProperty name="profilePicture" type="DomBlob"/>
     <SimpleProperty name="showCockpitInDashboard" type="DomBool"/>
+    <SimpleProperty name="showOrdersInDashboard" type="DomBool"/>
+    <!--  CUSTOM GRISI: Controls Customer Tasks visibility for Sales Org 0003.  -->
+    <SimpleProperty name="showCustomerTasksInDashboard" type="DomBool"/>
+    <!--  CUSTOM GRISI: Controls Reporting visibility in the main dashboard.  -->
+    <SimpleProperty name="showReportingInDashboard" type="DomBool"/>
+
+    <!-- CUSTOM GRISI: Controls Create Customer visibility for Sales Org 0003. -->
+    <SimpleProperty name="showCreateCustomer" type="DomBool"/>
+
+    <SimpleProperty name="showUpdateCustomerLocation" type="DomBool"/>
+    <SimpleProperty name="showDailyReportContextMenu" type="DomBool"/>
+
+    
   </SimpleProperties>
   <ObjectLookups>
     <ObjectLookup name="luIsSupervisor" objectClass="LuIsSupervisor" dataSourceProperty="pKey" lookupProperty="pKey"/>

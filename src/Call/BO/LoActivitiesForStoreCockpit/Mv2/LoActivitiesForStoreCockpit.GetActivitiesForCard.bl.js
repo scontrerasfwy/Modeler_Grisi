@@ -75,14 +75,28 @@ function getActivitiesForCard(CallStatus, mobilityUserGuidance, isReadOnly){
   contextMenuItemList.push(menuEntry0);
   contextMenuItemList.push(menuEntry1);
 
-  if (!isCallReadOnly && mobilityUserGuidance == "Sales") {
-    var menuEntry2 = {
-      "id": "CreateOrder",
-      "text": Localization.resolve("CardActivities_CreateOrder"),
-      "image": "Clipboard_Today"
-    };
-    contextMenuItemList.push(menuEntry2);
-  }
+  var salesOrg = null;
+
+    try {
+      salesOrg = ApplicationContext.get("user")
+        .getBoUserSales()
+        .getSalesOrg();
+    } catch (e) {
+      salesOrg = null;
+    }
+
+    window["console"]["log"]( "SC LOG ACTIVITIES SALES ORG:",salesOrg);
+
+    if (  !isCallReadOnly && mobilityUserGuidance == "Sales" && salesOrg != "0003" ) {
+      var menuEntry2 = {
+        "id": "CreateOrder",
+        "text": Localization.resolve("CardActivities_CreateOrder"),
+        "image": "Clipboard_Today"
+      };
+
+      contextMenuItemList.push(menuEntry2);
+    }
+
   if (mobilityUserGuidance == "Merchandizing" || mobilityUserGuidance == "Sales" || ApplicationContext.get(BLConstants.APPCTX.HYBRID.HYBRIDMODE)) {
     var menuEntry3 = {
       "id": "TrackAssets",

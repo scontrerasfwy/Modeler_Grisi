@@ -57,6 +57,25 @@ var latitude;
 var liBpaAddress = me.getLoCustomerAddress().getMainAddress();
 var objGeoCoordinates;
 
+      // CUSTOM GRISI - RESTRICT LOCATION UPDATE BY PROFILE
+      var currentUser = ApplicationContext.get("user");
+      var currentProfileName = "";
+
+      if (currentUser && typeof currentUser.getProfileName === "function") {
+          currentProfileName = String(
+              currentUser.getProfileName() || ""
+          ).trim().toLowerCase();
+      }
+
+      if (currentProfileName === "grisi_promotor") {
+          window['console']['log'](
+              "[GRISI][LOCATION] Update blocked for: " + currentProfileName
+          );
+
+          return Promise.resolve(liBpaAddress);
+      }
+      // END CUSTOM GRISI - RESTRICT LOCATION UPDATE BY PROFILE
+
 var promise = Utils.getCurrentPosition().then(
   function (position) {
     if (Utils.isDefined(position)) {

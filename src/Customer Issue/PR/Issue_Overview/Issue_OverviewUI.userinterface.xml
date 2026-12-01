@@ -10,6 +10,7 @@
       <MenuItems>
         <MenuItem directlyVisible="true" itemId="AddIssue">
           <Bindings>
+            <Binding type="Visible" target="Visible" call="ProcessContext::IssueList.myGetCreateButtonVisibility" />
             <Resource target="Text" type="Label" id="AddIssueId" defaultLabel="Add Issue" />
             <Resource target="Icon" type="Image" id="Plus_PB" />
           </Bindings>
@@ -300,6 +301,26 @@
                 </Bindings>
               </Items>
             </SelectionBox>
+
+            <!-- old custom -->
+
+            <SelectionBox name="motivoBaja">
+              <Bindings>
+                <Resource target="Label" type="Label" id="motivoBajaID" defaultLabel="Motivo de baja" />
+                <Binding target="DataSource" toggleId="DomCusMotivoBajaTask" bindingMode="TWO_WAY" />
+                <Binding target="Value"  binding="ProcessContext::IssueDetail.motivoBaja" bindingMode="TWO_WAY" />
+              </Bindings>
+              <Items>
+                <Bindings>
+                  <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                  <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                </Bindings>
+              </Items>
+            </SelectionBox>
+
+            <!-- end old custom -->
+
+
             <InputArea name="Initiator" editable="false">
               <Bindings>
                 <Resource target="Label" type="Label" id="Initiator" defaultLabel="Initiator" />
@@ -319,6 +340,271 @@
               </Bindings>
             </InputArea>
           </GroupElement>
+          <!-- New custom -->
+
+          <!-- Validación de Concurso -->
+          <GroupElement name="ContestValidationGroup">
+              <Bindings>
+                  <Resource target="title" type="Label" id="ContestValidationGroupId" defaultLabel="Validación de Concurso" />
+              </Bindings>
+
+              <InputAreaMultiLine name="GeneralInformationContest" editable="false" noOfRows="4">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="GeneralInformationContestId" defaultLabel="Información general del Concurso" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.generalInformationContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputAreaMultiLine>
+
+              <InputArea name="BrandContest" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="BrandContestId" defaultLabel="Marca" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.brandContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="RetailChainContest" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="RetailChainContestId" defaultLabel="Cadena" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.retailChainContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="ProductUPCContest" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ProductUPCContestId" defaultLabel="UPC del producto" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.productUPCContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="ProductGroupContest" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ProductGroupContestId" defaultLabel="Grupo de productos" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.productGroupContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="TypeOffersContest" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="TypeOffersContestId" defaultLabel="Tipo de oferta" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.typeOffersContest" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <!-- <SelectionBox name="ActivityResolvedContest">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ActivityResolvedContestId" defaultLabel="¿Se realizó la actividad?" />
+                      <Binding target="DataSource" toggleId="DomCusActivityResolved" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.activityResolved" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox> -->
+
+              <SelectionBox name="NonExecutionReasonContest">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="NonExecutionReasonContestId" defaultLabel="Motivo de no ejecución del Concurso" />
+                      <Binding target="DataSource" toggleId="DomCusNonExecutionReasonContest" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.nonExecutionReasonContest" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox>
+          </GroupElement>
+
+          <!-- Validación de Ofertas -->
+          <GroupElement name="OfferValidationGroup">
+              <Bindings>
+                  <Resource target="title" type="Label" id="OfferValidationGroupId" defaultLabel="Colocación de oferta" />
+              </Bindings>
+
+              <InputAreaMultiLine name="GeneralInformationOffer" editable="false" noOfRows="4">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="GeneralInformationOfferId" defaultLabel="Información general de la Oferta" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.generalInformationOffer" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputAreaMultiLine>
+
+              <InputAreaMultiLine name="OfferName" editable="false" noOfRows="4">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="OfferNameId" defaultLabel="Nombre de la Oferta" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.offerName" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputAreaMultiLine>
+
+              <InputArea name="OfferType" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="OfferTypeId" defaultLabel="Tipo de Oferta" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.offerType" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="ChainStoreOffer" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ChainStoreOfferId" defaultLabel="Cadena" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.chainStoreOffer" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="OfferBrand" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="OfferBrandId" defaultLabel="Marca" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.offerBrand" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="GroupOfItemsOffer" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="GroupOfItemsOfferId" defaultLabel="Grupo de artículos" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.groupOfItemsOffer" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="ProductUPCOffer" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ProductUPCOfferId" defaultLabel="UPC del producto" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.productUPCOffer" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <!-- <SelectionBox name="ActivityResolvedOffer">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ActivityResolvedOfferId" defaultLabel="¿Se realizó la actividad?" />
+                      <Binding target="DataSource" toggleId="DomCusActivityResolved" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.activityResolved" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox> -->
+
+              
+          </GroupElement>
+
+          <!-- Validación de Inventario -->
+          <GroupElement name="InventoryValidationGroup">
+              <Bindings>
+                  <Resource target="title" type="Label" id="InventoryValidationGroupId" defaultLabel="Validación de Inventario" />
+              </Bindings>
+
+              <InputAreaMultiLine name="ActivityInventory" editable="false" noOfRows="4">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ActivityInventoryId" defaultLabel="Actividad de Inventario" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.activityInventory" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputAreaMultiLine>
+
+              <InputArea name="GroupAssig" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="GroupAssigId" defaultLabel="Grupo asignado" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.groupAssig" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="BrandProduct2" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="BrandProduct2Id" defaultLabel="Marca del producto" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.brandProduct2" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="AssigProduct2" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="AssigProduct2Id" defaultLabel="Producto asignado" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.assigProduct2" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <InputArea name="InventoryTaking" editable="false">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="InventoryTakingId" defaultLabel="Toma de inventario" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.inventoryTaking" bindingMode="ONE_WAY" />
+                  </Bindings>
+              </InputArea>
+
+              <!-- <SelectionBox name="ActivityResolvedInventory">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ActivityResolvedInventoryId" defaultLabel="¿Se realizó la actividad?" />
+                      <Binding target="DataSource" toggleId="DomCusActivityResolved" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.activityResolved" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox> -->
+
+            
+          </GroupElement>
+
+          <!-- Resultado de Validación -->
+          <GroupElement name="ValidationResultGroup">
+              <Bindings>
+                  <Resource target="title" type="Label" id="ValidationResultGroupId" defaultLabel="Resultado de Validación" />
+              </Bindings>
+            
+              <SelectionBox name="ActivityResolved">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ActivityResolvedId" defaultLabel="¿Se realizó la actividad?" />
+                      <Binding target="DataSource" toggleId="DomCusActivityResolved" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.activityResolved" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox>
+
+                <SelectionBox name="NonExecutionReasonOffer">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="NonExecutionReasonOfferId" defaultLabel="Motivo de no ejecución de la Oferta" />
+                      <Binding target="DataSource" toggleId="DomCusNonExecutionReasonOffer" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.nonExecutionReasonOffer" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+              </SelectionBox>
+
+             <SelectionBox name="ReasonNotTakInventory">
+                  <Bindings>
+                      <Resource target="Label" type="Label" id="ReasonNotTakInventoryId" defaultLabel="Motivo de no toma de inventario" />
+                      <Binding target="DataSource" toggleId="DomCusReasonNotTakInventory" bindingMode="TWO_WAY" />
+                      <Binding target="Value" binding="ProcessContext::IssueDetail.reasonNotTakInventory" bindingMode="TWO_WAY" />
+                  </Bindings>
+                  <Items>
+                      <Bindings>
+                          <Binding target="ItemValue" type="Text" binding=".id" bindingMode="ONE_WAY" />
+                          <Binding target="ItemText" type="Text" binding=".text" bindingMode="ONE_WAY" />
+                      </Bindings>
+                  </Items>
+                </SelectionBox>
+
+          </GroupElement>
+
+
+          <!-- end new custom -->
+
+
+
+
           <GroupElement name="IssueDescriptionText">
             <Bindings>
               <Resource target="title" type="Label" id="IssueTextId" defaultLabel="Issue" />

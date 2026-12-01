@@ -15,4 +15,11 @@
   <ValidationMessage name="CasUsrTimeEntryEditNoTimeOverlap" defaultMessage="Time Entry Overlap between Entries #entry1# (#time1#) and #entry2# (#time2#). Time Entry cannot be edited." comment="validates time entries on time entry edit" />
   <ValidationMessage name="CasUsrTimeEntryOutOfBounds" defaultMessage="Sorry the Time Entry #entry# (#time#) is outside working time." comment="validates time entries inside working hours" />
   <ValidationMessage name="CasUsrTimeEntryOutOfBoundsReleaseActive" defaultMessage="Sorry the Time Entry #entry# (#time#) is outside working time. The Time Card cannot be released." comment="validates time entries inside working hours" />
+  <!-- CUSTOM GRISI: Daily Report date limits for Sales Org 0003. -->
+  <ValidationMessage name="CasUsrDailyReportStartDateOutOfRange" defaultMessage="La fecha inicio no puede ser anterior a más de 2 días hábiles antes de hoy." comment="Validates the minimum Daily Report start date for Sales Org 0003." />
+  <ValidationMessage name="CasUsrDailyReportEndDateOutOfRange" defaultMessage="La fecha fin no puede ser posterior a más de 5 días hábiles después de hoy." comment="Validates the maximum Daily Report end date for Sales Org 0003." />
+  <!-- CUSTOM GRISI: End date cannot be earlier than start date. -->
+  <ValidationMessage name="CasUsrDailyReportEndDateBeforeStartDate" defaultMessage="The end date cannot be earlier than the start date." comment="Validates that the Daily Report end date is not earlier than the start date." />
+  <!-- CUSTOM GRISI: Start date cannot be later than today. -->
+  <ValidationMessage name="CasUsrDailyReportStartDateInFuture" defaultMessage="The start date cannot be later than today." comment="Validates that the Daily Report start date is not in the future." />
 </ValidationMessages>

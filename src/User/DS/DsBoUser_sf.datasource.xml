@@ -19,6 +19,10 @@
     <Attribute name="distanceUnit" table="Sales_Organization__c" column="Distance_Unit__c" />
     <Attribute name="geofenceDistance" table="Sales_Organization__c" column="Geofence_Distance__c" />
     <Attribute name="sfId" table="User" column="Id" />
+    <!-- CUSTOM GRISI: Salesforce ProfileId del usuario conectado. -->
+    <Attribute name="profileId" table="User" column="ProfileId" />
+    <!-- CUSTOM GRISI: Nombre del perfil Salesforce del usuario conectado. -->
+    <Attribute name="profileName" table="User" column="GRISI_profileName__c" />
     <DerivedAttribute name="sfLanguagePostfix" value="CASE WHEN Sales_Organization__c.Language_1__c = User.LanguageLocaleKey Then 'Language_1' WHEN Sales_Organization__c.Language_2__c = User.LanguageLocaleKey Then 'Language_2' WHEN Sales_Organization__c.Language_3__c = User.LanguageLocaleKey Then 'Language_3' WHEN Sales_Organization__c.Language_4__c = User.LanguageLocaleKey Then 'Language_4' WHEN Sales_Organization__c.Language_1__c = 'en' AND User.LanguageLocaleKey = 'en_US' Then 'Language_1' WHEN Sales_Organization__c.Language_2__c = 'en' AND User.LanguageLocaleKey = 'en_US' Then 'Language_2' WHEN Sales_Organization__c.Language_3__c = 'en' AND User.LanguageLocaleKey = 'en_US' Then 'Language_3' WHEN Sales_Organization__c.Language_4__c = 'en' AND User.LanguageLocaleKey = 'en_US' Then 'Language_4' ELSE 'Language_1'  END " />
   </Attributes>
   <Entities>

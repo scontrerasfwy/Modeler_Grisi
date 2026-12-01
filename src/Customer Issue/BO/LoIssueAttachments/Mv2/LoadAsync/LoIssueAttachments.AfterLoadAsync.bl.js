@@ -50,8 +50,31 @@ function afterLoadAsync(result, context){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
-var promise=when.resolve(result);
+    var promise=when.resolve(result);
 
+    var currentUser = ApplicationContext.get("user");
+    var profileName = "";
+
+    if (
+        currentUser &&
+        typeof currentUser.getProfileName === "function"
+    ) {
+        profileName = currentUser.getProfileName() || "";
+    }
+
+    window['console']['log'](
+        '[GRISI][ISSUE][ATTACHMENTS] Perfil: ' + profileName
+    );
+
+    window['console']['log'](
+        '[GRISI][ISSUE][ATTACHMENTS] Lista cargada:',
+        me
+    );
+
+    window['console']['log'](
+        '[GRISI][ISSUE][ATTACHMENTS] Resultado:',
+        result
+    );
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

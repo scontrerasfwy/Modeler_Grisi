@@ -112,6 +112,29 @@ switch (token) {
     break;
 }
 
+      var salesOrg = null;
+
+      try {
+        salesOrg = ApplicationContext.get("user")
+          .getBoUserSales()
+          .getSalesOrg();
+      } catch (e) {
+        salesOrg = null;
+      }
+
+      window["console"]["log"]("SC LOG YOUR DAY MENU:", token, salesOrg);
+
+      if ( salesOrg == "0003" &&
+        (
+          token == "ProductMenu" ||
+          token == "OrderMenu" ||
+          token == "ReportingMenu" ||
+          token == "TasksMenu"
+        )
+      ) {
+        visible = "0";
+      }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //

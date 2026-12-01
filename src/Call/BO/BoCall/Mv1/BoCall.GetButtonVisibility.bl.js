@@ -48,6 +48,13 @@ function getButtonVisibility(token){
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
     
+
+  // CUSTOM GRISI: Disable gallery access from Store Check picture taking.
+  if (token === "btnSelectPicture") {
+    return false;
+  }
+
+  
   let visible = true;
   let bCallIsReadOnly = me.isReadOnly();
 

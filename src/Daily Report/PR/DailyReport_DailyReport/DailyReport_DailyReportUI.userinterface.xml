@@ -89,6 +89,7 @@
             <ContextMenu>
               <Bindings>
                 <Binding target="DataSource" binding="ProcessContext::ContextMenuList.Items[]" bindingMode="ONE_WAY" />
+                <!-- <Binding type="Visible" target="Visible" binding="ApplicationContext::User.showDailyReportContextMenu" bindingMode="ONE_WAY" /> -->
               </Bindings>
               <Items name="ContextMenuItems">
                 <Bindings>
@@ -212,7 +213,7 @@
                 <ButtonPressedEvent event="rejectDailyReport" />
               </Events>
             </MenuItem>
-            <!-- Approve Button -->
+            <!-- Approve Button
             <MenuItem directlyVisible="true" itemId="ApproveDailyReport">
               <Bindings>
                 <Binding type="Visible" target="Visible" call="ProcessContext::CurrentDailyReport.checkButtonVisibility">
@@ -226,7 +227,7 @@
               <Events>
                 <ButtonPressedEvent event="approveDailyReport" />
               </Events>
-            </MenuItem>
+            </MenuItem> -->
             <!-- Delete Button 
           <MenuItem directlyVisible="false" itemId="DeleteDailyReport">
             <Bindings>
@@ -273,6 +274,14 @@
                 <Binding target="Value" binding="ProcessContext::CurrentDailyReport.dateFrom" bindingMode="TWO_WAY" />
               </Bindings>
             </DatePickerField>
+
+              <DatePickerField name="EndDate">
+              <Bindings>
+                <Resource target="Label" type="Label" id="DateFin" defaultLabel="Fecha Fin" />
+                <Binding target="Value" binding="ProcessContext::CurrentDailyReport.endDate" bindingMode="TWO_WAY" />
+              </Bindings>
+            </DatePickerField>
+
             <Merger name="TimeFromThru" pattern="twoInputControls" labelHandling="Own" leftRatio="1" rightRatio="1">
               <Bindings>
                 <Resource target="Label" type="Label" defaultLabel="Time From / Thru" id="TimeFromThruId" />

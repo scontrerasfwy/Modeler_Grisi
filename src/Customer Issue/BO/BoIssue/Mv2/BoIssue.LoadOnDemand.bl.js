@@ -89,7 +89,10 @@ if (loadMode === "Attachments" && !Utils.isDefined(me.getLoIssueAttachments())) 
     }).then(
     function (loAtmAttachment) {
       me.setLoAtmAttachment(loAtmAttachment);
-      me.setObjectStatus(oldStatus);
+      // CUSTOM GRISI: Reaplicar ACL ahora que loIssueAttachments ya existe
+      // (el supervisor debe poder abrir el PDF de los attachments).
+      me.setEARights();     
+       me.setObjectStatus(oldStatus);
     }
   );
 }

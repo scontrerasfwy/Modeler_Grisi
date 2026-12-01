@@ -40,50 +40,190 @@
  * @description Validated if the daily reports can be created for future dates depending on AllowPostdating setting
  * @param {messageCollector} messageCollector
  */
-function validatePostDating(messageCollector){
+function validatePostDating(messageCollector) {
     var me = this;
+
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code below.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    
-var me = this;
-var newError;
-if(!Utils.isDefined(me.getDateFrom())){
-  newError = {"level": "error", 
-              "objectClass": "BoUserDailyReport", 
-              "messageID": "CasUsrDailyReportFillInAllValues"};
-  messageCollector.add(newError);
-}  
 
-if(me.getBoUserDocMeta().getAllowPostdating().toString() === "0" && Utils.isDefined(me.getDateFrom()) ){
+    var me = this;
+    var newError;
 
-  var compareDate = Utils.createDateNow();
-  compareDate.setHours(0);
-  compareDate.setMinutes(0);
-  compareDate.setSeconds(0);
-  compareDate.setMilliseconds(0);
+    if (!Utils.isDefined(me.getDateFrom())) {
+        newError = {
+            "level": "error",
+            "objectClass": "BoUserDailyReport",
+            "messageID": "CasUsrDailyReportFillInAllValues"
+        };
 
-  var newReportDate = Utils.convertAnsiDate2Date(me.getDateFrom());
-  newReportDate.setHours(0);
-  newReportDate.setMinutes(0);
-  newReportDate.setSeconds(0);
-  newReportDate.setMilliseconds(0);
+        messageCollector.add(newError);
+    }
 
-  if(newReportDate > compareDate){
-    newError = {"level": "error",
+    if (me.getBoUserDocMeta().getAllowPostdating().toString() === "0" && Utils.isDefined(me.getDateFrom())) {
+
+        var compareDate = Utils.createDateNow();
+
+        compareDate.setHours(0);
+        compareDate.setMinutes(0);
+        compareDate.setSeconds(0);
+        compareDate.setMilliseconds(0);
+
+        var newReportDate = Utils.convertAnsiDate2Date(me.getDateFrom());
+
+        newReportDate.setHours(0);
+        newReportDate.setMinutes(0);
+        newReportDate.setSeconds(0);
+        newReportDate.setMilliseconds(0);
+
+        if (newReportDate > compareDate) {
+            newError = {
+                "level": "error",
                 "objectClass": "BoUserDailyReport",
-                "messageID": "CasUsrDailyReportPostDatingNotAllowed"};
-    messageCollector.add(newError);
-  }
-}
+                "messageID": "CasUsrDailyReportPostDatingNotAllowed"
+            };
+
+            messageCollector.add(newError);
+        }
+    }
+
+    // CUSTOM GRISI: Validate Daily Report date limits for Sales Org 0003.
+    var salesOrg = null;
+
+    try {
+        salesOrg = ApplicationContext.get("user").getBoUserSales().getSalesOrg();
+    } catch (e) {
+        salesOrg = null;
+    }
+
+    if (salesOrg === "0003") {
+
+        // CUSTOM GRISI: Allow future start dates for Vacaciones and Incapacidad.
+        var dailyReportDescription = String(me.getBoUserDocMeta().getType() || "").trim().toLowerCase();
+
+        var allowFutureStartDate = dailyReportDescription === "vacaciones" || dailyReportDescription === "incapacidad";
+
+        window['console']['log']("[GRISI][DAILY REPORT] Description: " + dailyReportDescription + " | Allow future start date: " + allowFutureStartDate);
+
+        // Adds or subtracts business days, excluding Saturday and Sunday.
+        var addBusinessDays = function(baseDate, businessDays) {
+            var calculatedDate = Utils.createDateByMilliSec(baseDate.getTime());
+
+            var direction = businessDays < 0 ? -1 : 1;
+            var remainingDays = Math.abs(businessDays);
+
+            while (remainingDays > 0) {
+                calculatedDate.setDate(calculatedDate.getDate() + direction);
+
+                if (calculatedDate.getDay() !== 0 && calculatedDate.getDay() !== 6) {
+                    remainingDays--;
+                }
+            }
+
+            return calculatedDate;
+        };
+
+        var today = Utils.createDateNow();
+        today.setHours(0, 0, 0, 0);
+
+        var minimumStartDate = addBusinessDays(today, -2);
+        var maximumEndDate = addBusinessDays(today, 8);
+
+        // CUSTOM GRISI: For Vacaciones and Incapacidad, calculate the maximum
+        // end date from the selected start date instead of today.
+        if (allowFutureStartDate && Utils.isDefined(me.getDateFrom()) && !Utils.isEmptyString(me.getDateFrom())) {
+
+            var selectedStartDate = Utils.convertAnsiDate2Date(me.getDateFrom());
+            selectedStartDate.setHours(0, 0, 0, 0);
+
+            maximumEndDate = addBusinessDays(selectedStartDate, 8);
+        }
+
+        window['console']['log']("[GRISI][DAILY REPORT] Minimum start date: " + minimumStartDate + " | Maximum end date: " + maximumEndDate);
+
+        // Start date cannot be earlier than two business days before today.
+        if (Utils.isDefined(me.getDateFrom()) && !Utils.isEmptyString(me.getDateFrom())) {
+
+            var reportStartDate = Utils.convertAnsiDate2Date(me.getDateFrom());
+            reportStartDate.setHours(0, 0, 0, 0);
+
+            if (reportStartDate.getTime() < minimumStartDate.getTime()) {
+
+                newError = {
+                    "level": "error",
+                    "objectClass": "BoUserDailyReport",
+                    "messageID": "CasUsrDailyReportStartDateOutOfRange"
+                };
+
+                messageCollector.add(newError);
+            }
+        }
+
+        // End date cannot be later than 8 business days after today.
+        // For Vacaciones and Incapacidad, the limit is calculated from the selected start date.
+        if (Utils.isDefined(me.getEndDate()) && !Utils.isEmptyString(me.getEndDate())) {
+
+            var reportEndDate = Utils.convertAnsiDate2Date(me.getEndDate());
+            reportEndDate.setHours(0, 0, 0, 0);
+
+            if (reportEndDate.getTime() > maximumEndDate.getTime()) {
+
+                newError = {
+                    "level": "error",
+                    "objectClass": "BoUserDailyReport",
+                    "messageID": "CasUsrDailyReportEndDateOutOfRange"
+                };
+
+                messageCollector.add(newError);
+            }
+        }
+
+        // CUSTOM GRISI: End date cannot be earlier than start date.
+        if (Utils.isDefined(me.getDateFrom()) && !Utils.isEmptyString(me.getDateFrom()) && Utils.isDefined(me.getEndDate()) && !Utils.isEmptyString(me.getEndDate())) {
+
+            var reportStartDateForRange = Utils.convertAnsiDate2Date(me.getDateFrom());
+            var reportEndDateForRange = Utils.convertAnsiDate2Date(me.getEndDate());
+
+            reportStartDateForRange.setHours(0, 0, 0, 0);
+            reportEndDateForRange.setHours(0, 0, 0, 0);
+
+            if (reportEndDateForRange.getTime() < reportStartDateForRange.getTime()) {
+
+                newError = {
+                    "level": "error",
+                    "objectClass": "BoUserDailyReport",
+                    "messageID": "CasUsrDailyReportEndDateBeforeStartDate"
+                };
+
+                messageCollector.add(newError);
+            }
+        }
+
+        // CUSTOM GRISI: Start date cannot be later than today,
+        // except for Vacaciones and Incapacidad.
+        if (!allowFutureStartDate && Utils.isDefined(me.getDateFrom()) && !Utils.isEmptyString(me.getDateFrom())) {
+
+            var futureStartDate = Utils.convertAnsiDate2Date(me.getDateFrom());
+            futureStartDate.setHours(0, 0, 0, 0);
+
+            if (futureStartDate.getTime() > today.getTime()) {
+
+                newError = {
+                    "level": "error",
+                    "objectClass": "BoUserDailyReport",
+                    "messageID": "CasUsrDailyReportStartDateInFuture"
+                };
+
+                messageCollector.add(newError);
+            }
+        }
+    }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     //                                                                                           //
     //               Add your customizing javaScript code above.                                 //
     //                                                                                           //
     ///////////////////////////////////////////////////////////////////////////////////////////////
-
-    
 }

@@ -761,7 +761,7 @@
       <Label id="CardVisitNotes_CreatedToday" text="Today" translationStatus="7"/>
       <Label id="CardVisitNotes_CreatedYesterday" text="Yesterday" translationStatus="7"/>
       <Label id="CardVisitNotes_DueTommorrow" text="Tomorrow" translationStatus="7"/>
-      <Label id="CardVisitNotes_You" text="You" translationStatus="7" />
+      <Label id="CardVisitNotes_You" text="You" translationStatus="7"/>
       <Label id="LoSalesFolderPromotion_NoDataAvailable" text="Nothing to view in this Sales Folder" translationStatus="7"/>
       <Label id="ReplicationSyncCard_Call__c_Singular" text="completed visit" translationStatus="7"/>
       <Label id="ReplicationSyncCard_Call__c_Plural" text="completed visits" translationStatus="7"/>
@@ -1031,6 +1031,58 @@
         <Label id="TimeFromTimeSlot" text="Start time" translationStatus="7"/>
         <Label id="TimeSlotGroupId" text="Time Slot" translationStatus="7"/>
         <Label id="TimeThruTimeSlot" text="End time" translationStatus="7"/>
+        <Label id="fecha_nacimiento" text="Fecha Nacimiento" translationStatus="1"/>
+        <Label id="SexoId" text="Sexo" translationStatus="1"/>
+        <Label id="cedulaProfesional" text="Cédula Profesional *" translationStatus="1"/>
+        <Label id="EspecialidadID" text="Especialidad *" translationStatus="1"/>
+        <Label id="subEspecialidadID" text="Sub Especialidad" translationStatus="1"/>
+        <Label id="Tipo_de_InstitucionID" text="Tipo de Institución *" translationStatus="1"/>
+        <Label id="tipoID" text="Tipo *" translationStatus="1"/>
+        <Label id="subtipoID" text="Subtipo *" translationStatus="1"/>
+        <Label id="brick" text="Brick" translationStatus="1"/>
+        <Label id="Tipo_de_PersonaID" text="Tipo de Persona" translationStatus="1"/>
+        <Label id="PacientesporsemanaID" text="Pacientes por semana *" translationStatus="1"/>
+        <Label id="HonorariosID" text="Honorarios *" translationStatus="1"/>
+        <Label id="NiveldeInfluenciaID" text="Nivel de Influencia" translationStatus="1"/>
+        <Label id="portafolioID" text="Portafolio" translationStatus="1"/>
+        <Label id="accesibilidadID" text="Accesibilidad" translationStatus="1"/>
+        <Label id="lider_de_opinionID" text="Lider de Opinión" translationStatus="1"/>
+        <Label id="UsodeinternetID" text="Uso de internet" translationStatus="1"/>
+        <Label id="adopcionID" text="Adopción" translationStatus="1"/>
+        <Label id="bancosID" text="Bancos" translationStatus="1"/>
+        <Label id="Folio_tiendaID" text="Folio Tienda" translationStatus="1"/>
+        <Label id="Informacion_General_id" text="Información General" translationStatus="1"/>
+        <Label id="grupo_CadenaID" text="Grupo de Cadena*" translationStatus="1"/>
+        <Label id="territorioID" text="Territorio *" translationStatus="1"/>
+        <Label id="formato_de_farmaciaID" text="Formato de farmacia *" translationStatus="1"/>
+        <Label id="subtipoFarmaciaID" text="Subtipo Farmacia *" translationStatus="1"/>
+        <Label id="Informacion_Farmacia_id" text="Información de farmacia" translationStatus="1"/>
+        <Label id="pais" text="País" translationStatus="1"/>
+        <Label id="DireccionId" text="Dirección" translationStatus="1"/>
+        <Label id="quintil_del_medicoID" text="Quintil del médico" translationStatus="1"/>
+        <Label id="prescripcion_1ID" text="Prescripción 1" translationStatus="1"/>
+        <Label id="categoria_del_medico" text="Categoria del médico" translationStatus="1"/>
+        <Label id="Medicion_medicoId" text="Medicion del médico" translationStatus="1"/>
+        <Label id="celularId" text="Celular" translationStatus="1"/>
+        <Label id="telefono2Id" text="Teléfono 2" translationStatus="1"/>
+        <Label id="medicoGalenoID" text="Médico Galeno" translationStatus="1"/>
+        <Label id="razonsocialId" text="Razón Social" translationStatus="1"/>
+        <Label id="requiereFacturaID" text="Requiere Factura" translationStatus="1"/>
+        <Label id="rfc" text="RFC" translationStatus="1"/>
+        <Label id="grupoClientesCadenaId" text="Gpo. Ctes(Cad)" translationStatus="1"/>
+        <Label id="cadenaId" text="Cadena" translationStatus="1"/>
+        <Label id="nombre3Nombre4Id" text="Nombre 3  - Nombre 4" translationStatus="1"/>
+        <Label id="claveClienteId" text="Clave Cte" translationStatus="1"/>
+        <Label id="noSucursalId" text="No. Sucursal" translationStatus="1"/>
+        <Label id="grupoVendedoresId" text="Grupo Vendedores" translationStatus="1"/>
+        <Label id="nombreGrupoVendedoresId" text="Nombre Grupo Vendedores" translationStatus="1"/>
+        <Label id="officeSalesID" text="Oficina Ventas" translationStatus="1"/>
+        <Label id="glnClienteId" text="GLN CLIENTE (Est.Trn)" translationStatus="1"/>
+        <Label id="canalDistribucionId" text="Canal de Dist" translationStatus="1"/>
+        <Label id="telefonoId" text="Telefono" translationStatus="1"/>
+        <Label id="ownerNameId" text="Owner Name" translationStatus="1"/>
+        <Label id="Consumo_Grupo_id" text="Consumo" translationStatus="1"/>
+        <Label id="colonia_custom" text="Colonia *" translationStatus="1"/>
       </UserInterface>
       <UserInterface id="CustomerCreateCustomerWizardUI">
         <Label id="CreateCustomerTitleId" text="New Customer" translationStatus="7"/>
@@ -1200,6 +1252,59 @@
         <Label id="TimeFromTimeSlot" text="Start time" translationStatus="7"/>
         <Label id="TimeSlotGroupId" text="Time Slot" translationStatus="7"/>
         <Label id="TimeThruTimeSlot" text="End time" translationStatus="7"/>
+        <Label id="fecha_nacimiento" text="Fecha Nacimiento" translationStatus="1"/>
+        <Label id="SexoId" text="Sexo" translationStatus="1"/>
+        <Label id="cedulaProfesional" text="Cédula Profesional *" translationStatus="1"/>
+        <Label id="EspecialidadID" text="Especialidad *" translationStatus="1"/>
+        <Label id="subEspecialidadID" text="Sub Especialidad" translationStatus="1"/>
+        <Label id="Tipo_de_InstitucionID" text="Tipo de Institución *" translationStatus="1"/>
+        <Label id="tipoID" text="Tipo *" translationStatus="1"/>
+        <Label id="subtipoID" text="Subtipo *" translationStatus="1"/>
+        <Label id="brick" text="Brick" translationStatus="1"/>
+        <Label id="Tipo_de_PersonaID" text="Tipo de Persona" translationStatus="1"/>
+        <Label id="PacientesporsemanaID" text="Pacientes por semana *" translationStatus="1"/>
+        <Label id="HonorariosID" text="Honorarios *" translationStatus="1"/>
+        <Label id="NiveldeInfluenciaID" text="Nivel de Influencia" translationStatus="1"/>
+        <Label id="portafolioID" text="Portafolio" translationStatus="1"/>
+        <Label id="accesibilidadID" text="Accesibilidad" translationStatus="1"/>
+        <Label id="lider_de_opinionID" text="Lider de Opinión" translationStatus="1"/>
+        <Label id="UsodeinternetID" text="Uso de internet" translationStatus="1"/>
+        <Label id="adopcionID" text="Adopción" translationStatus="1"/>
+        <Label id="bancosID" text="Bancos" translationStatus="1"/>
+        <Label id="Folio_tiendaID" text="Folio Tienda" translationStatus="1"/>
+        <Label id="Informacion_General_id" text="Información General" translationStatus="1"/>
+        <Label id="grupo_CadenaID" text="Grupo de Cadena*" translationStatus="1"/>
+        <Label id="territorioID" text="Territorio *" translationStatus="1"/>
+        <Label id="formato_de_farmaciaID" text="Formato de farmacia *" translationStatus="1"/>
+        <Label id="subtipoFarmaciaID" text="Subtipo Farmacia *" translationStatus="1"/>
+        <Label id="tipoAseguradoraID" text="¿Es de tipo Aseguradora?" translationStatus="1"/>
+        <Label id="grupoFarmaciaIndependienteID" text="Grupo Farmacia Independiente" translationStatus="1"/>
+        <Label id="Informacion_Farmacia_id" text="Información de farmacia" translationStatus="1"/>
+        <Label id="grupoClientesCadenaId" text="Gpo. Ctes(Cad)" translationStatus="1"/>
+        <Label id="cadenaId" text="Cadena" translationStatus="1"/>
+        <Label id="nombre3Nombre4Id" text="Nombre 3  - Nombre 4" translationStatus="1"/>
+        <Label id="claveClienteId" text="Clave Cte" translationStatus="1"/>
+        <Label id="noSucursalId" text="No. Sucursal" translationStatus="1"/>
+        <Label id="grupoVendedoresId" text="Grupo Vendedores" translationStatus="1"/>
+        <Label id="nombreGrupoVendedoresId" text="Nombre Grupo Vendedores" translationStatus="1"/>
+        <Label id="officeSalesID" text="Oficina Ventas" translationStatus="1"/>
+        <Label id="glnClienteId" text="GLN CLIENTE (Est.Trn)" translationStatus="1"/>
+        <Label id="canalDistribucionId" text="Canal de Dist" translationStatus="1"/>
+        <Label id="telefonoId" text="Telefono" translationStatus="1"/>
+        <Label id="ownerNameId" text="Owner Name" translationStatus="1"/>
+        <Label id="Consumo_Grupo_id" text="Consumo" translationStatus="1"/>
+        <Label id="colonia_custom" text="Colonia *" translationStatus="1"/>
+        <Label id="DireccionId" text="Dirección" translationStatus="1"/>
+        <Label id="quintil_del_medicoID" text="Quintil del médico" translationStatus="1"/>
+        <Label id="prescripcion_1ID" text="Prescripción 1" translationStatus="1"/>
+        <Label id="categoria_del_medico" text="Categoria del médico" translationStatus="1"/>
+        <Label id="Medicion_medicoId" text="Medicion del médico" translationStatus="1"/>
+        <Label id="celularId" text="Celular" translationStatus="1"/>
+        <Label id="telefono2Id" text="Teléfono 2" translationStatus="1"/>
+        <Label id="medicoGalenoID" text="Médico Galeno" translationStatus="1"/>
+        <Label id="razonsocialId" text="Razón Social" translationStatus="1"/>
+        <Label id="requiereFacturaID" text="Requiere Factura" translationStatus="1"/>
+        <Label id="rfc" text="RFC" translationStatus="1"/>
       </UserInterface>
       <UserInterface id="DeliveryRecipientLookup">
         <Label id="DeliveryRecipientLookupTitleId" text="Customers" translationStatus="7"/>
@@ -1932,6 +2037,7 @@
         <Label id="systemTimeFromDSTOffsetId" text="system Time From DST Offset:" translationStatus="7"/>
         <Label id="systemTimeThruGeoOffsetId" text="system Time Thru Geo Offset:" translationStatus="7"/>
         <Label id="systemTimeThruDSTOffsetId" text="system Time Thru DST Offset:" translationStatus="7"/>
+        <Label id="DateFin" text="Fecha Fin" translationStatus="1"/>
       </UserInterface>
       <UserInterface id="DailyReportCreateNewWizardUI">
         <Label id="AddDailyReportId" text="Add Daily Report" translationStatus="7"/>
@@ -2039,6 +2145,33 @@
         <Label id="CreationDueDatesId" text="Creation / Due Date" translationStatus="7"/>
         <Label id="TakePictureId" text="Take Picture" translationStatus="7"/>
         <Label id="SelectPictureId" text="Select Picture" translationStatus="7"/>
+        <Label id="motivoBajaID" text="Motivo de baja" translationStatus="1"/>
+        <Label id="GeneralInformationContestId" text="Información general del Concurso" translationStatus="1"/>
+        <Label id="BrandContestId" text="Marca" translationStatus="1"/>
+        <Label id="RetailChainContestId" text="Cadena" translationStatus="1"/>
+        <Label id="ProductUPCContestId" text="UPC del producto" translationStatus="1"/>
+        <Label id="ProductGroupContestId" text="Grupo de productos" translationStatus="1"/>
+        <Label id="TypeOffersContestId" text="Tipo de oferta" translationStatus="1"/>
+        <Label id="NonExecutionReasonContestId" text="Motivo de no ejecución del Concurso" translationStatus="1"/>
+        <Label id="ContestValidationGroupId" text="Validación de Concurso" translationStatus="1"/>
+        <Label id="GeneralInformationOfferId" text="Información general de la Oferta" translationStatus="1"/>
+        <Label id="OfferNameId" text="Nombre de la Oferta" translationStatus="1"/>
+        <Label id="OfferTypeId" text="Tipo de Oferta" translationStatus="1"/>
+        <Label id="ChainStoreOfferId" text="Cadena" translationStatus="1"/>
+        <Label id="OfferBrandId" text="Marca" translationStatus="1"/>
+        <Label id="GroupOfItemsOfferId" text="Grupo de artículos" translationStatus="1"/>
+        <Label id="ProductUPCOfferId" text="UPC del producto" translationStatus="1"/>
+        <Label id="NonExecutionReasonOfferId" text="Motivo de no ejecución de la Oferta" translationStatus="1"/>
+        <Label id="OfferValidationGroupId" text="Colocación de oferta" translationStatus="1"/>
+        <Label id="ActivityInventoryId" text="Actividad de Inventario" translationStatus="1"/>
+        <Label id="GroupAssigId" text="Grupo asignado" translationStatus="1"/>
+        <Label id="BrandProduct2Id" text="Marca del producto" translationStatus="1"/>
+        <Label id="AssigProduct2Id" text="Producto asignado" translationStatus="1"/>
+        <Label id="InventoryTakingId" text="Toma de inventario" translationStatus="1"/>
+        <Label id="ReasonNotTakInventoryId" text="Motivo de no toma de inventario" translationStatus="1"/>
+        <Label id="InventoryValidationGroupId" text="Validación de Inventario" translationStatus="1"/>
+        <Label id="ActivityResolvedId" text="¿Se realizó la actividad?" translationStatus="1"/>
+        <Label id="ValidationResultGroupId" text="Resultado de Validación" translationStatus="1"/>
       </UserInterface>
       <UserInterface id="AssetManagementCallAssetOverviewUI">
         <Label id="AllAssets" text="All Assets" translationStatus="7"/>
@@ -2158,6 +2291,33 @@
         <Label id="CreationDueDatesId" text="Creation / Due Date" translationStatus="7"/>
         <Label id="TakePictureId" text="Take Picture" translationStatus="7"/>
         <Label id="SelectPictureId" text="Select Picture" translationStatus="7"/>
+        <Label id="motivoBajaID" text="Motivo de baja" translationStatus="1"/>
+        <Label id="GeneralInformationContestId" text="Información general del Concurso" translationStatus="1"/>
+        <Label id="BrandContestId" text="Marca" translationStatus="1"/>
+        <Label id="RetailChainContestId" text="Cadena" translationStatus="1"/>
+        <Label id="ProductUPCContestId" text="UPC del producto" translationStatus="1"/>
+        <Label id="ProductGroupContestId" text="Grupo de productos" translationStatus="1"/>
+        <Label id="TypeOffersContestId" text="Tipo de oferta" translationStatus="1"/>
+        <Label id="NonExecutionReasonContestId" text="Motivo de no ejecución del Concurso" translationStatus="1"/>
+        <Label id="ContestValidationGroupId" text="Validación de Concurso" translationStatus="1"/>
+        <Label id="GeneralInformationOfferId" text="Información general de la Oferta" translationStatus="1"/>
+        <Label id="OfferNameId" text="Nombre de la Oferta" translationStatus="1"/>
+        <Label id="OfferTypeId" text="Tipo de Oferta" translationStatus="1"/>
+        <Label id="ChainStoreOfferId" text="Cadena" translationStatus="1"/>
+        <Label id="OfferBrandId" text="Marca" translationStatus="1"/>
+        <Label id="GroupOfItemsOfferId" text="Grupo de artículos" translationStatus="1"/>
+        <Label id="ProductUPCOfferId" text="UPC del producto" translationStatus="1"/>
+        <Label id="NonExecutionReasonOfferId" text="Motivo de no ejecución de la Oferta" translationStatus="1"/>
+        <Label id="OfferValidationGroupId" text="Colocación de oferta" translationStatus="1"/>
+        <Label id="ActivityInventoryId" text="Actividad de Inventario" translationStatus="1"/>
+        <Label id="GroupAssigId" text="Grupo asignado" translationStatus="1"/>
+        <Label id="BrandProduct2Id" text="Marca del producto" translationStatus="1"/>
+        <Label id="AssigProduct2Id" text="Producto asignado" translationStatus="1"/>
+        <Label id="InventoryTakingId" text="Toma de inventario" translationStatus="1"/>
+        <Label id="ReasonNotTakInventoryId" text="Motivo de no toma de inventario" translationStatus="1"/>
+        <Label id="InventoryValidationGroupId" text="Validación de Inventario" translationStatus="1"/>
+        <Label id="ActivityResolvedId" text="¿Se realizó la actividad?" translationStatus="1"/>
+        <Label id="ValidationResultGroupId" text="Resultado de Validación" translationStatus="1"/>
       </UserInterface>
       <UserInterface id="UserUserAndSupervisorLookupUI">
         <Label id="UserLookupTitleId" text="User" translationStatus="7"/>
@@ -4070,6 +4230,11 @@
         <Label id="CasBpaPOSHasReferencedAsset" text="Deleting this POS is not allowed because there are assets relying on it." translationStatus="7"/>
         <Label id="CasBpaMainCustomerEmailInvalid" text="Please provide a valid email for the customer." translationStatus="7"/>
         <Label id="CasBpaMainContactPartnerEmailInvalid" text="Please provide a valid email for the contact partner." translationStatus="7"/>
+        <Label id="CasCustomerCamposRequeridos" text="Campos requeridos faltantes (*)." translationStatus="1"/>
+        <Label id="CasCustomerTel2" text="Valida el numero de telefono 2" translationStatus="1"/>
+        <Label id="CasCustomerTel1" text="Valida el numero de telefono" translationStatus="1"/>
+        <Label id="CasCustomerCelular" text="Valida el campo celular" translationStatus="1"/>
+        <Label id="CasCustomerRfc" text="Valida el campo RFC" translationStatus="1"/>
       </BusinessObject>
       <BusinessObject id="BoCall">
         <Label id="CasClbRemainingOpenOrders" text="There are still open orders." translationStatus="7"/>
@@ -4204,6 +4369,12 @@
         <Label id="CasUsrTimeEntryEditNoTimeOverlap" text="Time Entry Overlap between Entries #entry1# (#time1#) and #entry2# (#time2#). Time Entry cannot be edited." translationStatus="7"/>
         <Label id="CasUsrTimeEntryOutOfBounds" text="Sorry the Time Entry #entry# (#time#) is outside working time." translationStatus="7"/>
         <Label id="CasUsrTimeEntryOutOfBoundsReleaseActive" text="Sorry the Time Entry #entry# (#time#) is outside working time. The Time Card cannot be released." translationStatus="7"/>
+        <!-- CUSTOM GRISI: Daily Report date-range validation messages. -->
+        <Label id="CasUsrDailyReportStartDateOutOfRange" text="The start date cannot be earlier than two business days before today." translationStatus="7"/>
+        <Label id="CasUsrDailyReportEndDateOutOfRange" text="The end date cannot be later than 8 business days after today." translationStatus="7"/>
+        <!-- CUSTOM GRISI: Daily Report end date must not precede start date. -->
+        <Label id="CasUsrDailyReportEndDateBeforeStartDate" text="The end date cannot be earlier than the start date." translationStatus="7"/>
+        <Label id="CasUsrDailyReportStartDateInFuture" text="The start date cannot be later than today." translationStatus="7"/>
       </BusinessObject>
       <BusinessObject id="BoPrmCttFlyoutCreateContract">
         <Label id="CasPrmFillInAllValues" text="Please fill in all values." translationStatus="7"/>
@@ -4587,6 +4758,7 @@
         <Label id="Customer_Substitution" text="Substituted" translationStatus="7"/>
         <Label id="Customer_TradeOrg" text="Trade Org" translationStatus="7"/>
         <Label id="Customer_Overdue" text="Overdue" translationStatus="7"/>
+        <Label id="Customer_Type" text="AUTO-GENERATED" translationStatus="1"/>
       </AdvancedSearchObject>
       <AdvancedSearchObject id="AsoOverdueCustomerOverview">
         <Label id="Customer_Id" text="Id" translationStatus="7"/>
@@ -4599,6 +4771,7 @@
         <Label id="Customer_ClassOfTrade" text="Class of Trade" translationStatus="7"/>
         <Label id="Customer_Substitution" text="Substituted" translationStatus="7"/>
         <Label id="Customer_TradeOrg" text="Trade Org" translationStatus="7"/>
+        <Label id="Customer_Type" text="AUTO-GENERATED" translationStatus="1"/>
       </AdvancedSearchObject>
       <AdvancedSearchObject id="AsoContractPaymentRequests">
         <Label id="LoPayCttPayment_CustomerNameId" text="Customer" translationStatus="7"/>
@@ -4843,6 +5016,7 @@
         <Label id="Customer_Distance.radius" text="Distance" translationStatus="7"/>
         <Label id="Customer_Distance.center" text="Position" translationStatus="7"/>
         <Label id="Customer_PlannedVisits" text="Exclude Planned Visits" translationStatus="7"/>
+        <Label id="Customer_Type" text="AUTO-GENERATED" translationStatus="1"/>
       </AdvancedSearchObject>
       <AdvancedSearchObject id="AsoWarehouseProductForAdd">
         <Label id="WarehouseProductForSearch_consumerGoodsProductCodeId" text="Product Code" translationStatus="7"/>

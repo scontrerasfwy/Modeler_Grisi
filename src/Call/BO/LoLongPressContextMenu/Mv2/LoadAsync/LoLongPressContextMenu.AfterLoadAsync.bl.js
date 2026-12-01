@@ -69,6 +69,11 @@ var menuEntry1 = {
   "actionEnabled": !inputParameters.isReadOnly ? "1" : "0",
   "actionVisible": "1"
 };
+
+// CUSTOM GRISI: Hide Select Picture so Store Check only allows the device camera.
+menuEntry1.actionVisible = "0";
+
+
 var menuEntry2 = {
   "id": "0000003",
   "actionImg": "MenuSelectPicture",

@@ -166,6 +166,30 @@ var promise = when.all(defereds)
     "actionVisible" : "1",
     "actionEnabled" : "1"
   };
+
+   var salesOrg = null;
+
+    try {
+      salesOrg = ApplicationContext.get("user")
+        .getBoUserSales()
+        .getSalesOrg();
+    } catch (e) {
+      salesOrg = null;
+    }
+
+    window["console"]["log"]("SC LOG AGENDA MENU SALES ORG:", salesOrg);
+
+    if (salesOrg == "0003") {
+      menuEntryComplete.actionVisible = "0";
+      menuEntryReSchedule.actionVisible = "0";
+      menuEntryDelete.actionVisible = "0";
+        // CUSTOM GRISI: Hide Cancel visit action for Sales Org 0003.
+      menuEntryCancel.actionVisible = "0";
+    }
+
+
+
+
   var menuEntryInfo = {
     "id" : "0000006",
     "actionImg" : "InfoDarkGrey24",
@@ -203,6 +227,7 @@ var promise = when.all(defereds)
   menuEntryComplete.actionEnabled = menuEntryComplete.actionEnabled == "1" && dataAvailable == "1"  ? "1" : "0";
   menuEntryCancel.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
   menuEntryNavigateToCustomer.actionEnabled = Utils.isDefined(dicJsonQuery.bpaMainPKey) && !Utils.isEmptyString(dicJsonQuery.bpaMainPKey) ? "1" : "0";
+
 
 
   contextMenuItemList.push(menuEntryOpen);

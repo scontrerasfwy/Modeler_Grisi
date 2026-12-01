@@ -101,7 +101,7 @@
               <ButtonPressedEvent event="CockpitMenu_StartPromotionsProcess" />
             </Events>
           </NavigationMenuItem>
-          <NavigationMenuItem name="SalesFolderMenuItem">
+          <!-- <NavigationMenuItem name="SalesFolderMenuItem">
             <Bindings>
               <Resource id="NavSalesFolder" type="Image" target="Image" />
               <Resource defaultLabel="Sales Folder" id="SalesFolderLabelId" type="Label" target="Title" />
@@ -114,7 +114,7 @@
             <Events>
               <ButtonPressedEvent event="CockpitMenu_StartSalesFolderProcess" />
             </Events>
-          </NavigationMenuItem>
+          </NavigationMenuItem> -->
           <NavigationMenuItem name="AttachmentMenuItem">
             <Bindings>
               <Resource id="Camera_LM" type="Image" target="Image" />
@@ -754,6 +754,14 @@
               <Bindings>
                 <Resource target="Text" type="Label" id="AddNewCustomerTaskId" defaultLabel="Add new Customer Task" />
                 <Resource target="Image" type="Image" id="Plus" defaultImage="Plus" />
+                <Binding type="Visible" target="Visible" call="ProcessContext::MainBO.getCockpitMenuVisibility">
+                <Parameters>
+                  <Input
+                    name="token"
+                    type="Literal"
+                    value="CreateCustomerTaskButton" />
+                </Parameters>
+                </Binding>
               </Bindings>
               <Events>
                 <ButtonPressedEvent event="CardCustomerTasks_addNewTaskPressed" />
@@ -995,7 +1003,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Follow Up Visits Card -->
-        <CardContainer name="CardFollowUpVisits">
+        <!-- <CardContainer name="CardFollowUpVisits">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1131,9 +1139,9 @@
               </ContextSelectedEvent>
             </Events>
           </CockpitList>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Quick Access Card-->
-        <CardContainer name="CardQuickAccess">
+        <!-- <CardContainer name="CardQuickAccess">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1207,7 +1215,7 @@
               </ItemSelectedEvent>
             </Events>
           </CockpitList>
-        </CardContainer>
+        </CardContainer> -->
         <!-- Notes Card-->
         <CardContainer name="CardCallNotes">
           <Bindings>
@@ -1312,7 +1320,7 @@
           </LinkBar>
         </CardContainer>
         <!-- Card: Account Receivables -->
-        <CardContainer name="CardAccountReceivables">
+        <!-- <CardContainer name="CardAccountReceivables">
           <Bindings>
             <Binding type="Visible" target="Visible" call="ProcessContext::CardController.isCardVisible">
               <Parameters>
@@ -1390,7 +1398,7 @@
               </Events>
             </ImageButton>
           </LinkBar>
-        </CardContainer>
+        </CardContainer> -->
       </Area>
     </Section>
   </Page>

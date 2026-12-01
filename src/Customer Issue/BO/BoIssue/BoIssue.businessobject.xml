@@ -21,6 +21,41 @@
     <SimpleProperty name="salesOrg" type="DomSalesOrg" storable="true" dataSourceProperty="salesOrg" />
     <SimpleProperty name="clbMainPKey" type="DomPKey" dataSourceProperty="clbMainPKey" />
     <SimpleProperty name="fromClbMainPKey" type="DomPKey" dataSourceProperty="fromClbMainPKey" />
+    <!-- Custom old  -->
+    <SimpleProperty name="motivoBaja" type="DomCusMotivoBajaTask" storable="true" dataSourceProperty="motivoBaja" />
+    <!-- end old custom -->
+    <!-- new custom -->
+    <!-- Validación de Concurso -->
+    <SimpleProperty name="generalInformationContest"  type="DomText"  storable="false" dataSourceProperty="generalInformationContest" />
+    <SimpleProperty  name="brandContest" type="DomText" storable="false" dataSourceProperty="brandContest" />
+    <SimpleProperty  name="retailChainContest" type="DomText" storable="false" dataSourceProperty="retailChainContest" />
+    <SimpleProperty name="productUPCContest" type="DomText" storable="false" dataSourceProperty="productUPCContest" />
+    <SimpleProperty name="productGroupContest" type="DomText" storable="false" dataSourceProperty="productGroupContest" />
+    <SimpleProperty name="typeOffersContest" type="DomText" storable="false" dataSourceProperty="typeOffersContest" />
+    <SimpleProperty name="activityResolved" type="DomCusActivityResolved" storable="true" dataSourceProperty="activityResolved" />
+    <SimpleProperty  name="nonExecutionReasonContest"  type="DomCusNonExecutionReasonContest" storable="true" dataSourceProperty="nonExecutionReasonContest" />
+
+    <!-- Validación de Ofertas -->
+    <SimpleProperty  name="generalInformationOffer" type="DomText" storable="false" dataSourceProperty="generalInformationOffer" />
+    <SimpleProperty name="offerName" type="DomCusOfferName" storable="false" dataSourceProperty="offerName" />
+    <SimpleProperty name="offerType" type="DomText" storable="false" dataSourceProperty="offerType" />
+    <SimpleProperty name="chainStoreOffer" type="DomText" storable="false" dataSourceProperty="chainStoreOffer" />
+    <SimpleProperty name="offerBrand" type="DomText" storable="false" dataSourceProperty="offerBrand" />
+    <SimpleProperty name="groupOfItemsOffer" type="DomText" storable="false" dataSourceProperty="groupOfItemsOffer" />
+    <SimpleProperty name="productUPCOffer" type="DomText" storable="false" dataSourceProperty="productUPCOffer" />
+    <SimpleProperty name="nonExecutionReasonOffer" type="DomCusNonExecutionReasonOffer" storable="true" dataSourceProperty="nonExecutionReasonOffer" />
+
+    <!-- Validación de Inventario -->
+    <SimpleProperty name="activityInventory" type="DomText" storable="false" dataSourceProperty="activityInventory" />
+    <SimpleProperty name="groupAssig" type="DomText" storable="false" dataSourceProperty="groupAssig" />
+    <SimpleProperty name="brandProduct2" type="DomText" storable="false" dataSourceProperty="brandProduct2" />
+    <SimpleProperty name="assigProduct2" type="DomText" storable="false" dataSourceProperty="assigProduct2" />
+    <SimpleProperty name="inventoryTaking" type="DomDecimal" storable="false" dataSourceProperty="inventoryTaking" />
+    <SimpleProperty name="reasonNotTakInventory" type="DomCusReasonNotTakInventory" storable="true" dataSourceProperty="reasonNotTakInventory"/>
+
+        <!-- end new custom -->
+
+
   </SimpleProperties>
   <NestedObjects>
     <NestedObject name="boIssueNote" objectClass="BoIssueNote" dataSourceProperty="pKey" nestingProperty="svcIssuePKey" loadMode="LoadImmediate" />
