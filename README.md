@@ -45,9 +45,39 @@ see [@document](https://docs.google.com/document/d/17NSPTXFnglzkDhOixF5qUaRwRiuY
 
 ### test
 
-* location for your unit test of the corresponding source section
+* (preparation for the future) location for your unit test of the corresponding source section
 
 ## Help
+
+### Helpful commands
+Check sf plugins:
+* sf plugins
+
+
+Install modeler cli plugin:
+* sf plugins install @ind-rcg/modeler-sfdx-cli-plugin
+
+To create a Workspace:
+* sf modeler workspace create
+
+To generate the runtime artefacts:
+* sf modeler workspace build (alias: sf mdl build)
+
+To start the local application server:
+* sf modeler workspace server start (alias: sf mdl simulate)
+
+Generate the deployment Package:
+* sf modeler workspace package (sf mdl package)
+
+Kill the process running on port 3000:
+```
+MAC: kill -9 $(lsof -ti:3000)
+Windows:
+netstat -ano | findstr :3000
+Use process id in <PID> in the next statement
+taskkill /PID <PID> /F
+```
+
 
 Any advise for common problems or issues.
 ```
